@@ -1132,7 +1132,7 @@ function showResult(win) {
 
   if (win) {
     const img = document.createElement('img');
-    img.src = '/mnt/a6ee1788-c112-4839-a859-65e9845b26b7/Programmation/hackaton/img/good-thumb-up-15811851.webp';
+    img.src = 'img/good-thumb-up-15811851.webp';
     img.alt = 'Victory';
     img.style.width = '220px';
     img.style.height = 'auto';
@@ -1141,7 +1141,7 @@ function showResult(win) {
     resultEl.appendChild(img);
   } else {
     const img = document.createElement('img');
-    img.src = '/mnt/a6ee1788-c112-4839-a859-65e9845b26b7/Programmation/hackaton/img/8853806.png';
+    img.src = 'img/8853806.png';
     img.alt = 'Defeat';
     img.style.width = '220px';
     img.style.height = 'auto';
@@ -2652,7 +2652,7 @@ MINIGAMES.push({
     let fired = false;
 
     const arcX = 80;     // Position X de l'arc (fixe, côté gauche)
-    const arcY = GAME_H / 2;
+    const arcY = 40 + Math.floor(Math.random() * (GAME_H - 80));
 
     // Cible : se déplace verticalement
     const targetW = 50, targetH = 80;
@@ -7863,88 +7863,203 @@ MINIGAMES.push({
 MINIGAMES.push({
   instruction: 'GRIMPE !',
   color: '#3388ff',
-  duration: 7,
+  duration: 999,
   init() {
     let done = false;
-    let py2 = GAME_H - 100, pvy = 0;
-    const GRAVITY3 = 700, JUMP2 = -400;
-    let grounded2 = false;
-    let waterY = GAME_H + 20;
-    const WATER_SPEED = 40 * state.speed;
 
-    const platforms = [
-      { x: 0, y: GAME_H - 60, w: W, h: 10 },
-      { x: 60, y: GAME_H - 150, w: 120, h: 10 },
-      { x: W - 180, y: GAME_H - 200, w: 120, h: 10 },
-      { x: 100, y: GAME_H - 270, w: 100, h: 10 },
-      { x: W - 160, y: GAME_H - 330, w: 100, h: 10 },
-      { x: 80, y: GAME_H - 390, w: 120, h: 10 },
-      { x: W/2 - 60, y: GAME_H - 450, w: 120, h: 10 },
-    ];
+    // ── Physique ──────────────────────────────────────────
+    // py = hauteur monde (positif = vers le haut)
+    // pvy = vitesse verticale (positif = monte, négatif = tombe)
+    let px = W / 2, py = 50, pvy = 0;
+    const GRAVITY = 900;
+    const JUMP_FORCE = 500;
+    let grounded = false;
 
-    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('width',W); svg.setAttribute('height',GAME_H);
+    // ── Eau ───────────────────────────────────────────────
+    let waterY = -40;                       // hauteur monde de la surface
+    const WATER_SPEED = 50 * state.speed;   // monte de X px/s
+
+    // ── Caméra ────────────────────────────────────────────
+    // cameraY = hauteur monde affichée en bas de l'écran
+    let cameraY = 0;
+
+    // ── Plateformes ───────────────────────────────────────
+    const platforms = [];
+    let maxGenY = 0;
+
+    function genPlatforms(from, to) {
+      let y = from + 60;
+      while (y < to) {
+        const w = 70 + Math.random() * 80;
+        const x = 20 + Math.random() * (W - 40 - w);
+        platforms.push({ x, y, w });
+        y += 55 + Math.random() * 50;
+      }
+      maxGenY = to;
+    }
+
+    // Sol + premières plateformes
+    platforms.push({ x: 0, y: 0, w: W });   // sol
+    genPlatforms(0, GAME_H * 4);
+
+    // ── SVG ───────────────────────────────────────────────
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', GAME_H);
     svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    platforms.forEach(p => {
-      const el = makeSVGEl('rect', { x: p.x, y: p.y, width: p.w, height: p.h, fill: 'rgba(100,180,100,0.6)', rx: 5 });
-      svg.appendChild(el);
-      p.el = el;
+    // Eau (rectangle qui monte depuis le bas)
+    const waterEl = makeSVGEl('rect', {
+      x: 0, y: GAME_H, width: W, height: GAME_H,
+      fill: 'rgba(0,80,220,0.5)'
     });
-
-    const waterEl = makeSVGEl('rect', { x: 0, y: waterY, width: W, height: GAME_H, fill: 'rgba(0,80,200,0.45)', rx: 0 });
     svg.appendChild(waterEl);
 
-    const playerEl2 = makeSVGEl('text', { x: W/2, y: py2, 'font-size': '28', 'text-anchor': 'middle' });
-    playerEl2.textContent = '🧗';
-    svg.appendChild(playerEl2);
-
-    const hint = makeDiv('', {
-      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
-      fontSize: '12px', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none', whiteSpace: 'nowrap'
+    // Joueur (au-dessus de l'eau)
+    const playerEl = makeSVGEl('text', {
+      x: px, y: 0, 'font-size': '28', 'text-anchor': 'middle'
     });
-    hint.textContent = 'A/D + ESPACE pour grimper';
+    playerEl.textContent = '🧗';
+    svg.appendChild(playerEl);
+
+    // Pool d'éléments SVG pour les plateformes visibles
+    const platEls = new Map();
+
+    // ── Conversion coordonnées ────────────────────────────
+    function toScreenY(worldY) {
+      // cameraY = bas de l'écran en monde
+      return GAME_H - (worldY - cameraY);
+    }
+
+    // ── Mise à jour des éléments SVG des plateformes ──────
+    function syncPlatforms() {
+      platforms.forEach((p, i) => {
+        const sy = toScreenY(p.y);
+        if (sy < -20 || sy > GAME_H + 20) {
+          if (platEls.has(i)) { platEls.get(i).remove(); platEls.delete(i); }
+          return;
+        }
+        if (!platEls.has(i)) {
+          const el = makeSVGEl('rect', {
+            width: p.w, height: 10,
+            fill: 'rgba(80,200,100,0.75)',
+            rx: 5,
+            stroke: 'rgba(180,255,180,0.4)', 'stroke-width': '1'
+          });
+          svg.insertBefore(el, waterEl);
+          platEls.set(i, el);
+        }
+        const el = platEls.get(i);
+        el.setAttribute('x', p.x);
+        el.setAttribute('y', sy - 10);
+      });
+    }
+
+    // ── HUD ───────────────────────────────────────────────
+    const hint = makeDiv('', {
+      position: 'absolute', bottom: '16px', left: '50%',
+      transform: 'translateX(-50%)',
+      fontSize: '12px', color: 'rgba(255,255,255,0.3)',
+      pointerEvents: 'none', whiteSpace: 'nowrap'
+    });
+    hint.textContent = '← → pour bouger · ESPACE ou CLIC pour sauter';
     uiLayer.appendChild(hint);
 
-    function jump3() { if (grounded2 && !done && state.active) { pvy = JUMP2; grounded2 = false; } }
-    gameArea.addEventListener('click', jump3);
+    // Timer victoire : 5 secondes
+    stopTimer();
+    startTimer(5 / state.speed, () => {
+      if (!done && state.active) { done = true; endMiniGame(true); }
+    });
 
-    const winY = platforms[platforms.length - 1].y;
-    setTimeout(() => { if (!done && state.active) { done = true; endMiniGame(py2 < winY + 20); } }, 6500 / state.speed);
+    // ── Saut ──────────────────────────────────────────────
+    function jump() {
+      if (grounded && !done && state.active) {
+        pvy = JUMP_FORCE;
+        grounded = false;
+      }
+    }
+    gameArea.addEventListener('click', jump);
 
-    let px3 = W / 2, pvx2 = 0;
+    // ── Boucle ────────────────────────────────────────────
     let lastTs, raf;
+
     function loop(ts) {
       if (!state.active || done) return;
-      const dt = lastTs ? (ts - lastTs) / 1000 : 0.016; lastTs = ts;
+      const dt = Math.min(lastTs ? (ts - lastTs) / 1000 : 0.016, 0.05);
+      lastTs = ts;
 
-      if (keys['ArrowLeft'] || keys['KeyA']) pvx2 = Math.max(-160, pvx2 - 400 * dt);
-      else if (keys['ArrowRight'] || keys['KeyD']) pvx2 = Math.min(160, pvx2 + 400 * dt);
-      else pvx2 *= 0.82;
-      if (keys['Space'] || keys['ArrowUp'] || keys['KeyW']) jump3();
+      // Mouvement horizontal
+      if (keys['ArrowLeft']  || keys['KeyA']) px = Math.max(14, px - 220 * dt);
+      if (keys['ArrowRight'] || keys['KeyD']) px = Math.min(W - 14, px + 220 * dt);
 
-      pvy += GRAVITY3 * dt;
-      py2 += pvy * dt;
-      px3 += pvx2 * dt;
-      px3 = Math.max(14, Math.min(W - 14, px3));
-      waterY -= WATER_SPEED * dt;
-      waterEl.setAttribute('y', waterY);
+      // Saut maintenu
+      if (keys['Space'] || keys['ArrowUp'] || keys['KeyW']) jump();
 
-      grounded2 = false;
-      for (const p of platforms) {
-        if (px3 > p.x && px3 < p.x + p.w && py2 >= p.y - 2 && py2 <= p.y + 12 && pvy > 0) {
-          py2 = p.y; pvy = 0; grounded2 = true;
+      // Physique verticale
+      pvy -= GRAVITY * dt;
+      const prevPy = py;
+      py += pvy * dt;
+
+      // Eau monte
+      waterY += WATER_SPEED * dt;
+
+      // Génération infinie vers le haut
+      if (py + GAME_H * 2 > maxGenY) {
+        genPlatforms(maxGenY, maxGenY + GAME_H * 3);
+      }
+
+      // Collision plateformes (seulement en tombant : pvy < 0)
+      grounded = false;
+      if (pvy <= 0) {
+        for (const p of platforms) {
+          // Le joueur passe au-dessus de la plateforme ce frame
+          if (px > p.x - 10 && px < p.x + p.w + 10 &&
+              prevPy >= p.y && py <= p.y) {
+            py = p.y;
+            pvy = 0;
+            grounded = true;
+            break;
+          }
         }
       }
 
-      playerEl2.setAttribute('x', px3); playerEl2.setAttribute('y', py2);
+      // Mort : rattrapé par l'eau
+      if (py <= waterY + 6) {
+        done = true;
+        endMiniGame(false);
+        return;
+      }
 
-      if (py2 > waterY - 10) { done = true; endMiniGame(false); }
+      // Caméra : centrée verticalement sur le joueur (35% depuis le bas)
+      const targetCam = py - GAME_H * 0.35;
+      cameraY += (targetCam - cameraY) * Math.min(1, dt * 8);
+      // La caméra ne descend jamais sous l'eau
+      cameraY = Math.max(cameraY, waterY - 20);
+
+      // Rendu
+      syncPlatforms();
+
+      playerEl.setAttribute('x', px);
+      playerEl.setAttribute('y', toScreenY(py));
+
+      // Eau : couvre tout l'écran en dessous du niveau eau
+      const waterScreenY = toScreenY(waterY);
+      waterEl.setAttribute('y', Math.max(0, waterScreenY));
+      waterEl.setAttribute('height', Math.max(0, GAME_H - Math.max(0, waterScreenY) + 20));
+
       raf = requestAnimationFrame(loop);
     }
+
     raf = requestAnimationFrame(loop);
-    return { cleanup() { cancelAnimationFrame(raf); gameArea.removeEventListener('click', jump3); } };
+
+    return {
+      cleanup() {
+        cancelAnimationFrame(raf);
+        gameArea.removeEventListener('click', jump);
+        platEls.forEach(el => el.remove());
+      }
+    };
   }
 });
 
