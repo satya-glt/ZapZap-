@@ -450,6 +450,15 @@
   <!-- Transition -->
   <div id="transition"></div>
 
+  <!-- Écran explication pré-jeu -->
+  <div id="pregame-screen">
+    <div id="pregame-instruction-label">PROCHAIN MINI-JEU</div>
+    <div id="pregame-title"></div>
+    <div id="pregame-desc"></div>
+    <div id="pregame-controls"></div>
+    <div id="pregame-countdown"></div>
+  </div>
+
   <!-- Title screen -->
   <div class="screen" id="screen-title">
     <div class="screen-title-text">MICROGAMES!</div>
@@ -643,6 +652,74 @@ document.head.insertAdjacentHTML('beforeend', `<style>
     background: linear-gradient(135deg,#ff3cac,#a259ff);
     color: white; border-color: transparent;
     box-shadow: 0 2px 10px rgba(255,60,172,0.4);
+  }
+
+  /* ── ÉCRAN EXPLICATION PRÉ-JEU ── */
+  #pregame-screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    z-index: 450;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  #pregame-screen.visible {
+    opacity: 1;
+  }
+  #pregame-instruction-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+  }
+  #pregame-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 42px;
+    text-align: center;
+    line-height: 1.1;
+    text-shadow: 0 0 30px currentColor;
+    animation: pregamePop 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes pregamePop {
+    from { transform: scale(0.4); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+  #pregame-desc {
+    font-size: 17px;
+    color: rgba(255,255,255,0.75);
+    text-align: center;
+    max-width: 380px;
+    line-height: 1.5;
+  }
+  #pregame-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .pregame-ctrl-tag {
+    font-family: 'Fredoka One', cursive;
+    font-size: 13px;
+    padding: 5px 14px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: rgba(255,255,255,0.7);
+    white-space: nowrap;
+  }
+  #pregame-countdown {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 4px;
   }
 
   /* Bannière résultat mode test */
@@ -1059,8 +1136,247 @@ document.addEventListener('keydown', e => {
 });
 
 // ═══════════════════════════════════════════════════════════
-// ENGINE
+// EXPLICATIONS PRÉ-JEU
+// Chaque entrée correspond à un mini-jeu dans l'ordre de MINIGAMES[]
+// Format : { desc: "description", controls: ["contrôle 1", "contrôle 2"] }
 // ═══════════════════════════════════════════════════════════
+const PREGAME_EXPLANATIONS = [
+
+  // ── REMPLIR DESSOUS ─────────────────────────────────────
+  // Index 0 — CLIQUE VITE
+  { desc: 'Clique le plus rapidement possible sur le bouton central !', controls: ['souris'] },
+  // Index 1 — ATTRAPE
+  { desc: 'Attrape la cible mouvante !', controls: ['souris'] },
+  // Index 2 — ÉTEINS LES FLAMMES
+  { desc: 'Éteins les flammes en cliquant sur elles !', controls: ['souris'] },
+  // Index 3 — TIMING BAR
+  { desc: 'Clique au moment précis indiqué !', controls: ['souris', 'barre d\'espace'] },
+  // Index 4 — FEU ROUGE / VERT
+  { desc: 'Appuie dès que le feu devient vert !', controls: ['barre d\'espace'] },
+  // Index 5 — DODGE
+  { desc: 'Esquive les obstacles en utilisant les touches de direction !', controls: ['flèches directionnelles'] },
+  // Index 6 — BONNE COULEUR
+  { desc: 'Clique sur la couleur indiquée', controls: ['souris'] },
+  // Index 7 — PLUS GRAND NOMBRE
+  { desc: 'Trouve le plus grand nombre !', controls: ['souris'] },
+  // Index 8 — MÉMOIRE FLASH
+  { desc: 'Clique sur la cible après qu\'elle ait disparue !', controls: ['souris'] },
+  // Index 9 — NE PAS CLIQUER
+  { desc: 'N\'appuie sur aucun bouton !', controls: ['X'] },
+  // Index 10 — STOPPE AU CENTRE
+  { desc: 'Arrête-toi au centre !', controls: ['barre d\'espace'] },
+  // Index 11 — SCROLL
+  { desc: 'Scroll pour faire augmenter la jauge !', controls: ['molette de la souris'] }, 
+  // Index 12 — BONNETEAU
+  { desc: 'Sois attentif et clique sur le bon gobelet !', controls: ['souris'] },
+  // Index 13 — SECOUE
+  { desc: '', controls: [] },
+  // Index 14 — MAINTIEN ZONE
+  { desc: 'Reste dans la zone indiquée dans la jauge !', controls: ['barre d\'espace'] },
+  // Index 15 — ARC & CIBLE
+  { desc: 'Tire sur la cible !', controls: ['barre d\'espace'] },
+  // Index 16 — ATTRAPE LA CHUTE
+  { desc: '', controls: [] },
+  // Index 17 — SIMON DIT
+  { desc: 'Répète la séquence en cliquant sur les boutons !', controls: ['souris'] },
+  // Index 18 — ÉQUILIBRE
+  { desc: 'Équilibre la boule sur la plateforme !', controls: ['souris'] },
+  // Index 19 — TAPE LA TAUPE
+  { desc: 'Tape la taupe quand elle apparaît !', controls: ['souris'] },
+  // Index 20 — SUIS LE CHEMIN
+  { desc: 'Dessine le chemin sans toucher les bords !', controls: ['souris'] },
+  // Index 21 — CASSE-BRIQUES
+  { desc: 'Normalement vous connaissez déjà ce jeu...', controls: ['souris'] },
+  // Index 22 — TRIE LES COULEURS
+  { desc: '', controls: [] },
+  // Index 23 — ESQUIVE VERTICALE
+  { desc: '', controls: [] },
+  // Index 24 — BONNE FORME
+  { desc: '', controls: [] },
+  // Index 25 — COMPTE À REBOURS
+  { desc: '', controls: [] },
+  // Index 26 — RAPIDE OU LENT
+  { desc: '', controls: [] },
+  // Index 27 — MIROIR
+  { desc: '', controls: [] },
+  // Index 28 — PIANO
+  { desc: '', controls: [] },
+  // Index 29 — INFLATION
+  { desc: '', controls: [] },
+  // Index 30 — CLIQUE DANS L'ORDRE
+  { desc: '', controls: [] },
+  // Index 31 — POMPE À EAU
+  { desc: '', controls: [] },
+  // Index 32 — LABYRINTHE CLAVIER
+  { desc: '', controls: [] },
+  // Index 33 — CHAUD FROID
+  { desc: '', controls: [] },
+  // Index 34 — COUPE LE BON FIL
+  { desc: '', controls: [] },
+  // Index 35 — GYROSCOPE
+  { desc: '', controls: [] },
+  // Index 36 — ATTRAPE L'ÉCLAIR
+  { desc: '', controls: [] },
+  // Index 37 — RELIE LES PAIRES
+  { desc: '', controls: [] },
+  // Index 38 — TAPE LE RYTHME
+  { desc: '', controls: [] },
+  // Index 39 — ÉTEINS LES LUMIÈRES
+  { desc: '', controls: [] },
+  // Index 40 — SNAKE MICRO
+  { desc: '', controls: [] },
+  // Index 41 — PILE OU FACE
+  { desc: '', controls: [] },
+  // Index 42 — DESSIN MIROIR
+  { desc: '', controls: [] },
+  // Index 43 — WHACK-A-COLOR
+  { desc: '', controls: [] },
+  // Index 44 — RÉFLEXE DIRECTION
+  { desc: '', controls: [] },
+  // Index 45 — ÉPONGE
+  { desc: '', controls: [] },
+  // Index 46 — DOUBLE CLIC EXACT
+  { desc: '', controls: [] },
+  // Index 47 — TRAJECTOIRE
+  { desc: '', controls: [] },
+  // Index 48 — PONG SOLO
+  { desc: '', controls: [] },
+  // Index 49 — MORSE
+  { desc: '', controls: [] },
+  // Index 50 — SAUTE
+  { desc: '', controls: [] },
+  // Index 51 — TROUVE L'IMPOSTEUR
+  { desc: '', controls: [] },
+  // Index 52 — DIRECTION DU VENT
+  { desc: '', controls: [] },
+  // Index 53 — MOTS MÊLÉS
+  { desc: '', controls: [] },
+  // Index 54 — ROTATION
+  { desc: '', controls: [] },
+  // Index 55 — ANTI-GRAVITÉ
+  { desc: '', controls: [] },
+  // Index 56 — ADDITION RAPIDE
+  { desc: '', controls: [] },
+  // Index 57 — MAGNÉTISME
+  { desc: '', controls: [] },
+  // Index 58 — PUZZLE GLISSANT
+  { desc: '', controls: [] },
+  // Index 59 — SURVIE MAXIMUM
+  { desc: '', controls: [] },
+  // Index 60 — PAIR OU IMPAIR
+  { desc: '', controls: [] },
+  // Index 61 — SAUT EN LONGUEUR
+  { desc: '', controls: [] },
+  // Index 62 — ATTRAPE LE VOLEUR
+  { desc: '', controls: [] },
+  // Index 63 — LE PLUS RAPIDE
+  { desc: '', controls: [] },
+  // Index 64 — PÊCHE
+  { desc: '', controls: [] },
+  // Index 65 — JONGLAGE
+  { desc: '', controls: [] },
+  // Index 66 — TAPIS ROULANT
+  { desc: '', controls: [] },
+  // Index 67 — DUEL DE PRIX
+  { desc: '', controls: [] },
+  // Index 68 — TYPAGE RAPIDE
+  { desc: '', controls: [] },
+  // Index 69 — PLONGEON
+  { desc: '', controls: [] },
+  // Index 70 — PHOTO FLOUE
+  { desc: '', controls: [] },
+  // Index 71 — LANCER DE DÉ
+  { desc: '', controls: [] },
+  // Index 72 — SORCIER
+  { desc: '', controls: [] },
+  // Index 73 — MARÉE HAUTE
+  { desc: '', controls: [] },
+  // Index 74 — DÉMINAGE
+  { desc: '', controls: [] },
+  // Index 75 — CHASSE AUX FANTÔMES
+  { desc: '', controls: [] },
+  // Index 76 — ÉQUATION
+  { desc: '', controls: [] },
+  // Index 77 — RÉSONANCE
+  { desc: '', controls: [] },
+  // Index 78 — ESCALIER
+  { desc: '', controls: [] },
+  // Index 79 — MONTRE L'HEURE
+  { desc: '', controls: [] },
+  // Index 80 — EMPILE
+  { desc: '', controls: [] },
+  // Index 81 — BALANCE COSMIQUE
+  { desc: '', controls: [] },
+  // Index 82 — KARAOKÉ SILENCIEUX
+  { desc: '', controls: [] },
+  // Index 83 — ROBOT
+  { desc: '', controls: [] },
+  // BOSS — ⚡ BATS LE BOSS
+  // (utilisé pour le BOSS_GAME)
+  { desc: '', controls: [] },
+  // ── FIN REMPLIR DESSOUS ──────────────────────────────────
+
+];
+
+// ── Afficher l'écran d'explication pré-jeu ───────────────
+const pregameEl       = document.getElementById('pregame-screen');
+const pregameTitleEl  = document.getElementById('pregame-title');
+const pregameDescEl   = document.getElementById('pregame-desc');
+const pregameCtrlEl   = document.getElementById('pregame-controls');
+const pregameCdEl     = document.getElementById('pregame-countdown');
+
+async function showPregameScreen(game, gameIndex) {
+  const expl = PREGAME_EXPLANATIONS[gameIndex] || { desc: '', controls: [] };
+  const color = game.color || '#ff3cac';
+
+  pregameTitleEl.textContent = game.instruction;
+  pregameTitleEl.style.color = color;
+
+  pregameDescEl.textContent  = expl.desc || '';
+  pregameDescEl.style.display = expl.desc ? 'block' : 'none';
+
+  pregameCtrlEl.innerHTML = '';
+  (expl.controls || []).forEach(ctrl => {
+    const tag = document.createElement('div');
+    tag.className = 'pregame-ctrl-tag';
+    tag.style.borderColor = color + '55';
+    tag.style.color = color;
+    tag.textContent = ctrl;
+    pregameCtrlEl.appendChild(tag);
+  });
+
+  // Durée d'affichage : 2s minimum, réduit avec la vitesse
+  const totalMs = Math.max(1400, Math.round(2200 / state.speed));
+  const tickMs  = 100;
+  let elapsed   = 0;
+
+  pregameEl.style.pointerEvents = 'all';
+  pregameEl.classList.add('visible');
+
+  // Compte à rebours visuel
+  function updateCd() {
+    const remaining = Math.ceil((totalMs - elapsed) / 1000);
+    pregameCdEl.textContent = remaining > 0 ? `▶ dans ${remaining}s` : '▶ GO !';
+  }
+  updateCd();
+
+  await new Promise(resolve => {
+    const iv = setInterval(() => {
+      elapsed += tickMs;
+      updateCd();
+      if (elapsed >= totalMs) {
+        clearInterval(iv);
+        resolve();
+      }
+    }, tickMs);
+  });
+
+  pregameEl.classList.remove('visible');
+  pregameEl.style.pointerEvents = 'none';
+  await sleep(220); // laisse la transition opacity se finir
+}
+
+
 
 const W = 600, H = 520, GAME_H = 462; // usable area
 const gameArea = document.getElementById('game-area');
@@ -1226,29 +1542,25 @@ async function nextGame() {
   updateHUD();
 
   // Boss every 10 games
-  let game;
+  let game, gameIndex;
   if (state.gamesPlayed > 0 && state.gamesPlayed % 10 === 0) {
     game = BOSS_GAME;
+    gameIndex = PREGAME_EXPLANATIONS.length - 1; // dernier slot = BOSS
   } else {
     let pool = MINIGAMES.filter((_,i) => i !== lastGameIdx);
     let idx = Math.floor(Math.random() * pool.length);
     lastGameIdx = MINIGAMES.indexOf(pool[idx]);
     game = pool[idx];
+    gameIndex = lastGameIdx;
   }
 
-  // ── PHASE 1 : Afficher la consigne AVANT le jeu ──────────
-  const instructionDuration = Math.max(1200, 2000 / state.speed); // 2s au départ, raccourcit avec la difficulté
+  // ── PHASE 1 : Écran d'explication pré-jeu ───────────────
+  await showPregameScreen(game, gameIndex);
 
+  // ── PHASE 2 : Bannière instruction rapide ────────────────
   showInstruction(game.instruction, game.color || '#ff3cac');
 
-  // Bloquer toute interaction pendant la phase consigne
-  transEl.style.pointerEvents = 'all'; // absorbe les clics parasites
-
-  await sleep(instructionDuration);
-
-  transEl.style.pointerEvents = 'none';
-
-  // ── PHASE 2 : Lancer le mini-jeu avec son timer ──────────
+  // ── PHASE 3 : Lancer le mini-jeu ────────────────────────
   state.active = true;
 
   currentGame = game.init();
@@ -4926,11 +5238,18 @@ MINIGAMES.push({
     });
     svg.appendChild(tempLine);
 
+    // Détection par distance plutôt que par e.target
+    const getPointFromEvent = e => {
+      const rect = svg.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      return points.find(p => Math.hypot(p.x - mx, p.y - my) <= 22);
+    };
+
     svg.addEventListener('mousedown', e => {
-      const target = e.target;
-      if (!target.dataset.id) return;
-      const id = parseInt(target.dataset.id);
-      dragging = points.find(p => p.id === id);
+      const pt = getPointFromEvent(e);
+      if (!pt) return;
+      dragging = pt;
       tempLine.setAttribute('x1', dragging.x); tempLine.setAttribute('y1', dragging.y);
       tempLine.setAttribute('x2', dragging.x); tempLine.setAttribute('y2', dragging.y);
       tempLine.setAttribute('stroke', colors[dragging.colorIdx]);
@@ -4946,24 +5265,18 @@ MINIGAMES.push({
 
     svg.addEventListener('mouseup', e => {
       if (!dragging || done) return;
-      const target = e.target;
-      if (target.dataset.id) {
-        const id = parseInt(target.dataset.id);
-        const dest = points.find(p => p.id === id);
-        if (dest && dest !== dragging && dest.colorIdx === dragging.colorIdx &&
-            !connections.has(dragging.id) && !connections.has(dest.id)) {
-          // Connexion valide
-          const line = makeSVGEl('line', {
-            x1: dragging.x, y1: dragging.y, x2: dest.x, y2: dest.y,
-            stroke: colors[dragging.colorIdx], 'stroke-width': '5',
-            'stroke-linecap': 'round', opacity: '0.8'
-          });
-          svg.insertBefore(line, tempLine);
-          connections.set(dragging.id, dest.id);
-          connections.set(dest.id, dragging.id);
-
-          if (connections.size >= pairs * 2) { done = true; endMiniGame(true); }
-        }
+      const dest = getPointFromEvent(e);
+      if (dest && dest !== dragging && dest.colorIdx === dragging.colorIdx &&
+          !connections.has(dragging.id) && !connections.has(dest.id)) {
+        const line = makeSVGEl('line', {
+          x1: dragging.x, y1: dragging.y, x2: dest.x, y2: dest.y,
+          stroke: colors[dragging.colorIdx], 'stroke-width': '5',
+          'stroke-linecap': 'round', opacity: '0.8'
+        });
+        svg.insertBefore(line, tempLine);
+        connections.set(dragging.id, dest.id);
+        connections.set(dest.id, dragging.id);
+        if (connections.size >= pairs * 2) { done = true; endMiniGame(true); }
       }
       tempLine.setAttribute('opacity', '0');
       dragging = null;
