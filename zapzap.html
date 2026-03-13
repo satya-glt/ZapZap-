@@ -423,14 +423,21 @@
 
   <!-- HUD -->
   <div id="hud">
-    <div id="lives">
-      <div class="heart" id="h0">❤️</div>
-      <div class="heart" id="h1">❤️</div>
-      <div class="heart" id="h2">❤️</div>
-    </div>
-    <div id="score-display">0 pts</div>
-    <div id="speed-display">x1.0</div>
+  <div id="lives">
+    <div class="heart" id="h0">❤️</div>
+    <div class="heart" id="h1">❤️</div>
+    <div class="heart" id="h2">❤️</div>
+    <button id="btn-mute-hud" onclick="toggleMute()" style="
+      font-family:'Fredoka One',cursive; font-size:13px;
+      padding:3px 10px; border:1px solid rgba(255,255,255,0.15);
+      border-radius:100px; cursor:pointer;
+      background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.6);
+      transition:all 0.2s; margin-left:6px;
+    ">🔊</button>
   </div>
+  <div id="score-display">0 pts</div>
+  <div id="speed-display">x1.0</div>
+</div>
 
   <!-- Timer -->
   <div id="timer-track"><div id="timer-fill"></div></div>
@@ -467,6 +474,13 @@
     <div class="screen-sub" style="font-size:12px; margin-top:-8px">
       Clic souris • Clavier WASD / Flèches • Espace
     </div>
+    <button id="btn-mute" onclick="toggleMute()" style="
+  font-family:'Fredoka One',cursive; font-size:15px;
+  padding:8px 22px; border:2px solid rgba(255,255,255,0.15);
+  border-radius:100px; cursor:pointer;
+  background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.6);
+  transition:all 0.2s; margin-top:-6px;
+">🔊 Musique : ON</button>
   </div>
 
   <!-- Get ready screen -->
@@ -541,6 +555,33 @@ function stopMusic() {
   fadeOut(old, () => { old.pause(); old.currentTime = 0; });
 }
 
+let musicMuted = false;
+
+function toggleMute() {
+  musicMuted = !musicMuted;
+
+  if (currentTrack) {
+    currentTrack.volume = musicMuted ? 0 : 0.5;
+  }
+
+  const icon = musicMuted ? '🔇' : '🔊';
+  const color = musicMuted ? 'rgba(255,60,172,0.6)' : 'rgba(255,255,255,0.6)';
+  const border = musicMuted ? 'rgba(255,60,172,0.3)' : 'rgba(255,255,255,0.15)';
+
+  ['btn-mute', 'btn-mute-hud'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.style.color = color;
+    btn.style.borderColor = border;
+    // btn-mute (écran titre) garde le texte complet, HUD juste l'icône
+    if (id === 'btn-mute') {
+      btn.textContent = musicMuted ? '🔇 Musique : OFF' : '🔊 Musique : ON';
+    } else {
+      btn.textContent = icon;
+    }
+  });
+}
+
 function fadeOut(track, cb, step = 0.05, interval = 40) {
   const t = setInterval(() => {
     track.volume = Math.max(0, track.volume - step);
@@ -550,6 +591,7 @@ function fadeOut(track, cb, step = 0.05, interval = 40) {
 
 function fadeIn(track, targetVol, step = 0.05, interval = 40) {
   const t = setInterval(() => {
+    if (musicMuted) { track.volume = 0; clearInterval(t); return; }
     track.volume = Math.min(targetVol, track.volume + step);
     if (track.volume >= targetVol) clearInterval(t);
   }, interval);
@@ -1930,62 +1972,151 @@ MINIGAMES.push({
   init() {
     let done = false, isGreen = false;
 
-    // Traffic light housing
+    // Fond de rue
+    const street = makeDiv('', {
+      position:'absolute', inset:'0',
+      background:'linear-gradient(180deg, #0d1117 0%, #161b22 60%, #1c2128 100%)',
+      pointerEvents:'none'
+    });
+    gameArea.appendChild(street);
+
+    // Route avec ligne pointillée
+    const road = makeDiv('', {
+      position:'absolute', left:'0', right:'0', bottom:'0', height:'120px',
+      background:'#1a1a1a', borderTop:'3px solid #333', pointerEvents:'none'
+    });
+    for (let i = 0; i < 8; i++) {
+      const dash = makeDiv('', {
+        position:'absolute', left:px(40 + i*72), top:'50%',
+        width:'44px', height:'6px', borderRadius:'3px',
+        background:'rgba(255,220,0,0.5)', transform:'translateY(-50%)',
+        pointerEvents:'none'
+      });
+      road.appendChild(dash);
+    }
+    gameArea.appendChild(road);
+
+    // Poteau
+    const pole = makeDiv('', {
+      position:'absolute', left:'50%', top:'100px', bottom:'120px',
+      width:'14px', marginLeft:'-7px',
+      background:'linear-gradient(90deg, #555, #888, #555)',
+      borderRadius:'7px', pointerEvents:'none'
+    });
+    gameArea.appendChild(pole);
+
+    // Socle
+    const base = makeDiv('', {
+      position:'absolute', left:'50%', bottom:'120px',
+      transform:'translateX(-50%)',
+      width:'40px', height:'18px',
+      background:'#666', borderRadius:'6px 6px 0 0', pointerEvents:'none'
+    });
+    gameArea.appendChild(base);
+
+    // Halo lumineux ambiant
+    const halo = makeDiv('', {
+      position:'absolute', left:'50%', top:'50px',
+      transform:'translateX(-50%)',
+      width:'200px', height:'200px', borderRadius:'50%',
+      background:'radial-gradient(circle, rgba(255,50,50,0.12) 0%, transparent 70%)',
+      pointerEvents:'none', transition:'background 0.3s'
+    });
+    gameArea.appendChild(halo);
+
+    // Boîtier du feu (cliquable)
     const housing = makeDiv('', {
-      position:'absolute', left:'50%', top:'50%',
-      transform:'translate(-50%,-60%)',
-      width:'100px', background:'#1a1a2e',
-      borderRadius:'16px', padding:'12px 12px',
-      display:'flex', flexDirection:'column', gap:'10px',
-      border:'2px solid rgba(255,255,255,0.1)',
-      boxShadow:'0 8px 32px rgba(0,0,0,0.5)'
+      position:'absolute', left:'50%', top:'50px',
+      transform:'translateX(-50%)',
+      width:'86px',
+      background:'linear-gradient(160deg, #2a2a2a, #1a1a1a)',
+      borderRadius:'18px', padding:'14px 12px',
+      display:'flex', flexDirection:'column', gap:'12px', alignItems:'center',
+      border:'3px solid #3a3a3a',
+      boxShadow:'0 12px 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.06)',
+      cursor:'pointer', pointerEvents:'all'
     });
 
-    const redLight = makeDiv('traffic-light', {
-      width:'60px', height:'60px', margin:'0 auto',
-      background:'#ff3333', boxShadow:'0 0 24px rgba(255,50,50,0.8)'
-    });
-    const yellowLight = makeDiv('traffic-light', {
-      width:'60px', height:'60px', margin:'0 auto',
-      background:'#444', boxShadow:'none'
-    });
-    const greenLight = makeDiv('traffic-light', {
-      width:'60px', height:'60px', margin:'0 auto',
-      background:'#222', boxShadow:'none'
-    });
+    function makeVisor() {
+      return makeDiv('', {
+        width:'64px', height:'12px',
+        background:'#222', borderRadius:'6px 6px 0 0',
+        borderBottom:'2px solid #111', pointerEvents:'none'
+      });
+    }
 
-    housing.appendChild(redLight);
-    housing.appendChild(yellowLight);
-    housing.appendChild(greenLight);
+    function makeLight(dimColor) {
+      const wrap = makeDiv('', {
+        display:'flex', flexDirection:'column', alignItems:'center', pointerEvents:'none'
+      });
+      const light = makeDiv('traffic-light', {
+        width:'56px', height:'56px',
+        background: dimColor,
+        borderRadius:'50%',
+        border:'3px solid rgba(0,0,0,0.4)',
+        boxShadow:'inset 0 3px 8px rgba(0,0,0,0.5)',
+        position:'relative', pointerEvents:'none'
+      });
+      const shine = makeDiv('', {
+        position:'absolute', top:'8px', left:'10px',
+        width:'16px', height:'10px',
+        background:'rgba(255,255,255,0.12)',
+        borderRadius:'50%', pointerEvents:'none'
+      });
+      light.appendChild(shine);
+      wrap.appendChild(makeVisor());
+      wrap.appendChild(light);
+      return { wrap, light };
+    }
+
+    const redObj    = makeLight('#5a1010');
+    const yellowObj = makeLight('#3a2a08');
+    const greenObj  = makeLight('#0a3a1a');
+
+    housing.appendChild(redObj.wrap);
+    housing.appendChild(yellowObj.wrap);
+    housing.appendChild(greenObj.wrap);
     uiLayer.appendChild(housing);
 
-    const hint = makeDiv('', {
-      position:'absolute', bottom:'40px', left:'50%', transform:'translateX(-50%)',
-      fontFamily:"'Fredoka One',cursive", fontSize:'14px',
-      color:'rgba(255,255,255,0.4)', whiteSpace:'nowrap', pointerEvents:'none'
-    });
-    hint.textContent = 'ESPACE ou CLIC au feu vert';
-    uiLayer.appendChild(hint);
+    // État initial : rouge allumé
+    redObj.light.style.background = '#ff3333';
+    redObj.light.style.boxShadow = '0 0 30px rgba(255,50,50,0.9), 0 0 60px rgba(255,50,50,0.4), inset 0 3px 8px rgba(0,0,0,0.3)';
 
-    // Sequence
+    // Panneau indice
+    const instrPanel = makeDiv('', {
+      position:'absolute', bottom:'140px', left:'50%', transform:'translateX(-50%)',
+      background:'rgba(0,0,0,0.7)', borderRadius:'12px', padding:'8px 20px',
+      fontFamily:"'Fredoka One',cursive", fontSize:'14px',
+      color:'rgba(255,255,255,0.5)', whiteSpace:'nowrap', pointerEvents:'none',
+      border:'1px solid rgba(255,255,255,0.1)', transition:'color 0.2s, border-color 0.2s'
+    });
+    instrPanel.textContent = '🖱️ CLIC ou ESPACE';
+    uiLayer.appendChild(instrPanel);
+
+    // Séquence
     setTimeout(() => {
-      // Yellow
-      redLight.style.background = '#444'; redLight.style.boxShadow = 'none';
-      yellowLight.style.background = '#ffbb00';
-      yellowLight.style.boxShadow = '0 0 24px rgba(255,187,0,0.8)';
+      redObj.light.style.background = '#2a0808';
+      redObj.light.style.boxShadow = 'inset 0 3px 8px rgba(0,0,0,0.5)';
+      yellowObj.light.style.background = '#ffbb00';
+      yellowObj.light.style.boxShadow = '0 0 28px rgba(255,187,0,0.9), 0 0 55px rgba(255,187,0,0.35), inset 0 3px 8px rgba(0,0,0,0.3)';
+      halo.style.background = 'radial-gradient(circle, rgba(255,187,0,0.16) 0%, transparent 70%)';
+      instrPanel.textContent = '⏳ Prépare-toi...';
 
       const delay = (600 + Math.random()*1400) / state.speed;
       setTimeout(() => {
-        // Green
-        yellowLight.style.background = '#444'; yellowLight.style.boxShadow='none';
-        greenLight.style.background = '#00ff88';
-        greenLight.style.boxShadow = '0 0 28px rgba(0,255,136,0.9)';
+        yellowObj.light.style.background = '#1a2a0a';
+        yellowObj.light.style.boxShadow = 'inset 0 3px 8px rgba(0,0,0,0.5)';
+        greenObj.light.style.background = '#00ff88';
+        greenObj.light.style.boxShadow = '0 0 32px rgba(0,255,136,0.95), 0 0 65px rgba(0,255,136,0.4), inset 0 3px 8px rgba(0,0,0,0.3)';
+        halo.style.background = 'radial-gradient(circle, rgba(0,255,136,0.18) 0%, transparent 70%)';
+        instrPanel.textContent = '🟢 MAINTENANT !';
+        instrPanel.style.color = '#00ff88';
+        instrPanel.style.borderColor = 'rgba(0,255,136,0.4)';
         isGreen = true;
 
-        // Window to press
         setTimeout(() => { if (!done && state.active) endMiniGame(false); }, 700/state.speed);
       }, delay);
-    }, 300);
+    }, 400);
 
     function tryPress() {
       if (done || !state.active) return;
@@ -1993,6 +2124,8 @@ MINIGAMES.push({
       endMiniGame(isGreen);
     }
 
+    housing.addEventListener('click', tryPress);
+    gameArea.addEventListener('click', tryPress);
     uiLayer.addEventListener('click', tryPress);
     document.addEventListener('keydown', function kd(e) {
       if (e.code==='Space') { tryPress(); document.removeEventListener('keydown',kd); }
@@ -2351,7 +2484,7 @@ MINIGAMES.push({
   init() {
     let done = false;
     const barW = 460, barH = 30;
-    const zoneW = Math.max(28, 80/state.speed);
+    const zoneW = Math.max(85, 140/state.speed);
     const barX = (W-barW)/2;
 
     const track = makeDiv('', {
@@ -2388,7 +2521,7 @@ MINIGAMES.push({
     pressBtn.textContent = '⚡ STOP !';
     uiLayer.appendChild(pressBtn);
 
-    let curPos = 0, dir = 1, speed = 350*state.speed, raf;
+    let curPos = 0, dir = 1, speed = 160 + (state.speed - 1) * 120, raf;
     function loop() {
       if(!state.active||done) return;
       curPos += dir*speed*0.016;
@@ -3551,7 +3684,7 @@ MINIGAMES.push({
   init() {
     let done = false;
     let score = 0;
-    const needed = Math.max(3, Math.round(5));
+    const needed = 3;
     const holes = [
       {x:100,y:120},{x:280,y:100},{x:460,y:130},
       {x:150,y:270},{x:320,y:250},{x:490,y:260},
@@ -6179,11 +6312,11 @@ MINIGAMES.push({
     let done = false;
     const PAD_W = 100, PAD_H = 12, BALL_R = 9;
     let padX = W/2;
-    let bx = W/2, by = GAME_H/2;
-    let vx = (60 + Math.random()*40) * (Math.random()>0.5?1:-1);
-    let vy = 160 * state.speed;
+    let bx = W/2, by = GAME_H-50;
+    let vx = (80 + Math.random()*50) * (Math.random()>0.5?1:-1);
+    let vy = 200 * state.speed;
     let bounces = 0;
-    const needed = Math.max(2, Math.round(state.speed * 1.5));
+    const needed = Math.max(2, Math.round(state.speed * 2));
 
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('width',W); svg.setAttribute('height',GAME_H);
