@@ -57,7 +57,7 @@
   #hud {
     position: absolute;
     top: 0; left: 0; right: 0;
-    height: 52px;
+    height: 64px;
     background: rgba(0,0,0,0.4);
     backdrop-filter: blur(10px);
     display: flex;
@@ -70,13 +70,22 @@
 
   #lives { display: flex; gap: 6px; }
   .heart {
-    width: 22px; height: 22px;
-    font-size: 18px;
-    line-height: 22px;
-    filter: drop-shadow(0 0 6px rgba(255,60,172,0.8));
-    transition: all 0.2s;
-  }
-  .heart.dead { filter: grayscale(1) opacity(0.3); }
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  
+}
+.heart img {
+  width: 72px; height: 72px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 6px rgba(255,60,172,0.8));
+  transition: all 0.2s;
+  margin-top: 9px; /* était négatif, passe en positif pour descendre */
+}
+.heart.dead img {
+  filter: none;
+  opacity: 0.6;
+}
 
   #score-display {
     font-family: 'Fredoka One', cursive;
@@ -424,16 +433,13 @@
   <!-- HUD -->
   <div id="hud">
   <div id="lives">
-    <div class="heart" id="h0">❤️</div>
-    <div class="heart" id="h1">❤️</div>
-    <div class="heart" id="h2">❤️</div>
+    <div class="heart" id="h0"><img src="img/heartfull.png" alt="♥"></div>
+<div class="heart" id="h1"><img src="img/heartfull.png" alt="♥"></div>
+<div class="heart" id="h2"><img src="img/heartfull.png" alt="♥"></div>
     <button id="btn-mute-hud" onclick="toggleMute()" style="
-      font-family:'Fredoka One',cursive; font-size:13px;
-      padding:3px 10px; border:1px solid rgba(255,255,255,0.15);
-      border-radius:100px; cursor:pointer;
-      background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.6);
-      transition:all 0.2s; margin-left:6px;
-    ">🔊</button>
+  background:none; border:none; cursor:pointer;
+  margin-left:6px; padding:0; transition:all 0.2s;
+"><img id="mute-hud-img" src="img/soundon.png" style="width:60px;height:60px;image-rendering:pixelated;"></button>
   </div>
   <div id="score-display">0 pts</div>
   <div id="speed-display">x1.0</div>
@@ -475,12 +481,9 @@
       Clic souris • Clavier WASD / Flèches • Espace
     </div>
     <button id="btn-mute" onclick="toggleMute()" style="
-  font-family:'Fredoka One',cursive; font-size:15px;
-  padding:8px 22px; border:2px solid rgba(255,255,255,0.15);
-  border-radius:100px; cursor:pointer;
-  background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.6);
-  transition:all 0.2s; margin-top:-6px;
-">🔊 Musique : ON</button>
+  background:none; border:none; cursor:pointer;
+  margin-top:-6px; padding:0; transition:all 0.2s;
+"><img id="mute-title-img" src="img/soundon.png" style="width:72px;height:72px;image-rendering:pixelated;"></button>
   </div>
 
   <!-- Get ready screen -->
@@ -564,22 +567,13 @@ function toggleMute() {
     currentTrack.volume = musicMuted ? 0 : 0.5;
   }
 
-  const icon = musicMuted ? '🔇' : '🔊';
-  const color = musicMuted ? 'rgba(255,60,172,0.6)' : 'rgba(255,255,255,0.6)';
-  const border = musicMuted ? 'rgba(255,60,172,0.3)' : 'rgba(255,255,255,0.15)';
+  const src = musicMuted ? 'img/soundoff.png' : 'img/soundon.png';
 
-  ['btn-mute', 'btn-mute-hud'].forEach(id => {
-    const btn = document.getElementById(id);
-    if (!btn) return;
-    btn.style.color = color;
-    btn.style.borderColor = border;
-    // btn-mute (écran titre) garde le texte complet, HUD juste l'icône
-    if (id === 'btn-mute') {
-      btn.textContent = musicMuted ? '🔇 Musique : OFF' : '🔊 Musique : ON';
-    } else {
-      btn.textContent = icon;
-    }
-  });
+  const hudImg = document.getElementById('mute-hud-img');
+  if (hudImg) hudImg.src = src;
+
+  const titleImg = document.getElementById('mute-title-img');
+  if (titleImg) titleImg.src = src;
 }
 
 function fadeOut(track, cb, step = 0.05, interval = 40) {
@@ -1532,9 +1526,11 @@ function updateHUD() {
   document.getElementById('score-display').textContent = state.score + ' pts';
   document.getElementById('speed-display').textContent = 'x' + state.speed.toFixed(1);
   for (let i=0;i<3;i++) {
-    const h = document.getElementById('h'+i);
-    h.classList.toggle('dead', i >= state.lives);
-  }
+  const h = document.getElementById('h'+i);
+  const isDead = i >= state.lives;
+  h.classList.toggle('dead', isDead);
+  h.querySelector('img').src = isDead ? 'img/heartnotfull.png' : 'img/heartfull.png';
+}
 }
 
 // ── Transition ────────────────────────────────────────────
