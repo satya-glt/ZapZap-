@@ -477,6 +477,13 @@
     <div class="screen-title-text">MICROGAMES!</div>
     <div class="screen-sub">Des mini-jeux de 4 secondes.<br>Réagis vite. Réfléchis plus vite.</div>
     <button class="btn" onclick="showUsernameScreen()">JOUER !</button>
+    <button class="btn" id="btn-leaderboard-title" onclick="showLobbyLeaderboard()" style="
+  background:linear-gradient(135deg,#1a1a3a,#2a2a5a);
+  border:2px solid rgba(255,224,0,0.3);
+  font-size:16px; padding:10px 32px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.4);
+  margin-top:-8px; color:#ffe000;
+">🏆 CLASSEMENT</button>
     <div class="screen-sub" style="font-size:12px; margin-top:-8px">
       Clic souris • Clavier WASD / Flèches • Espace
     </div>
@@ -1113,20 +1120,146 @@ async function loadLeaderboard() {
   }
 }
 
+// ── Classement lobby (temps réel) ────────────────────────
+let lobbyLeaderboardInterval = null;
+
+function showLobbyLeaderboard() {
+  // Créer overlay s'il n'existe pas
+  let overlay = document.getElementById('lobby-leaderboard-overlay');
+  if (!overlay) {
+    document.getElementById('wrapper').insertAdjacentHTML('beforeend', `
+    <div id="lobby-leaderboard-overlay" style="
+      position:absolute;inset:0;
+      background:rgba(0,0,0,0.92);backdrop-filter:blur(8px);
+      display:flex;flex-direction:column;
+      align-items:center;justify-content:flex-start;
+      padding:24px 20px 20px;z-index:700;
+      animation:fadeInOverlay 0.2s ease;
+    ">
+      <style>@keyframes fadeInOverlay{from{opacity:0;transform:scale(0.97)}to{opacity:1;transform:scale(1)}}</style>
+      <div style="width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div style="font-family:'Fredoka One',cursive;font-size:22px;
+          background:linear-gradient(135deg,#ffe000,#ff3cac);
+          -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+          🏆 Classement Mondial
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="lb-live-dot" style="display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(0,245,212,0.7);">
+            <span style="width:7px;height:7px;border-radius:50%;background:#00f5d4;display:inline-block;animation:livePulse 1s ease-in-out infinite;"></span>
+            EN DIRECT
+          </div>
+          <button onclick="closeLobbyLeaderboard()" style="
+            background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);
+            color:white;font-family:'Fredoka One',cursive;font-size:14px;
+            padding:7px 18px;border-radius:100px;cursor:pointer;
+          ">← Retour</button>
+        </div>
+      </div>
+      <style>@keyframes livePulse{0%,100%{opacity:1;box-shadow:0 0 4px #00f5d4}50%{opacity:0.4;box-shadow:none}}</style>
+      <div id="lobby-lb-list" style="
+        width:100%;flex:1;overflow-y:auto;
+        background:rgba(255,255,255,0.03);
+        border:1px solid rgba(255,255,255,0.07);
+        border-radius:14px;padding:10px 14px;
+      ">
+        <div style="color:rgba(255,255,255,0.3);font-size:13px;">Chargement...</div>
+      </div>
+      <div id="lb-last-updated" style="margin-top:8px;font-size:11px;color:rgba(255,255,255,0.2);"></div>
+    </div>
+    `);
+    overlay = document.getElementById('lobby-leaderboard-overlay');
+  } else {
+    overlay.style.display = 'flex';
+  }
+
+  renderLobbyLeaderboard();
+
+  // Actualisation toutes les 15s
+  clearInterval(lobbyLeaderboardInterval);
+  lobbyLeaderboardInterval = setInterval(renderLobbyLeaderboard, 15000);
+}
+
+async function renderLobbyLeaderboard() {
+  const container = document.getElementById('lobby-lb-list');
+  const updatedEl = document.getElementById('lb-last-updated');
+  if (!container) return;
+
+  try {
+    const scores = await loadLeaderboard();
+    if (!scores || !scores.length) {
+      container.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:13px;text-align:center;padding:20px;">Aucun score encore — sois le premier !</div>';
+      return;
+    }
+    const medals = ['🥇','🥈','🥉'];
+    container.innerHTML = scores.map((s, i) => {
+      const rank = i < 3 ? medals[i] : `#${i+1}`;
+      const isTop3 = i < 3;
+      return `<div style="
+        display:flex;align-items:center;justify-content:space-between;
+        padding:6px 10px;border-radius:10px;margin-bottom:4px;
+        background:${isTop3 ? 'rgba(255,224,0,0.05)' : 'transparent'};
+        border:1px solid ${isTop3 ? 'rgba(255,224,0,0.12)' : 'transparent'};
+        transition:background 0.2s;
+      " onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='${isTop3?'rgba(255,224,0,0.05)':'transparent'}'">
+        <span style="font-size:${isTop3?'18':'14'}px;min-width:30px;">${rank}</span>
+        <span style="font-family:'Fredoka One',cursive;font-size:${isTop3?'16':'14'}px;color:rgba(255,255,255,0.9);flex:1;margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.username}</span>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-family:'Fredoka One',cursive;font-size:${isTop3?'16':'14'}px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.4);">${s.score} pts</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.25);">${s.games_played} jeux • x${(s.speed_max||1).toFixed(1)}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    if (updatedEl) {
+      const now = new Date();
+      updatedEl.textContent = `Dernière mise à jour : ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+    }
+  } catch(e) {
+    container.innerHTML = '<div style="color:rgba(255,60,172,0.6);font-size:13px;text-align:center;padding:20px;">Erreur de chargement...</div>';
+  }
+}
+
+function closeLobbyLeaderboard() {
+  const overlay = document.getElementById('lobby-leaderboard-overlay');
+  if (overlay) overlay.style.display = 'none';
+  clearInterval(lobbyLeaderboardInterval);
+  lobbyLeaderboardInterval = null;
+}
+
 // ── Afficher le leaderboard ───────────────────────────────
 async function renderLeaderboard(highlightName) {
   const container = document.getElementById('leaderboard-list');
   if (!container) return;
   container.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:13px;">Chargement...</div>';
 
-  const scores = await loadLeaderboard();
+  // Charger le top 10 + le score du joueur si hors top 10
+  let scores, playerRow = null;
+  try {
+    scores = await loadLeaderboard();
+  } catch(e) { scores = []; }
+
+  if (highlightName) {
+    try {
+      const allAbove = await sbFetch(
+        `scores?select=username,score,games_played,speed_max&score=gt.${scores[scores.length-1]?.score ?? -1}&order=score.desc`
+      );
+      // Chercher le rang exact du joueur
+      const allScores = await sbFetch('scores?select=username,score&order=score.desc');
+      const playerIdx = allScores ? allScores.findIndex(s => s.username.toLowerCase() === highlightName.toLowerCase()) : -1;
+      const isInTop10 = scores.some(s => s.username.toLowerCase() === highlightName.toLowerCase());
+      if (!isInTop10 && playerIdx >= 0) {
+        playerRow = { ...allScores[playerIdx], rank: playerIdx + 1 };
+      }
+    } catch(e) {}
+  }
+
   if (!scores || !scores.length) {
     container.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:13px;">Aucun score encore — sois le premier !</div>';
     return;
   }
 
   const medals = ['🥇','🥈','🥉'];
-  container.innerHTML = scores.map((s, i) => {
+  let html = scores.map((s, i) => {
     const isMe = s.username.toLowerCase() === (highlightName || '').toLowerCase();
     const rank = i < 3 ? medals[i] : `#${i+1}`;
     return `<div style="
@@ -1140,6 +1273,23 @@ async function renderLeaderboard(highlightName) {
       <span style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">${s.score} pts</span>
     </div>`;
   }).join('');
+
+  // Joueur hors top 10
+  if (playerRow) {
+    html += `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">`;
+    html += `<div style="
+      display:flex;align-items:center;justify-content:space-between;
+      padding:4px 8px;border-radius:8px;
+      background:rgba(0,245,212,0.08);
+      border:1px solid rgba(0,245,212,0.25);
+    ">
+      <span style="font-size:13px;min-width:28px;">#${playerRow.rank}</span>
+      <span style="font-family:'Fredoka One',cursive;font-size:14px;color:#00f5d4;flex:1;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">👤 ${playerRow.username}</span>
+      <span style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">${playerRow.score} pts</span>
+    </div></div>`;
+  }
+
+  container.innerHTML = html;
 }
 
 // ── Gestion du pseudo ─────────────────────────────────────
@@ -1843,15 +1993,18 @@ MINIGAMES.push({
 
     positions.forEach((p) => {
       const f = makeDiv('flame', {
-        width: '60px', height: '80px',
-        background: `radial-gradient(ellipse at 50% 80%, #ff6b35, #ffcc00, transparent)`,
-        boxShadow: `0 0 30px rgba(255,100,0,0.8)`,
-        left: px(p.x - 30), top: px(p.y - 40),
-        cursor: 'pointer',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: '36px'
-      });
-      f.textContent = '🔥';
+  width: '67px', height: '80px',
+  background: 'none',
+  boxShadow: 'none',
+  left: px(p.x - 36), top: px(p.y - 36),
+  cursor: 'pointer',
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+  fontSize: '0px'
+});
+const img = document.createElement('img');
+img.src = 'img/fire.gif';
+img.style.cssText = 'width:67px;height:80px;image-rendering:pixelated;pointer-events:none;';
+f.appendChild(img);
       uiLayer.appendChild(f);
       flames.push(f);
 
