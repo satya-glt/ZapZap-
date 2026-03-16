@@ -1847,7 +1847,7 @@ const MINIGAMES = [];
 // ── 1. SPAM CLICK ─────────────────────────────────────────
 MINIGAMES.push({
   instruction: 'CLIQUE VITE !',
-  color: '#00f5d4', 
+  color: '#00f5d4',
   get duration() { return state.speed >= 2 ? 6 : state.speed >= 1.5 ? 5 : 4; },
   init() {
     const required = Math.round(12);
@@ -1870,16 +1870,21 @@ MINIGAMES.push({
     counter.textContent = '0';
     uiLayer.appendChild(counter);
 
-    const btn = makeDiv('click-btn', {
-      width:'200px', height:'130px',
-      background:'linear-gradient(135deg,#00f5d4,#0066ff)',
+    const btn = makeDiv('', {
+      position:'absolute',
       left:'50%', top:'50%',
       transform:'translate(-50%,-30%)',
+      width:'160px', height:'160px',
+      cursor:'pointer', pointerEvents:'all',
+      display:'flex', alignItems:'flex-end', justifyContent:'center'
     });
-    btn.textContent = '👊 CLIQUE !';
+    const btnImg = document.createElement('img');
+    btnImg.src = 'img/bouton_pas_presse.png';
+    btnImg.style.cssText = 'width:160px;height:auto;image-rendering:pixelated;display:block;';
+    btn.appendChild(btnImg);
     uiLayer.appendChild(btn);
 
-    // progress bar
+    // Barre de progression
     const track = makeDiv('', {
       position:'absolute', bottom:'30px', left:'60px', right:'60px',
       height:'12px', background:'rgba(255,255,255,0.08)', borderRadius:'100px'
@@ -1898,8 +1903,8 @@ MINIGAMES.push({
       counter.textContent = count;
       label.textContent = `${count} / ${required}`;
       fill.style.width = Math.min(100, count/required*100) + '%';
-      btn.style.transform = 'translate(-50%,-30%) scale(0.88)';
-      setTimeout(() => btn.style.transform = 'translate(-50%,-30%) scale(1)', 80);
+      btnImg.src = 'img/bouton_presse.png';
+      setTimeout(() => btnImg.src = 'img/bouton_pas_presse.png', 100);
       if (count >= required) { done = true; endMiniGame(true); }
     });
 
@@ -2053,7 +2058,7 @@ MINIGAMES.push({
   init() {
     let done = false;
     const barW = 480, barH = 28;
-    const zoneW = Math.max(40, 120 / state.speed);
+    const zoneW = Math.max(85, 140 / state.speed);
     const zoneX = barW/2 - zoneW/2;
 
     const track = makeDiv('timing-track', {
@@ -2067,9 +2072,12 @@ MINIGAMES.push({
       border: '2px solid #00f5d4',
       borderRadius: '100px'
     });
-    const cursor = makeDiv('timing-cursor', { left: '0px' });
+    const cursorImg = document.createElement('img');
+    cursorImg.src = 'img/eclair_timingbarre.png';
+    cursorImg.style.cssText = 'width:24px;height:auto;image-rendering:pixelated;display:block;position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;left:0px;';
+
     track.appendChild(zone);
-    track.appendChild(cursor);
+    track.appendChild(cursorImg);
     uiLayer.appendChild(track);
 
     const hint = makeDiv('', {
@@ -2081,25 +2089,32 @@ MINIGAMES.push({
     hint.textContent = 'ESPACE ou CLIC pour stopper';
     uiLayer.appendChild(hint);
 
-    const pressBtn = makeDiv('timing-press-btn', {
-      width:'100px', height:'100px',
+    const pressBtn = makeDiv('click-btn', {
+      width:'140px', height:'60px',
       background:'linear-gradient(135deg,#ffe000,#ff6b35)',
-      left:'50%', top:'50%', transform:'translate(-50%, 60px)',
-      fontSize:'28px'
+      left:'50%', top:'50%',
+      transform:'translate(-50%, 60px)',
+      borderRadius:'14px',
+      fontFamily:"'Fredoka One',cursive",
+      fontSize:'22px', color:'#000',
+      display:'flex', alignItems:'center', justifyContent:'center',
+      gap:'8px', border:'none',
+      boxShadow:'0 6px 0 rgba(0,0,0,0.4)',
+      pointerEvents:'all', cursor:'pointer'
     });
     pressBtn.textContent = '⚡ STOP';
     pressBtn.style.pointerEvents = 'all';
     uiLayer.appendChild(pressBtn);
 
-    let curPos = 0, dir = 1, speed = 380 * state.speed;
+    let curPos = 0, dir = 1, speed = 160 + (state.speed - 1) * 120;
     let raf;
 
     function loop(ts) {
       if (!state.active || done) return;
       curPos += dir * speed * 0.016;
-      if (curPos >= barW - 8) { curPos = barW-8; dir = -1; }
+      if (curPos >= barW - 24) { curPos = barW - 24; dir = -1; }
       if (curPos <= 0) { curPos = 0; dir = 1; }
-      cursor.style.left = px(curPos);
+      cursorImg.style.left = px(curPos);
       raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
@@ -2109,7 +2124,7 @@ MINIGAMES.push({
       done = true;
       cancelAnimationFrame(raf);
       const inZone = curPos >= zoneX && curPos <= zoneX + zoneW;
-      cursor.style.boxShadow = inZone ? '0 0 20px #00f5d4' : '0 0 20px red';
+      cursorImg.style.filter = inZone ? 'drop-shadow(0 0 8px #00f5d4)' : 'drop-shadow(0 0 8px red)';
       endMiniGame(inZone);
     }
 
@@ -2156,7 +2171,7 @@ MINIGAMES.push({
 
     // Poteau
     const pole = makeDiv('', {
-      position:'absolute', left:'50%', top:'100px', bottom:'120px',
+      position:'absolute', left:'50%', top:'180px', bottom:'120px',
       width:'14px', marginLeft:'-7px',
       background:'linear-gradient(90deg, #555, #888, #555)',
       borderRadius:'7px', pointerEvents:'none'
@@ -2172,104 +2187,34 @@ MINIGAMES.push({
     });
     gameArea.appendChild(base);
 
-    // Halo lumineux ambiant
-    const halo = makeDiv('', {
-      position:'absolute', left:'50%', top:'50px',
-      transform:'translateX(-50%)',
-      width:'200px', height:'200px', borderRadius:'50%',
-      background:'radial-gradient(circle, rgba(255,50,50,0.12) 0%, transparent 70%)',
-      pointerEvents:'none', transition:'background 0.3s'
-    });
-    gameArea.appendChild(halo);
-
-    // Boîtier du feu (cliquable)
+    // Feu tricolore (image)
     const housing = makeDiv('', {
-      position:'absolute', left:'50%', top:'50px',
+      position:'absolute', left:'50%', top:'20px',
       transform:'translateX(-50%)',
-      width:'86px',
-      background:'linear-gradient(160deg, #2a2a2a, #1a1a1a)',
-      borderRadius:'18px', padding:'14px 12px',
-      display:'flex', flexDirection:'column', gap:'12px', alignItems:'center',
-      border:'3px solid #3a3a3a',
-      boxShadow:'0 12px 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.06)',
+      width:'100px', height:'auto',
       cursor:'pointer', pointerEvents:'all'
     });
-
-    function makeVisor() {
-      return makeDiv('', {
-        width:'64px', height:'12px',
-        background:'#222', borderRadius:'6px 6px 0 0',
-        borderBottom:'2px solid #111', pointerEvents:'none'
-      });
-    }
-
-    function makeLight(dimColor) {
-      const wrap = makeDiv('', {
-        display:'flex', flexDirection:'column', alignItems:'center', pointerEvents:'none'
-      });
-      const light = makeDiv('traffic-light', {
-        width:'56px', height:'56px',
-        background: dimColor,
-        borderRadius:'50%',
-        border:'3px solid rgba(0,0,0,0.4)',
-        boxShadow:'inset 0 3px 8px rgba(0,0,0,0.5)',
-        position:'relative', pointerEvents:'none'
-      });
-      const shine = makeDiv('', {
-        position:'absolute', top:'8px', left:'10px',
-        width:'16px', height:'10px',
-        background:'rgba(255,255,255,0.12)',
-        borderRadius:'50%', pointerEvents:'none'
-      });
-      light.appendChild(shine);
-      wrap.appendChild(makeVisor());
-      wrap.appendChild(light);
-      return { wrap, light };
-    }
-
-    const redObj    = makeLight('#5a1010');
-    const yellowObj = makeLight('#3a2a08');
-    const greenObj  = makeLight('#0a3a1a');
-
-    housing.appendChild(redObj.wrap);
-    housing.appendChild(yellowObj.wrap);
-    housing.appendChild(greenObj.wrap);
+    const feuImg = document.createElement('img');
+    feuImg.src = 'img/feu_rouge.png';
+    feuImg.style.cssText = 'width:100px;height:auto;image-rendering:pixelated;display:block;';
+    housing.appendChild(feuImg);
     uiLayer.appendChild(housing);
 
-    // État initial : rouge allumé
-    redObj.light.style.background = '#ff3333';
-    redObj.light.style.boxShadow = '0 0 30px rgba(255,50,50,0.9), 0 0 60px rgba(255,50,50,0.4), inset 0 3px 8px rgba(0,0,0,0.3)';
-
-    // Panneau indice
-    const instrPanel = makeDiv('', {
-      position:'absolute', bottom:'140px', left:'50%', transform:'translateX(-50%)',
-      background:'rgba(0,0,0,0.7)', borderRadius:'12px', padding:'8px 20px',
-      fontFamily:"'Fredoka One',cursive", fontSize:'14px',
-      color:'rgba(255,255,255,0.5)', whiteSpace:'nowrap', pointerEvents:'none',
-      border:'1px solid rgba(255,255,255,0.1)', transition:'color 0.2s, border-color 0.2s'
+    // Hint tout en bas
+    const hint = makeDiv('', {
+      position:'absolute', bottom:'16px', left:'50%', transform:'translateX(-50%)',
+      fontSize:'13px', color:'rgba(255,255,255,0.3)', pointerEvents:'none', whiteSpace:'nowrap'
     });
-    instrPanel.textContent = '🖱️ CLIC ou ESPACE';
-    uiLayer.appendChild(instrPanel);
+    hint.textContent = '🖱️ CLIC ou ESPACE';
+    uiLayer.appendChild(hint);
 
     // Séquence
     setTimeout(() => {
-      redObj.light.style.background = '#2a0808';
-      redObj.light.style.boxShadow = 'inset 0 3px 8px rgba(0,0,0,0.5)';
-      yellowObj.light.style.background = '#ffbb00';
-      yellowObj.light.style.boxShadow = '0 0 28px rgba(255,187,0,0.9), 0 0 55px rgba(255,187,0,0.35), inset 0 3px 8px rgba(0,0,0,0.3)';
-      halo.style.background = 'radial-gradient(circle, rgba(255,187,0,0.16) 0%, transparent 70%)';
-      instrPanel.textContent = '⏳ Prépare-toi...';
+      feuImg.src = 'img/feu_jaune.png';
 
       const delay = (600 + Math.random()*1400) / state.speed;
       setTimeout(() => {
-        yellowObj.light.style.background = '#1a2a0a';
-        yellowObj.light.style.boxShadow = 'inset 0 3px 8px rgba(0,0,0,0.5)';
-        greenObj.light.style.background = '#00ff88';
-        greenObj.light.style.boxShadow = '0 0 32px rgba(0,255,136,0.95), 0 0 65px rgba(0,255,136,0.4), inset 0 3px 8px rgba(0,0,0,0.3)';
-        halo.style.background = 'radial-gradient(circle, rgba(0,255,136,0.18) 0%, transparent 70%)';
-        instrPanel.textContent = '🟢 MAINTENANT !';
-        instrPanel.style.color = '#00ff88';
-        instrPanel.style.borderColor = 'rgba(0,255,136,0.4)';
+        feuImg.src = 'img/feu_vert.png';
         isGreen = true;
 
         setTimeout(() => { if (!done && state.active) endMiniGame(false); }, 700/state.speed);
@@ -2300,10 +2245,10 @@ MINIGAMES.push({
   duration: 5,
   init() {
     let done = false;
-    let laneTop = true; // player on top lane
+    let laneTop = true;
     const lanes = [80, 240];
     const playerX = 60;
-    const obsW = 32, obsH = 60;
+    const obsW = 60, obsH = 36;
     const obsList = [];
     let obsSpeed = 200 * state.speed;
 
@@ -2323,12 +2268,17 @@ MINIGAMES.push({
     gameArea.appendChild(laneEl1);
     gameArea.appendChild(laneEl2);
 
-    const player = makeDiv('dodge-player', {
-      width:'40px', height:'40px',
-      background:'linear-gradient(135deg,#a259ff,#00f5d4)',
-      boxShadow:'0 0 16px rgba(162,89,255,0.7)',
-      left: px(playerX), top: px(lanes[0]-20)
+    // Pingouin
+    const PING_W = 44, PING_H = 52; // taille affichée (176/4 x 208/4)
+    const player = makeDiv('', {
+      position:'absolute',
+      width: px(PING_W), height: px(PING_H),
+      left: px(playerX), top: px(lanes[0] - PING_H/2)
     });
+    const pingImg = document.createElement('img');
+    pingImg.src = 'img/pingouin.png';
+    pingImg.style.cssText = `width:${PING_W}px;height:${PING_H}px;image-rendering:pixelated;display:block;pointer-events:none;`;
+    player.appendChild(pingImg);
     gameArea.appendChild(player);
 
     const hint = makeDiv('', {
@@ -2341,13 +2291,13 @@ MINIGAMES.push({
     function switchLane() {
       if (done || !state.active) return;
       laneTop = !laneTop;
-      player.style.top = px(lanes[laneTop?0:1]-20);
+      player.style.top = px(lanes[laneTop ? 0 : 1] - PING_H/2);
     }
 
     uiLayer.style.pointerEvents = 'all';
     uiLayer.addEventListener('click', switchLane);
     document.addEventListener('keydown', function kd(e) {
-      if(e.code==='Space'||e.code==='ArrowUp'||e.code==='ArrowDown'||e.code==='KeyW'||e.code==='KeyS')
+      if (e.code==='Space'||e.code==='ArrowUp'||e.code==='ArrowDown'||e.code==='KeyW'||e.code==='KeyS')
         switchLane();
     });
 
@@ -2357,47 +2307,52 @@ MINIGAMES.push({
     function loop(ts) {
       if (!state.active || done) return;
 
-      // Spawn obstacles
+      // Spawn obstacle
       if (ts - lastSpawn > spawnInterval) {
         lastSpawn = ts;
         const lane = Math.random() > 0.5 ? 0 : 1;
-        const obs = makeDiv('dodge-obs', {
+        const obsDiv = makeDiv('', {
+          position:'absolute',
           width: px(obsW), height: px(obsH),
-          background: 'linear-gradient(135deg,#ff3cac,#ff6b35)',
-          boxShadow:'0 0 12px rgba(255,60,172,0.6)',
-          left: px(W), top: px(lanes[lane]-obsH/2)
+          left: px(W), top: px(lanes[lane] - obsH/2)
         });
-        gameArea.appendChild(obs);
-        obsList.push({ el:obs, lane, x:W });
+        const obsImg = document.createElement('img');
+        obsImg.src = 'img/bouledefeu.png';
+        obsImg.style.cssText = `width:${obsW}px;height:${obsH}px;image-rendering:pixelated;display:block;pointer-events:none;`;
+        obsDiv.appendChild(obsImg);
+        gameArea.appendChild(obsDiv);
+        obsList.push({ el: obsDiv, lane, x: W });
       }
 
       // Move obstacles
       const playerY = laneTop ? 0 : 1;
-      const pLeft = playerX, pRight = playerX+40;
-      const pTop = lanes[playerY]-20, pBot = lanes[playerY]+20;
+      const pLeft = playerX, pRight = playerX + PING_W;
+      const pTop = lanes[playerY] - PING_H/2, pBot = lanes[playerY] + PING_H/2;
 
       for (let i = obsList.length-1; i >= 0; i--) {
         const o = obsList[i];
         o.x -= obsSpeed * 0.016;
         o.el.style.left = px(o.x);
         if (o.x < -obsW) { o.el.remove(); obsList.splice(i,1); continue; }
-        // collision
-        const oLeft = o.x, oRight = o.x+obsW;
-        const oTop = lanes[o.lane]-obsH/2, oBot = lanes[o.lane]+obsH/2;
-        if (pRight > oLeft+4 && pLeft < oRight-4 && pBot > oTop+4 && pTop < oBot-4) {
+
+        // Collision avec marge
+        const oLeft = o.x + 6, oRight = o.x + obsW - 6;
+        const oTop = lanes[o.lane] - obsH/2 + 6, oBot = lanes[o.lane] + obsH/2 - 6;
+        if (pRight > oLeft && pLeft < oRight && pBot > oTop && pTop < oBot) {
           done = true; endMiniGame(false); return;
         }
       }
       raf = requestAnimationFrame(loop);
     }
 
-    // Win if survive
-    setTimeout(() => { if(!done && state.active) { done=true; endMiniGame(true); } }, 4800/state.speed);
+    // Win si survie
+    setTimeout(() => { if (!done && state.active) { done=true; endMiniGame(true); } }, 4800/state.speed);
 
     raf = requestAnimationFrame(loop);
     return { cleanup() {
       cancelAnimationFrame(raf);
       uiLayer.style.pointerEvents = 'none';
+      obsList.forEach(o => o.el.remove());
     }};
   }
 });
@@ -2532,12 +2487,12 @@ MINIGAMES.push({
 
     const target = makeDiv('memory-target', {
       width:px(size), height:px(size),
-      background:'radial-gradient(circle at 35% 35%, #ffe000, #ff6b35)',
-      boxShadow:'0 0 24px rgba(255,110,0,0.8)',
-      left:px(tx), top:px(ty), fontSize:'28px',
-      display:'flex', alignItems:'center', justifyContent:'center'
+      left:px(tx), top:px(ty)
     });
-    target.textContent = '⭐';
+    const targetImg = document.createElement('img');
+    targetImg.src = 'img/cible_mouvante.png';
+    targetImg.style.cssText = `width:${size}px;height:${size}px;image-rendering:pixelated;display:block;pointer-events:none;filter:drop-shadow(0 0 10px rgba(255,60,172,0.7));`;
+    target.appendChild(targetImg);
     gameArea.appendChild(target);
 
     const hint = makeDiv('', {
