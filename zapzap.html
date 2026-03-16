@@ -483,7 +483,7 @@
   font-size:16px; padding:10px 32px;
   box-shadow:0 4px 16px rgba(0,0,0,0.4);
   margin-top:-8px; color:#ffe000;
-">🏆 CLASSEMENT</button>
+"><img src="img/trophee.png" style="width:20px;height:20px;image-rendering:pixelated;vertical-align:middle;margin-right:6px; vertical-align:middle;margin-right:6px;margin-top:-5px;"> CLASSEMENT</button>
     <div class="screen-sub" style="font-size:12px; margin-top:-8px">
       Clic souris • Clavier WASD / Flèches • Espace
     </div>
@@ -516,7 +516,7 @@
     <div class="go-score" id="go-score">0 pts</div>
     <div class="screen-sub" id="go-stats"></div>
     <div id="leaderboard-wrap" style="width:100%;max-width:340px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:12px 16px;max-height:180px;overflow-y:auto;">
-      <div style="font-family:'Fredoka One',cursive;font-size:14px;color:rgba(255,255,255,0.4);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">🏆 Classement</div>
+      <div style="font-family:'Fredoka One',cursive;font-size:14px;color:rgba(255,255,255,0.4);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;"><img src="img/trophee.png" style="width:18px;height:18px;image-rendering:pixelated;vertical-align:middle;margin-right:4px; vertical-align:middle;margin-right:6px;margin-top:-5px;"> Classement</div>
       <div id="leaderboard-list"><div style="color:rgba(255,255,255,0.3);font-size:13px;">Chargement...</div></div>
     </div>
     <button class="btn" onclick="startGame()">REJOUER !</button>
@@ -1141,7 +1141,7 @@ function showLobbyLeaderboard() {
         <div style="font-family:'Fredoka One',cursive;font-size:22px;
           background:linear-gradient(135deg,#ffe000,#ff3cac);
           -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
-          🏆 Classement Mondial
+          <img src="img/trophee.png" style="width:24px;height:24px;image-rendering:pixelated;vertical-align:middle;margin-right:6px; vertical-align:middle;margin-right:6px;margin-top:-5px;"> Classement Mondial
         </div>
         <div style="display:flex;align-items:center;gap:10px;">
           <div id="lb-live-dot" style="display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(0,245,212,0.7);">
@@ -1914,20 +1914,28 @@ MINIGAMES.push({
   duration: 4,
   init() {
     let done = false;
-    const size = 56;
-    let x = 150, y = 120, vx = (2+Math.random())*state.speed*(Math.random()>0.5?1:-1);
-    let vy = (2+Math.random())*state.speed*(Math.random()>0.5?1:-1);
+    const size = 80;
+    const speedCap = Math.min(state.speed, 1.8);
+    let x = 150, y = 120, vx = (2+Math.random())*speedCap*(Math.random()>0.5?1:-1);
+    let vy = (2+Math.random())*speedCap*(Math.random()>0.5?1:-1);
 
     const target = makeDiv('', {
-      position:'absolute', width:px(size), height:px(size), borderRadius:'50%',
-      background:'radial-gradient(circle at 35% 35%, #ffaa00, #ff3cac)',
-      boxShadow:'0 0 20px rgba(255,60,172,0.7)',
+      position:'absolute', width:px(size), height:px(size),
+      background:'none',
       cursor:'pointer', pointerEvents:'all',
-      display:'flex', alignItems:'center', justifyContent:'center',
-      fontSize:'24px', transition:'none'
+      transition:'none',
+      imageRendering: 'pixelated'
     });
-    target.textContent = '⭐';
-    uiLayer.appendChild(target);
+    const targetImg = document.createElement('img');
+    targetImg.src = 'img/cible_mouvante.png';
+    targetImg.style.width = px(size);
+    targetImg.style.height = px(size);
+    targetImg.style.display = 'block';
+    targetImg.style.pointerEvents = 'none';
+    targetImg.style.imageRendering = 'pixelated';
+    targetImg.style.filter = 'drop-shadow(0 0 10px rgba(255,60,172,0.7))';
+    targetImg.onerror = () => { console.error('Image non trouvée : img/cible_mouvante.png'); };
+    target.appendChild(targetImg);
 
     const hint = makeDiv('', {
       position:'absolute', bottom:'20px', left:'50%', transform:'translateX(-50%)',
@@ -1941,6 +1949,7 @@ MINIGAMES.push({
       target.style.top  = px(y);
     }
     pos();
+        uiLayer.appendChild(target); // ← cette ligne manque !
 
     target.addEventListener('click', () => {
       if (done || !state.active) return;
@@ -5180,15 +5189,20 @@ MINIGAMES.push({
     const tx=80+Math.random()*(W-160), ty=60+Math.random()*(GAME_H-120);
     let revealed=false;
 
-    const cursor=makeDiv('',{
-      position:'absolute', width:'32px', height:'32px', borderRadius:'50%',
-      background:'#3388ff', boxShadow:'0 0 16px #3388ff',
-      pointerEvents:'none', transition:'background 0.1s, box-shadow 0.1s',
+   const cursor=makeDiv('',{
+      position:'absolute', width:'48px', height:'48px',
+      pointerEvents:'none',
       transform:'translate(-50%,-50%)', left:px(W/2), top:px(GAME_H/2),
-      zIndex:'10', fontSize:'18px',
-      display:'flex', alignItems:'center', justifyContent:'center'
+      zIndex:'10'
     });
-    cursor.textContent='🔍';
+    const loupeF=document.createElement('img');
+    loupeF.src='img/loupe_froide.png';
+    loupeF.style.cssText='position:absolute;top:0;left:0;width:48px;height:48px;image-rendering:pixelated;';
+    const loupeC=document.createElement('img');
+    loupeC.src='img/loupe_chaude.png';
+    loupeC.style.cssText='position:absolute;top:0;left:0;width:48px;height:48px;image-rendering:pixelated;opacity:0;transition:opacity 0.1s;';
+    cursor.appendChild(loupeF);
+    cursor.appendChild(loupeC);
     uiLayer.appendChild(cursor);
 
     const tempLabel=makeDiv('',{
@@ -5217,8 +5231,8 @@ MINIGAMES.push({
       // Couleur : bleu (froid) → rouge (chaud)
       const r=Math.round(50+heat*205), b=Math.round(255-heat*225);
       const col=`rgb(${r},${Math.round(50+heat*50)},${b})`;
-      cursor.style.background=col;
-      cursor.style.boxShadow=`0 0 ${8+heat*24}px ${col}`;
+      loupeC.style.opacity = heat;
+      cursor.style.filter=`drop-shadow(0 0 ${6+heat*16}px ${col})`;
 
       if(heat>0.7){ tempLabel.textContent='🔥 Chaud !'; tempLabel.style.color='#ff6b35'; }
       else if(heat>0.4){ tempLabel.textContent='😐 Tiède'; tempLabel.style.color='#ffe000'; }
