@@ -1689,21 +1689,21 @@ function renderPixelScore(value) {
   const digits = String(Math.max(0, value)).split('');
   return digits.map(d =>
     `<img src="img/${d}_yellow.png" style="height:23px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-right:3px;">`
-  ).join('') + `<img src="img/pts_yellow.png" style="height:10px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-left:4px;">`;
+  ).join('') + `<img src="img/pts_yellow.png" style="height:25px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-left:4px;margin-top:4px;">`;
 }
 
 function renderPixelScoreLarge(value) {
   const digits = String(Math.max(0, value)).split('');
   return digits.map(d =>
     `<img src="img/${d}_yellow.png" style="height:23px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-right:5px;">`
- ).join('') + `<img src="img/pts_yellow.png" style="height:10px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-left:6px;">`;
+ ).join('') + `<img src="img/pts_yellow.png" style="height:25px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-left:6px;margin-top:4px;">`;
 }
 
 function renderPixelScoreSmall(value) {
   const digits = String(Math.max(0, value)).split('');
   return digits.map(d =>
     `<img src="img/${d}_yellow.png" style="height:23px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-right:2px;">`
- ).join('') + `<img src="img/pts_yellow.png" style="height:10px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-left:3px;">`;
+ ).join('') + `<img src="img/pts_yellow.png" style="height:25px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-left:3px;margin-top:4px;">`;
 }
 
 function animateCounter(element, fromVal, toVal, duration=600, suffix='', pixelMode=false, pixelSize='normal') {
