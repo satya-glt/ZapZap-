@@ -1204,12 +1204,18 @@ async function renderLobbyLeaderboard() {
         <span style="font-size:${isTop3?'18':'14'}px;min-width:30px;">${rank}</span>
         <span style="font-family:'Fredoka One',cursive;font-size:${isTop3?'16':'14'}px;color:rgba(255,255,255,0.9);flex:1;margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.username}</span>
         <div style="text-align:right;flex-shrink:0;">
-          <div style="font-family:'Fredoka One',cursive;font-size:${isTop3?'16':'14'}px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.4);">${s.score} pts</div>
+          <div class="lb-score-val" data-score="${s.score}" style="font-family:'Fredoka One',cursive;font-size:${isTop3?'16':'14'}px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.4);">0 pts</div>
           <div style="font-size:10px;color:rgba(255,255,255,0.25);">${s.games_played} jeux • x${(s.speed_max||1).toFixed(1)}</div>
         </div>
       </div>`;
     }).join('');
 
+setTimeout(() => {
+      container.querySelectorAll('.lb-score-val').forEach((el, i) => {
+        const target = parseInt(el.dataset.score);
+        setTimeout(() => animateCounter(el, 0, target, 800, ' pts', true, 'small'), i * 120);
+      });
+    }, 100);
     if (updatedEl) {
       const now = new Date();
       updatedEl.textContent = `Dernière mise à jour : ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
@@ -1270,7 +1276,7 @@ async function renderLeaderboard(highlightName) {
     ">
       <span style="font-size:13px;min-width:28px;">${rank}</span>
       <span style="font-family:'Fredoka One',cursive;font-size:14px;color:${isMe ? '#00f5d4' : 'rgba(255,255,255,0.85)'};flex:1;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.username}</span>
-      <span style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">${s.score} pts</span>
+      <span class="lb-score-val" data-score="${s.score}" style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">0 pts</span>
     </div>`;
   }).join('');
 
@@ -1285,11 +1291,18 @@ async function renderLeaderboard(highlightName) {
     ">
       <span style="font-size:13px;min-width:28px;">#${playerRow.rank}</span>
       <span style="font-family:'Fredoka One',cursive;font-size:14px;color:#00f5d4;flex:1;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">👤 ${playerRow.username}</span>
-      <span style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">${playerRow.score} pts</span>
+      <span class="lb-score-val" data-score="${playerRow.score}" style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">0 pts</span>
     </div></div>`;
   }
 
   container.innerHTML = html;
+  // Animer les scores du classement
+  setTimeout(() => {
+    container.querySelectorAll('.lb-score-val').forEach((el, i) => {
+      const target = parseInt(el.dataset.score);
+      setTimeout(() => animateCounter(el, 0, target, 800, ' pts', true, 'small'), i * 120);
+    });
+  }, 100);
 }
 
 // ── Gestion du pseudo ─────────────────────────────────────
@@ -1671,16 +1684,91 @@ function clearGame() {
   keys = {};
 }
 
+// ── Rendu des scores en chiffres pixel ───────────────────
+function renderPixelScore(value) {
+  const digits = String(Math.max(0, value)).split('');
+  return digits.map(d =>
+    `<img src="img/${d}_yellow.png" style="height:23px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-right:3px;">`
+  ).join('') + `<img src="img/pts_yellow.png" style="height:10px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-left:4px;">`;
+}
+
+function renderPixelScoreLarge(value) {
+  const digits = String(Math.max(0, value)).split('');
+  return digits.map(d =>
+    `<img src="img/${d}_yellow.png" style="height:23px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-right:5px;">`
+ ).join('') + `<img src="img/pts_yellow.png" style="height:10px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-left:6px;">`;
+}
+
+function renderPixelScoreSmall(value) {
+  const digits = String(Math.max(0, value)).split('');
+  return digits.map(d =>
+    `<img src="img/${d}_yellow.png" style="height:23px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-right:2px;">`
+ ).join('') + `<img src="img/pts_yellow.png" style="height:10px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-left:3px;">`;
+}
+
+function animateCounter(element, fromVal, toVal, duration=600, suffix='', pixelMode=false, pixelSize='normal') {
+  const startTime = performance.now();
+  const diff = toVal - fromVal;
+  const renderFn = pixelSize === 'large' ? renderPixelScoreLarge : pixelSize === 'small' ? renderPixelScoreSmall : renderPixelScore;
+
+  function tick(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    const eased = 1 - Math.pow(2, -10 * progress);
+    const current = Math.round(fromVal + diff * eased);
+
+    if (progress < 0.7) {
+      const noise = Math.max(0, Math.round(toVal + (Math.random() - 0.5) * Math.abs(diff) * (1 - progress) * 1.5));
+      if (pixelMode) {
+        element.innerHTML = renderFn(noise);
+        element.style.filter = `hue-rotate(${Math.random()*60}deg) brightness(${1.2 + Math.random()*0.5})`;
+      } else {
+        element.textContent = noise + suffix;
+        element.style.color = `hsl(${Math.random()*60 + 30}, 100%, 70%)`;
+      }
+    } else {
+      if (pixelMode) {
+        element.innerHTML = renderFn(current);
+        element.style.filter = '';
+      } else {
+        element.textContent = current + suffix;
+        element.style.color = '';
+      }
+    }
+
+    if (progress < 1) {
+      requestAnimationFrame(tick);
+    } else {
+      if (pixelMode) {
+        element.innerHTML = renderFn(toVal);
+        element.style.filter = '';
+      } else {
+        element.textContent = toVal + suffix;
+        element.style.color = '';
+      }
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+let _lastScore = 0;
+
 // ── HUD ───────────────────────────────────────────────────
 function updateHUD() {
-  document.getElementById('score-display').textContent = state.score + ' pts';
+  const scoreEl = document.getElementById('score-display');
+  if (state.score !== _lastScore) {
+    animateCounter(scoreEl, _lastScore, state.score, 700, ' pts', true, 'normal');
+    _lastScore = state.score;
+  } else {
+    scoreEl.innerHTML = renderPixelScore(state.score);
+  }
   document.getElementById('speed-display').textContent = 'x' + state.speed.toFixed(1);
   for (let i=0;i<3;i++) {
-  const h = document.getElementById('h'+i);
-  const isDead = i >= state.lives;
-  h.classList.toggle('dead', isDead);
-  h.querySelector('img').src = isDead ? 'img/heartnotfull.png' : 'img/heartfull.png';
-}
+    const h = document.getElementById('h'+i);
+    const isDead = i >= state.lives;
+    h.classList.toggle('dead', isDead);
+    h.querySelector('img').src = isDead ? 'img/heartnotfull.png' : 'img/heartfull.png';
+  }
 }
 
 // ── Transition ────────────────────────────────────────────
@@ -1805,7 +1893,9 @@ function gameOver() {
   stopTimer();
   clearGame();
   hideInstruction();
-  document.getElementById('go-score').textContent = state.score + ' pts';
+  const goScoreEl = document.getElementById('go-score');
+  goScoreEl.innerHTML = renderPixelScoreLarge(0);
+  setTimeout(() => animateCounter(goScoreEl, 0, state.score, 1200, ' pts', true, 'large'), 300);
   document.getElementById('go-stats').textContent =
     `${state.gamesPlayed} mini-jeux • Vitesse max x${state.speed.toFixed(1)}`;
   document.getElementById('screen-gameover').style.display = 'flex';
@@ -2539,13 +2629,16 @@ MINIGAMES.push({
 
     const bait = makeDiv('bait-circle', {
       width:'140px', height:'140px',
-      background:'radial-gradient(circle at 40% 40%, #ff6b35, #ff3cac)',
-      boxShadow:'0 0 40px rgba(255,60,172,0.7)',
+      background:'none',
+      boxShadow:'none',
       left:'50%', top:'50%', transform:'translate(-50%,-55%)',
       display:'flex', alignItems:'center', justifyContent:'center',
-      fontSize:'48px', borderRadius:'50%'
+      fontSize:'0px', borderRadius:'0'
     });
-    bait.textContent = '🚫';
+    const baitImg = document.createElement('img');
+    baitImg.src = 'img/police_stop.png';
+    baitImg.style.cssText = 'width:180px;height:auto;image-rendering:pixelated;display:block;pointer-events:none;';
+    bait.appendChild(baitImg);
     gameArea.appendChild(bait);
 
     const warning = makeDiv('', {
@@ -2574,12 +2667,23 @@ MINIGAMES.push({
     }, winTime);
 
     // Any click = lose
+// Any click = lose (délai 200ms pour ignorer le clic de lancement)
+    let clickEnabled = false;
+    const enableTimer = setTimeout(() => { clickEnabled = true; }, 200);
+
     function onClick() {
-      if(done||!state.active) return;
+      if(!clickEnabled || done || !state.active) return;
       done=true; clearTimeout(winTimer);
       endMiniGame(false);
     }
     document.addEventListener('click', onClick);
+
+    return { cleanup() {
+      cancelAnimationFrame(raf);
+      clearTimeout(winTimer);
+      clearTimeout(enableTimer);
+      document.removeEventListener('click', onClick);
+    }};
 
     return { cleanup() {
       cancelAnimationFrame(raf);
