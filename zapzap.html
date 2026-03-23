@@ -414,7 +414,7 @@
   .maze-goal { position: absolute; border-radius: 50%; pointer-events: none; }
 
   /* Boss */
-  .boss-body { position: absolute; border-radius: 16px; pointer-events: all; cursor: crosshair; }
+  .boss-body { position: absolute; border-radius: 0 !important; background: none !important; box-shadow: none !important; border: none !important; pointer-events: all; cursor: crosshair; }
   .boss-eye  { position: absolute; border-radius: 50%; pointer-events: none; }
   .boss-proj { position: absolute; border-radius: 50%; pointer-events: none; }
   .boss-player { position: absolute; border-radius: 8px; pointer-events: none; }
@@ -3315,98 +3315,48 @@ MINIGAMES.push({
     let done = false;
     let fired = false;
 
-    const arcX = 80;     // Position X de l'arc (fixe, côté gauche)
+    const arcX = 80;
     const arcY = 40 + Math.floor(Math.random() * (GAME_H - 80));
 
-    // Cible : se déplace verticalement
-    const targetW = 50, targetH = 80;
+    const targetW = 160, targetH = 160;
     let targetY = GAME_H / 2 - targetH / 2;
-    const targetX = W - 90;
+    const targetX = W - 110;
     const targetSpeed = 120 * state.speed;
     let targetDir = 1;
 
-    // Zone de succès = milieu de la cible (bullseye)
     const bullseyeH = Math.max(16, 30 / state.speed);
 
-    // Flèche en vol
     let arrowX = arcX, arrowY = arcY;
     let arrowFlying = false;
-    let arrowVX = 700, arrowVY = 0;
+    const arrowVX = 700;
 
-    // ── DESSIN SVG ────────────────────────────────────────
+    // ── ARC (image) ───────────────────────────────────────
+    const arcImg = document.createElement('img');
+    arcImg.src = 'img/arcavecfleche.png';
+    arcImg.style.cssText = `position:absolute;width:80px;height:auto;image-rendering:pixelated;pointer-events:none;left:${px(arcX - 40)};top:${px(arcY - 60)};`;
+    gameArea.appendChild(arcImg);
+
+    // ── CIBLE (image) ─────────────────────────────────────
+    const cibleImg = document.createElement('img');
+    cibleImg.src = 'img/cible.png';
+    cibleImg.style.cssText = `position:absolute;width:${targetW}px;height:${targetH}px;image-rendering:pixelated;pointer-events:none;left:${px(targetX)};top:${px(targetY)};`;
+    gameArea.appendChild(cibleImg);
+
+    // ── FLÈCHE EN VOL (image, cachée au départ) ───────────
+    const flecheImg = document.createElement('img');
+    flecheImg.src = 'img/fleche.png';
+    flecheImg.style.cssText = `position:absolute;width:60px;height:auto;image-rendering:pixelated;pointer-events:none;display:none;left:${px(arcX)};top:${px(arcY - 8)};`;
+    gameArea.appendChild(flecheImg);
+
+    // ── LIGNE DE VISÉE ────────────────────────────────────
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('width', W);
     svg.setAttribute('height', GAME_H);
     svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    // Arc (cercle stylisé)
-    const arcCircle = makeSVGEl('ellipse', {
-      cx: arcX, cy: arcY, rx: 18, ry: 40,
-      fill: 'none', stroke: '#c8860a', 'stroke-width': '5',
-      'stroke-linecap': 'round'
-    });
-    // Corde de l'arc
-    const arcString = makeSVGEl('line', {
-      x1: arcX + 10, y1: arcY - 40,
-      x2: arcX + 10, y2: arcY + 40,
-      stroke: 'rgba(255,255,255,0.4)', 'stroke-width': '1.5'
-    });
-    svg.appendChild(arcCircle);
-    svg.appendChild(arcString);
-
-    // Cible (rectangle avec anneaux)
-    const targetGroup = makeSVGEl('g', {});
-    const targetBg = makeSVGEl('rect', {
-      x: targetX, y: targetY,
-      width: targetW, height: targetH,
-      fill: '#cc2200', rx: '6',
-      stroke: 'rgba(255,255,255,0.2)', 'stroke-width': '2'
-    });
-    const targetRing1 = makeSVGEl('rect', {
-      x: targetX + 10, y: targetY + 15,
-      width: 30, height: 50,
-      fill: '#ffffff', rx: '4'
-    });
-    const targetRing2 = makeSVGEl('rect', {
-      x: targetX + 18, y: targetY + 25,
-      width: 14, height: 30,
-      fill: '#ff3cac', rx: '3'
-    });
-    // Bullseye (zone verte = zone de succès)
-    const bullseye = makeSVGEl('rect', {
-      x: targetX + 15,
-      y: targetY + targetH / 2 - bullseyeH / 2,
-      width: 20, height: bullseyeH,
-      fill: '#00ff88', rx: '3',
-      opacity: '0.9'
-    });
-
-    targetGroup.appendChild(targetBg);
-    targetGroup.appendChild(targetRing1);
-    targetGroup.appendChild(targetRing2);
-    targetGroup.appendChild(bullseye);
-    svg.appendChild(targetGroup);
-
-    // Flèche
-    const arrowLine = makeSVGEl('line', {
-      x1: arcX + 10, y1: arcY,
-      x2: arcX + 40, y2: arcY,
-      stroke: '#ffe000', 'stroke-width': '3',
-      'stroke-linecap': 'round',
-      visibility: 'hidden'
-    });
-    const arrowHead = makeSVGEl('polygon', {
-      points: `${arcX+40},${arcY-5} ${arcX+50},${arcY} ${arcX+40},${arcY+5}`,
-      fill: '#ffe000',
-      visibility: 'hidden'
-    });
-    svg.appendChild(arrowLine);
-    svg.appendChild(arrowHead);
-
-    // Ligne de visée (pointillés)
     const aimLine = makeSVGEl('line', {
-      x1: arcX + 10, y1: arcY,
+      x1: arcX + 40, y1: arcY,
       x2: targetX, y2: arcY,
       stroke: 'rgba(255,255,255,0.12)',
       'stroke-width': '1',
@@ -3414,7 +3364,7 @@ MINIGAMES.push({
     });
     svg.appendChild(aimLine);
 
-    // Indicateur TIRE
+    // ── BOUTON TIRE ───────────────────────────────────────
     const fireBtn = makeDiv('timing-press-btn', {
       width: '120px', height: '70px',
       background: 'linear-gradient(135deg,#ffe000,#ff6b35)',
@@ -3442,11 +3392,20 @@ MINIGAMES.push({
       if (fired || done || !state.active) return;
       fired = true;
       arrowFlying = true;
-      arrowX = arcX + 10;
+      arrowX = arcX + 40;
       arrowY = arcY;
-      arrowLine.setAttribute('visibility', 'visible');
-      arrowHead.setAttribute('visibility', 'visible');
+
+      // Passer à l'arc sans flèche
+      arcImg.src = 'img/arcsansfleche.png';
+
+      // Afficher la flèche en vol
+      flecheImg.style.display = 'block';
+      flecheImg.style.left = px(arrowX);
+      flecheImg.style.top  = px(arrowY - 8);
+
+      // Cacher la ligne de visée
       aimLine.setAttribute('visibility', 'hidden');
+
       fireBtn.style.opacity = '0.4';
       fireBtn.style.pointerEvents = 'none';
     }
@@ -3456,62 +3415,43 @@ MINIGAMES.push({
       if (e.code === 'Space') { fire(); document.removeEventListener('keydown', kd); }
     });
 
+    // Zone de succès (milieu de la cible)
+    const bullseyeTop    = () => targetY + targetH / 2 - bullseyeH / 2;
+    const bullseyeBottom = () => bullseyeTop() + bullseyeH;
+
     let lastTs = null, raf;
     function loop(ts) {
       if (!state.active || done) return;
       const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016;
       lastTs = ts;
 
-      // Déplacer la cible verticalement
+      // Déplacer la cible
       if (!fired) {
         targetY += targetDir * targetSpeed * dt;
         if (targetY < 10) { targetY = 10; targetDir = 1; }
         if (targetY > GAME_H - targetH - 10) { targetY = GAME_H - targetH - 10; targetDir = -1; }
-
-        // Mettre à jour SVG cible
-        targetBg.setAttribute('y', targetY);
-        targetRing1.setAttribute('y', targetY + 15);
-        targetRing2.setAttribute('y', targetY + 25);
-        bullseye.setAttribute('y', targetY + targetH / 2 - bullseyeH / 2);
-        targetGroup.setAttribute('transform', '');
-
-        // Ligne de visée suit la hauteur de l'arc
-        aimLine.setAttribute('y1', arcY);
-        aimLine.setAttribute('y2', arcY);
+        cibleImg.style.top = px(targetY);
       }
 
-      // Déplacer la flèche en vol
+      // Déplacer la flèche
       if (arrowFlying) {
         arrowX += arrowVX * dt;
+        flecheImg.style.left = px(arrowX);
 
-        // Mettre à jour visuellement
-        arrowLine.setAttribute('x1', arrowX - 30);
-        arrowLine.setAttribute('y1', arrowY);
-        arrowLine.setAttribute('x2', arrowX);
-        arrowLine.setAttribute('y2', arrowY);
-        arrowHead.setAttribute('points', `${arrowX},${arrowY-5} ${arrowX+12},${arrowY} ${arrowX},${arrowY+5}`);
-
-        // Collision avec la zone cible
+        // Collision avec la cible
         if (arrowX >= targetX && arrowX <= targetX + targetW) {
-          const bullseyeTop    = targetY + targetH / 2 - bullseyeH / 2;
-          const bullseyeBottom = bullseyeTop + bullseyeH;
-          const hit            = arrowY >= bullseyeTop - 6 && arrowY <= bullseyeBottom + 6;
-
           arrowFlying = false;
           done = true;
-
-          // Effet d'impact
-          if (hit) {
-            bullseye.setAttribute('fill', '#ffe000');
-            bullseye.setAttribute('opacity', '1');
-          } else {
-            targetBg.setAttribute('fill', '#880000');
-          }
+          const hit = arrowY >= bullseyeTop() - 6 && arrowY <= bullseyeBottom() + 6;
+          // Flash cible
+          cibleImg.style.filter = hit
+            ? 'drop-shadow(0 0 16px rgba(0,245,212,1))'
+            : 'drop-shadow(0 0 16px rgba(255,60,172,1))';
           setTimeout(() => endMiniGame(hit), 400);
           return;
         }
 
-        // Flèche hors écran → raté
+        // Flèche hors écran
         if (arrowX > W + 20) {
           arrowFlying = false;
           done = true;
@@ -9678,146 +9618,157 @@ const BOSS_GAME = {
   duration: 12,
   init() {
     playTrack('boss');
-    let done=false, hits=0;
-    const HP=5;
-    const pSize=28;
-    let ppx=W/2, ppy=GAME_H-50;
-    const projs=[];
-    let bx=W/2, by=90, bt=0;
+    let done = false, hits = 0;
+    const HP = 5;
+    const pSize = 48;
+    let ppx = W / 2, ppy = GAME_H - 50;
+    const projs = [];
+    let bx = W / 2, by = 90, bt = 0;
 
-    // Background effect
-    const bgEl=makeDiv('',{
-      position:'absolute',inset:'0',
+    // Background
+    const bgEl = makeDiv('', {
+      position:'absolute', inset:'0',
       background:'radial-gradient(ellipse at 50% 30%, rgba(255,60,172,0.1) 0%, transparent 70%)',
       pointerEvents:'none'
     });
     gameArea.appendChild(bgEl);
 
-    // Boss body
-    const bossEl=makeDiv('boss-body',{
-      width:'120px',height:'90px',
-      background:'linear-gradient(135deg,#cc0044,#880022)',
-      boxShadow:'0 0 40px rgba(255,0,68,0.7), inset 0 2px 0 rgba(255,255,255,0.1)',
-      border:'3px solid rgba(255,60,172,0.4)',
-      display:'flex',alignItems:'center',justifyContent:'center',fontSize:'12px',
-      flexDirection:'column', gap:'4px'
-    });
-
-    // Eyes
-    const eyeL=makeDiv('boss-eye',{width:'20px',height:'20px',background:'#ffe000',boxShadow:'0 0 10px #ffe000'});
-    const eyeR=makeDiv('boss-eye',{width:'20px',height:'20px',background:'#ffe000',boxShadow:'0 0 10px #ffe000'});
-    const eyeRow=makeDiv('',{display:'flex',gap:'20px'});
-    eyeRow.appendChild(eyeL); eyeRow.appendChild(eyeR);
-
-    // HP bar
-    const hpTrack=makeDiv('',{width:'80px',height:'8px',background:'rgba(255,255,255,0.1)',borderRadius:'100px'});
-    const hpFill=makeDiv('',{height:'100%',width:'100%',background:'#ff3cac',borderRadius:'100px',transition:'width 0.2s'});
-    hpTrack.appendChild(hpFill);
-
-    bossEl.appendChild(eyeRow);
-    bossEl.appendChild(hpTrack);
+    // Boss — DIV neutre, PAS de classe boss-body
+    const bossEl = document.createElement('div');
+    bossEl.style.cssText = `
+      position:absolute;
+      width:120px; height:90px;
+      background:none; box-shadow:none; border:none;
+      border-radius:0; outline:none; padding:0; margin:0;
+      pointer-events:all; cursor:crosshair;
+    `;
+    const bossImg = document.createElement('img');
+    bossImg.src = 'img/boss.png';
+    bossImg.style.cssText = 'width:120px;height:90px;image-rendering:pixelated;display:block;pointer-events:none;filter:drop-shadow(0 0 16px rgba(255,60,172,0.8));';
+    bossEl.appendChild(bossImg);
     gameArea.appendChild(bossEl);
 
-    // Player
-    const playerEl=makeDiv('boss-player',{
-      width:px(pSize),height:px(pSize),
-      background:'linear-gradient(135deg,#00f5d4,#0066ff)',
-      boxShadow:'0 0 14px rgba(0,245,212,0.7)'
-    });
+    // HP bar
+    const hpTrack = document.createElement('div');
+    hpTrack.style.cssText = 'position:absolute;width:120px;height:8px;background:rgba(255,255,255,0.1);border-radius:100px;';
+    const hpFill = document.createElement('div');
+    hpFill.style.cssText = 'height:100%;width:100%;background:#ff3cac;border-radius:100px;transition:width 0.2s;';
+    hpTrack.appendChild(hpFill);
+    gameArea.appendChild(hpTrack);
+
+    // Joueur — DIV neutre
+    const playerEl = document.createElement('div');
+    playerEl.style.cssText = `
+      position:absolute;
+      width:${pSize}px; height:${pSize}px;
+      background:none; box-shadow:none; border:none;
+      border-radius:0; outline:none; padding:0;
+    `;
+    const playerImg = document.createElement('img');
+    playerImg.src = 'img/vaisseau.png';
+    playerImg.style.cssText = `width:${pSize}px;height:${pSize}px;image-rendering:pixelated;display:block;pointer-events:none;filter:drop-shadow(0 0 10px rgba(0,245,212,0.7));`;
+    playerEl.appendChild(playerImg);
     gameArea.appendChild(playerEl);
 
-    const hint=makeDiv('',{
-      position:'absolute',bottom:'12px',left:'50%',transform:'translateX(-50%)',
-      fontFamily:"'Fredoka One',cursive",fontSize:'13px',
-      color:'rgba(255,255,255,0.4)',pointerEvents:'none',whiteSpace:'nowrap'
+    const hint = makeDiv('', {
+      position:'absolute', bottom:'12px', left:'50%', transform:'translateX(-50%)',
+      fontFamily:"'Fredoka One',cursive", fontSize:'13px',
+      color:'rgba(255,255,255,0.4)', pointerEvents:'none', whiteSpace:'nowrap'
     });
-    hint.textContent='Clique le boss 5× • A/D pour bouger';
+    hint.textContent = 'Clique le boss 5× • A/D pour bouger';
     uiLayer.appendChild(hint);
 
-    const hpLabel=makeDiv('',{
-      position:'absolute',top:'10px',left:'50%',transform:'translateX(-50%)',
-      fontFamily:"'Fredoka One',cursive",fontSize:'14px',
-      color:'rgba(255,255,255,0.6)',pointerEvents:'none'
+    const hpLabel = makeDiv('', {
+      position:'absolute', top:'10px', left:'50%', transform:'translateX(-50%)',
+      fontFamily:"'Fredoka One',cursive", fontSize:'14px',
+      color:'rgba(255,255,255,0.6)', pointerEvents:'none'
     });
-    hpLabel.textContent=`❤️ ${HP-hits}/${HP}`;
+    hpLabel.textContent = `❤️ ${HP}/${HP}`;
     uiLayer.appendChild(hpLabel);
 
-    // Shoot
-    let lastShot=0;
-    const shootInterval=800/state.speed;
+    let lastShot = 0;
+    const shootInterval = 800 / state.speed;
 
-    bossEl.addEventListener('click',()=>{
-      if(done||!state.active) return;
+    bossEl.addEventListener('click', () => {
+      if (done || !state.active) return;
       hits++;
-      hpFill.style.width=((HP-hits)/HP*100)+'%';
-      hpLabel.textContent=`❤️ ${HP-hits}/${HP}`;
-      bossEl.style.background='linear-gradient(135deg,#ffffff,#ffcccc)';
-      setTimeout(()=>{ if(bossEl) bossEl.style.background='linear-gradient(135deg,#cc0044,#880022)'; },100);
-      if(hits>=HP){done=true;endMiniGame(true);}
+      hpFill.style.width = ((HP - hits) / HP * 100) + '%';
+      hpLabel.textContent = `❤️ ${HP - hits}/${HP}`;
+      bossImg.style.filter = 'brightness(3) drop-shadow(0 0 16px rgba(255,60,172,0.8))';
+      setTimeout(() => { if (bossImg) bossImg.style.filter = 'drop-shadow(0 0 16px rgba(255,60,172,0.8))'; }, 100);
+      if (hits >= HP) { done = true; endMiniGame(true); }
     });
 
-    // Mouse control for player
     function onMouseMove(e) {
-      if(!state.active||done) return;
-      const rect=gameArea.getBoundingClientRect();
-      ppx=Math.max(pSize/2,Math.min(W-pSize/2,e.clientX-rect.left));
+      if (!state.active || done) return;
+      const rect = gameArea.getBoundingClientRect();
+      ppx = Math.max(pSize/2, Math.min(W - pSize/2, e.clientX - rect.left));
     }
-    gameArea.addEventListener('mousemove',onMouseMove);
+    gameArea.addEventListener('mousemove', onMouseMove);
 
     let raf;
     function loop(ts) {
-      if(!state.active||done) return;
-      bt=ts/1000;
+      if (!state.active || done) return;
+      bt = ts / 1000;
 
-      // Boss float
-      bx=W/2+Math.sin(bt*1.4)*180;
-      by=70+Math.sin(bt*2.5)*20;
-      bossEl.style.left=px(bx-60);
-      bossEl.style.top=px(by-45);
+      bx = W/2 + Math.sin(bt * 1.4) * 180;
+      by = 70 + Math.sin(bt * 2.5) * 20;
+      bossEl.style.left = px(bx - 60);
+      bossEl.style.top  = px(by - 45);
+      hpTrack.style.left = px(bx - 60);
+      hpTrack.style.top  = px(by + 50);
 
-      // Keyboard player move
-      if(keys['ArrowLeft']||keys['KeyA'])  ppx=Math.max(pSize/2,ppx-220*0.016);
-      if(keys['ArrowRight']||keys['KeyD']) ppx=Math.min(W-pSize/2,ppx+220*0.016);
-      playerEl.style.left=px(ppx-pSize/2);
-      playerEl.style.top=px(ppy-pSize/2);
+      if (keys['ArrowLeft'] || keys['KeyA'])  ppx = Math.max(pSize/2, ppx - 220 * 0.016);
+      if (keys['ArrowRight'] || keys['KeyD']) ppx = Math.min(W - pSize/2, ppx + 220 * 0.016);
+      playerEl.style.left = px(ppx - pSize/2);
+      playerEl.style.top  = px(ppy - pSize/2);
 
-      // Shoot
-      if(ts-lastShot>shootInterval) {
-        lastShot=ts;
-        const n=Math.min(1+Math.floor(state.speed),3);
-        for(let i=0;i<n;i++) {
-          const ox=(i-(n-1)/2)*40+Math.random()*20-10;
-          const proj=makeDiv('boss-proj',{
-            width:'14px',height:'14px',
-            background:'radial-gradient(circle,#ffcc00,#ff3cac)',
-            boxShadow:'0 0 10px rgba(255,60,172,0.8)',
-            left:px(bx+ox),top:px(by+46)
-          });
+      if (ts - lastShot > shootInterval) {
+        lastShot = ts;
+        const n = Math.min(1 + Math.floor(state.speed), 3);
+        for (let i = 0; i < n; i++) {
+          const ox = (i - (n-1)/2) * 40 + Math.random() * 20 - 10;
+
+          // Projectile — DIV neutre, PAS de classe boss-proj
+          const proj = document.createElement('div');
+          proj.style.cssText = `
+            position:absolute;
+            width:24px; height:24px;
+            background:none; box-shadow:none; border:none;
+            border-radius:0; outline:none; padding:0;
+            left:${px(bx + ox)}; top:${px(by + 46)};
+          `;
+          const bulletImg = document.createElement('img');
+          bulletImg.src = 'img/bullet.png';
+          bulletImg.style.cssText = 'width:24px;height:24px;image-rendering:pixelated;display:block;pointer-events:none;';
+          proj.appendChild(bulletImg);
           gameArea.appendChild(proj);
-          projs.push({el:proj,x:bx+ox,y:by+46});
+          projs.push({ el: proj, x: bx + ox, y: by + 46 });
         }
       }
 
-      // Move projs + collision
-      const projSpeed=280*state.speed;
-      for(let i=projs.length-1;i>=0;i--) {
-        const p=projs[i];
-        p.y+=projSpeed*0.016;
-        p.el.style.top=px(p.y);
-        if(p.y>GAME_H){p.el.remove();projs.splice(i,1);continue;}
-        if(Math.hypot(p.x-ppx,p.y-ppy)<(7+pSize/2)*0.85){
-          done=true; endMiniGame(false); return;
+      const projSpeed = 280 * state.speed;
+      for (let i = projs.length - 1; i >= 0; i--) {
+        const p = projs[i];
+        p.y += projSpeed * 0.016;
+        p.el.style.top = px(p.y);
+        if (p.y > GAME_H) { p.el.remove(); projs.splice(i, 1); continue; }
+        if (Math.hypot(p.x - ppx, p.y - ppy) < (12 + pSize/2) * 0.85) {
+          done = true; endMiniGame(false); return;
         }
       }
 
-      raf=requestAnimationFrame(loop);
+      raf = requestAnimationFrame(loop);
     }
-    raf=requestAnimationFrame(loop);
-    return {cleanup(){
-      cancelAnimationFrame(raf);
-      gameArea.removeEventListener('mousemove',onMouseMove);
-      projs.forEach(p=>{if(p.el&&p.el.parentNode)p.el.remove();});
-    }};
+    raf = requestAnimationFrame(loop);
+
+    return {
+      cleanup() {
+        cancelAnimationFrame(raf);
+        gameArea.removeEventListener('mousemove', onMouseMove);
+        projs.forEach(p => { if (p.el && p.el.parentNode) p.el.remove(); });
+      }
+    };
   }
 };
 </script>
