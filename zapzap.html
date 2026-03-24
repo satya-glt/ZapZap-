@@ -2703,6 +2703,7 @@ MINIGAMES.push({
     const barW = 460, barH = 30;
     const zoneW = Math.max(85, 140/state.speed);
     const barX = (W-barW)/2;
+    const barTopInGame = GAME_H/2 - 80;
 
     const track = makeDiv('', {
       position:'absolute', left:px(barX), top:'50%', transform:'translateY(-80px)',
@@ -2716,14 +2717,23 @@ MINIGAMES.push({
       border:'2px solid #00f5d4', borderRadius:'100px',
       boxShadow:'0 0 16px rgba(0,245,212,0.5)'
     });
-    const cursor = makeDiv('', {
-      position:'absolute', top:'-8px', width:'12px', height:px(barH+16),
-      background:'white', borderRadius:'100px',
-      boxShadow:'0 0 16px white', left:'0px'
-    });
+
     track.appendChild(zone);
-    track.appendChild(cursor);
     gameArea.appendChild(track);
+
+    // Éclair dans gameArea directement, centré verticalement sur la barre
+    const cursor = makeDiv('', {
+      position:'absolute',
+      width:'32px', height:'32px',
+      background:'none', boxShadow:'none',
+      top: px(barTopInGame + barH/2 - 16),
+      left: px(barX - 16)
+    });
+    const eclairImg = document.createElement('img');
+    eclairImg.src = 'img/eclair_timingbarre.png';
+    eclairImg.style.cssText = 'width:32px;height:32px;image-rendering:pixelated;display:block;pointer-events:none;';
+    cursor.appendChild(eclairImg);
+    gameArea.appendChild(cursor);
 
     const pressBtn = makeDiv('timing-press-btn', {
       width:'120px', height:'80px',
@@ -2739,12 +2749,13 @@ MINIGAMES.push({
     uiLayer.appendChild(pressBtn);
 
     let curPos = 0, dir = 1, speed = 160 + (state.speed - 1) * 120, raf;
+
     function loop() {
       if(!state.active||done) return;
       curPos += dir*speed*0.016;
-      if(curPos>=barW-12) {curPos=barW-12;dir=-1;}
-      if(curPos<=0)       {curPos=0;dir=1;}
-      cursor.style.left = px(curPos);
+      if(curPos>=barW-32) {curPos=barW-32;dir=-1;}
+      if(curPos<=0)        {curPos=0;dir=1;}
+      cursor.style.left = px(barX + curPos - 16);
       raf=requestAnimationFrame(loop);
     }
     raf=requestAnimationFrame(loop);
@@ -2752,10 +2763,10 @@ MINIGAMES.push({
     function tryStop() {
       if(done||!state.active) return;
       done=true; cancelAnimationFrame(raf);
-      const center = barW/2;
-      const inZone = Math.abs(curPos - (center - zoneW/2 + zoneW/2)) < zoneW/2 + 4;
       const inZone2 = curPos >= barW/2-zoneW/2 && curPos <= barW/2+zoneW/2;
-      cursor.style.boxShadow = inZone2 ? '0 0 20px #00f5d4' : '0 0 20px red';
+      eclairImg.style.filter = inZone2
+        ? 'drop-shadow(0 0 8px #00f5d4)'
+        : 'drop-shadow(0 0 8px red)';
       endMiniGame(inZone2);
     }
 
@@ -2770,84 +2781,120 @@ MINIGAMES.push({
 
 // ── 14. SCROLL DE LA MOLETTE ──────────────────────────────
 MINIGAMES.push({
-  instruction: 'SCROLLE !',
-  color: '#00f5d4',
+  instruction: 'SCROLLE VERS LE HAUT !',
+  color: '#dc3a3a',
   duration: 4,
   init() {
     let done = false;
-    const required = Math.round(800 * state.speed); // pixels de scroll cumulés
+    // Plus difficile : quantité x2.5
+    const required = Math.round(2000 * state.speed);
     let accumulated = 0;
 
-    // Barre de progression verticale
-    const trackH = 300;
-    const track = makeDiv('', {
-      position: 'absolute', left: '50%', top: '50%',
-      transform: 'translate(-80px, -50%)',
-      width: '28px', height: px(trackH),
-      background: 'rgba(255,255,255,0.06)',
-      borderRadius: '100px',
-      border: '1px solid rgba(255,255,255,0.1)'
-    });
-    const fill = makeDiv('', {
-      position: 'absolute', bottom: '0', left: '0', right: '0',
-      height: '0%',
-      background: 'linear-gradient(0deg, #00f5d4, #a259ff)',
-      borderRadius: '100px',
-      boxShadow: '0 0 12px rgba(0,245,212,0.6)',
-      transition: 'height 0.05s'
-    });
-    // Flèche animée en haut de la barre
-    const arrow = makeDiv('', {
-      position: 'absolute', top: '-28px', left: '50%',
-      transform: 'translateX(-50%)',
-      fontSize: '20px', pointerEvents: 'none',
-      animation: 'arrowBounce 0.6s ease-in-out infinite alternate'
-    });
-    arrow.textContent = '☝️';
-    track.appendChild(fill);
-    track.appendChild(arrow);
-    uiLayer.appendChild(track);
+    const THERMO_W = 90;
+    const THERMO_H = 240;
+    const TUBE_TOP    = Math.round(THERMO_H * 0.04);
+    const TUBE_BOTTOM = Math.round(THERMO_H * 0.76);
 
-    // Compteur de %
+    const thermoWrap = makeDiv('', {
+      position: 'absolute',
+      left: '50%', top: '50%',
+      transform: 'translate(-50%, -62%)',
+      width: px(THERMO_W), height: px(THERMO_H),
+      pointerEvents: 'none'
+    });
+    gameArea.appendChild(thermoWrap);
+
+    const thermoVide = document.createElement('img');
+    thermoVide.src = 'img/thermo_vide.png';
+    thermoVide.style.cssText = `
+      position:absolute; top:0; left:0;
+      width:${THERMO_W}px; height:${THERMO_H}px;
+      image-rendering:pixelated;
+    `;
+    thermoWrap.appendChild(thermoVide);
+
+    const thermoPlein = document.createElement('img');
+    thermoPlein.src = 'img/thermo_plein.png';
+    thermoPlein.style.cssText = `
+      position:absolute; top:0; left:0;
+      width:${THERMO_W}px; height:${THERMO_H}px;
+      image-rendering:pixelated;
+      clip-path: inset(${TUBE_BOTTOM}px 0 0 0);
+    `;
+    thermoWrap.appendChild(thermoPlein);
+
+    // Flèche direction
+    const arrowHint = makeDiv('', {
+      position: 'absolute',
+      left: '50%', top: '50%',
+      transform: 'translate(-50%, -180px)',
+      fontFamily: "'Fredoka One',cursive", fontSize: '28px',
+      color: 'rgba(220,58,58,0.8)',
+      pointerEvents: 'none', whiteSpace: 'nowrap',
+      textShadow: '0 0 12px rgba(220,58,58,0.5)'
+    });
+    arrowHint.textContent = 'Scrolle vers le haut !';
+    uiLayer.appendChild(arrowHint);
+
     const pctLabel = makeDiv('', {
-      position: 'absolute', left: '50%', top: '50%',
-      transform: 'translate(-20px, -50%)',
-      fontFamily: "'Fredoka One',cursive", fontSize: '52px',
-      color: '#00f5d4', textShadow: '0 0 20px rgba(0,245,212,0.6)',
+      position: 'absolute',
+      left: '50%', top: '50%',
+      transform: 'translate(-50%, 90px)',
+      fontFamily: "'Fredoka One',cursive", fontSize: '32px',
+      color: '#dc3a3a', textShadow: '0 0 16px rgba(220,58,58,0.6)',
       pointerEvents: 'none', whiteSpace: 'nowrap'
     });
     pctLabel.textContent = '0%';
     uiLayer.appendChild(pctLabel);
 
-    // Texte d'aide
     const hint = makeDiv('', {
-      position: 'absolute', bottom: '20px', left: '50%',
+      position: 'absolute',
+      bottom: '20px', left: '50%',
       transform: 'translateX(-50%)',
-      fontSize: '13px', color: 'rgba(255,255,255,0.35)',
+      fontSize: '13px', color: 'rgba(255,255,255,0.3)',
       pointerEvents: 'none', whiteSpace: 'nowrap'
     });
-    hint.textContent = '🖱️ Molette de la souris';
+    hint.textContent = '🖱️ Molette vers le haut uniquement';
     uiLayer.appendChild(hint);
 
-    // Ajouter style animation
     const style = document.createElement('style');
-    style.textContent = `@keyframes arrowBounce { from{transform:translateX(-50%) translateY(0)} to{transform:translateX(-50%) translateY(-6px)} }`;
+    style.textContent = `@keyframes thermoPulse { 0%,100%{filter:drop-shadow(0 0 4px #dc3a3a)} 50%{filter:drop-shadow(0 0 14px #dc3a3a)} }`;
     document.head.appendChild(style);
 
     function onWheel(e) {
       if (done || !state.active) return;
       e.preventDefault();
-      accumulated += Math.abs(e.deltaY);
+
+      if (e.deltaY < 0) {
+        // Scroll vers le haut ✅ → on monte
+        accumulated += Math.abs(e.deltaY);
+      } else {
+        // Scroll vers le bas ❌ → pénalité : ça redescend
+        accumulated = Math.max(0, accumulated - Math.abs(e.deltaY) * 1.5);
+      }
+
       const pct = Math.min(1, accumulated / required);
-      fill.style.height = (pct * 100) + '%';
+      const clipTop = Math.round(TUBE_BOTTOM - pct * (TUBE_BOTTOM - TUBE_TOP));
+      thermoPlein.style.clipPath = `inset(${clipTop}px 0 0 0)`;
+
       pctLabel.textContent = Math.round(pct * 100) + '%';
+      if (pct > 0.75) {
+        pctLabel.style.color = '#ff3cac';
+        pctLabel.style.textShadow = '0 0 16px rgba(255,60,172,0.7)';
+        arrowHint.style.color = '#ff3cac';
+      } else if (pct > 0.4) {
+        pctLabel.style.color = '#ff6b35';
+        pctLabel.style.textShadow = '0 0 16px rgba(255,107,53,0.6)';
+        arrowHint.style.color = '#ff6b35';
+      }
+
       if (pct >= 1) {
+        thermoPlein.style.animation = 'thermoPulse 0.4s ease-in-out 3';
         done = true;
         endMiniGame(true);
       }
     }
 
-    // Écouter sur le wrapper entier
     document.getElementById('wrapper').addEventListener('wheel', onWheel, { passive: false });
 
     return {
@@ -3023,28 +3070,45 @@ MINIGAMES.push({
   duration: 4,
   init() {
     let done = false;
-    const required = Math.round(8000); // distance totale en px
+    const required = Math.round(8000);
     let total = 0;
     let lastX = null, lastY = null;
-    let intensity = 0; // pour l'animation visuelle
 
-    // Tache centrale
-    const blob = makeDiv('', {
+    // Tache au centre
+    const stain = makeDiv('', {
       position: 'absolute', left: '50%', top: '48%',
       transform: 'translate(-50%, -50%)',
-      width: '100px', height: '100px',
-      borderRadius: '50%',
-      background: 'radial-gradient(circle at 40% 40%, #ff6b35, #ff3cac)',
-      boxShadow: '0 0 40px rgba(255,107,53,0.7)',
+      width: '220px', height: '180px',
       pointerEvents: 'none',
       transition: 'none',
-      fontSize: '48px',
-      display: 'flex', alignItems: 'center', justifyContent: 'center'
+      zIndex: '1'
     });
-    blob.textContent = '💥';
-    gameArea.appendChild(blob);
+    const stainImg = document.createElement('img');
+    stainImg.src = 'img/tache.png';
+    stainImg.style.cssText = 'width:220px;height:180px;image-rendering:pixelated;display:block;pointer-events:none;';
+    stain.appendChild(stainImg);
+    gameArea.appendChild(stain);
 
-    // Barre de progression horizontale
+    // Éponge collée au curseur
+    const sponge = makeDiv('', {
+      position: 'absolute',
+      width: '64px', height: '64px',
+      pointerEvents: 'none',
+      zIndex: '10',
+      transform: 'translate(-50%, -50%)',
+      left: px(W/2), top: px(GAME_H/2)
+    });
+    const spongeImg = document.createElement('img');
+    spongeImg.src = 'img/eponge.png';
+    spongeImg.style.cssText = 'width:64px;height:64px;image-rendering:pixelated;display:block;pointer-events:none;';
+    sponge.appendChild(spongeImg);
+    uiLayer.appendChild(sponge);
+
+    // Masquer le curseur natif sur la zone de jeu
+    gameArea.style.cursor = 'none';
+    uiLayer.style.cursor = 'none';
+
+    // Barre de progression
     const track = makeDiv('', {
       position: 'absolute', left: '60px', right: '60px', bottom: '50px',
       height: '20px',
@@ -3062,54 +3126,56 @@ MINIGAMES.push({
     track.appendChild(fill);
     uiLayer.appendChild(track);
 
-    // Label de vitesse
-    const speedLabel = makeDiv('', {
-      position: 'absolute', left: '50%', top: '50%',
-      transform: 'translate(-50%, 60px)',
-      fontFamily: "'Fredoka One',cursive", fontSize: '28px',
+    const pctLabel = makeDiv('', {
+      position: 'absolute', left: '50%', bottom: '78px',
+      transform: 'translateX(-50%)',
+      fontFamily: "'Fredoka One',cursive", fontSize: '22px',
       color: 'rgba(255,255,255,0.5)', pointerEvents: 'none'
     });
-    speedLabel.textContent = '🖱️ Bouge vite !';
-    uiLayer.appendChild(speedLabel);
+    pctLabel.textContent = '🧽 Frotte !';
+    uiLayer.appendChild(pctLabel);
 
-    // Particules d'énergie
+    const hint = makeDiv('', {
+      position: 'absolute', bottom: '22px', left: '50%',
+      transform: 'translateX(-50%)',
+      fontSize: '12px', color: 'rgba(255,255,255,0.3)',
+      pointerEvents: 'none', whiteSpace: 'nowrap'
+    });
+    hint.textContent = '🖱️ Bouge vite pour frotter !';
+    uiLayer.appendChild(hint);
+
+    // Particules
     const particles = [];
+    let raf;
 
     function spawnParticle(x, y) {
       const p = makeDiv('', {
         position: 'absolute',
-        width: '8px', height: '8px',
+        width: '6px', height: '6px',
         borderRadius: '50%',
-        background: `hsl(${Math.random()*60+10}, 100%, 60%)`,
-        left: px(x - 4), top: px(y - 4),
+        background: `hsl(${20 + Math.random()*40}, 80%, 65%)`,
+        left: px(x - 3), top: px(y - 3),
         pointerEvents: 'none',
-        opacity: '1',
-        transition: 'none'
+        opacity: '1'
       });
       gameArea.appendChild(p);
       const angle = Math.random() * Math.PI * 2;
-      const speed = 2 + Math.random() * 4;
-      particles.push({ el: p, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1 });
+      const speed = 1.5 + Math.random() * 3;
+      particles.push({ el: p, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed, life: 1 });
     }
 
-    let raf;
     function animLoop() {
       if (!state.active) return;
-      // Animer la tache selon l'intensité
-      const s = 1 + Math.min(intensity / 500, 0.5);
-      blob.style.transform = `translate(-50%, -50%) scale(${s})`;
-      blob.style.boxShadow = `0 0 ${20 + intensity / 20}px rgba(255,107,53,0.9)`;
-      intensity *= 0.85; // decay
 
-      // Particules
+      // Animer particules
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.life -= 0.06;
+        p.life -= 0.07;
         if (p.life <= 0) { p.el.remove(); particles.splice(i, 1); continue; }
         const ex = parseFloat(p.el.style.left) + p.vx;
         const ey = parseFloat(p.el.style.top) + p.vy;
         p.el.style.left = px(ex);
-        p.el.style.top  = px(ey);
+        p.el.style.top = px(ey);
         p.el.style.opacity = p.life;
       }
 
@@ -3119,40 +3185,57 @@ MINIGAMES.push({
 
     function onMouseMove(e) {
       if (done || !state.active) return;
-      if (lastX !== null) {
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
-        const dist = Math.hypot(dx, dy);
-        total += dist;
-        intensity += dist;
+      const rect = gameArea.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
 
-        // Spawn particule si assez rapide
-        if (dist > 8) {
-          const rect = gameArea.getBoundingClientRect();
-          spawnParticle(e.clientX - rect.left, e.clientY - rect.top);
-        }
+      // Déplacer l'éponge
+      sponge.style.left = px(mx);
+      sponge.style.top = px(my);
+
+      // Légère rotation selon la direction
+      if (lastX !== null) {
+        const dx = mx - lastX;
+        const dy = my - lastY;
+        const dist = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx) * (180/Math.PI);
+        spongeImg.style.transform = `rotate(${angle}deg)`;
+
+        total += dist;
 
         const pct = Math.min(1, total / required);
-        fill.style.width = (pct * 100) + '%';
 
-        const speed = Math.round(dist / 0.016);
-        speedLabel.textContent = dist > 5 ? `🔥 ${Math.round(pct * 100)}%` : '🖱️ Plus vite !';
+        // Effacer la tache : scale + opacité
+        const remaining = 1 - pct;
+        stainImg.style.opacity = remaining;
+        stainImg.style.transform = `scale(${0.3 + remaining * 0.7})`;
+
+        fill.style.width = (pct * 100) + '%';
+        pctLabel.textContent = dist > 4 ? `🧽 ${Math.round(pct * 100)}%` : '🧽 Frotte !';
+
+        if (dist > 6) {
+          spawnParticle(mx, my);
+        }
 
         if (pct >= 1) {
           done = true;
           endMiniGame(true);
         }
       }
-      lastX = e.clientX;
-      lastY = e.clientY;
+
+      lastX = mx;
+      lastY = my;
     }
 
+    // Suivre aussi hors de gameArea pour ne pas perdre le curseur
     document.addEventListener('mousemove', onMouseMove);
 
     return {
       cleanup() {
         cancelAnimationFrame(raf);
         document.removeEventListener('mousemove', onMouseMove);
+        gameArea.style.cursor = '';
+        uiLayer.style.cursor = '';
         particles.forEach(p => { if (p.el.parentNode) p.el.remove(); });
       }
     };
@@ -3167,32 +3250,27 @@ MINIGAMES.push({
   init() {
     let done = false;
     const GAUGE_H = 320;
-    const GAUGE_W = 40;
+    const GAUGE_W = 60;
 
-    // Taille de la zone verte (rétrécit avec difficulté)
     const zoneH = Math.max(60, 120 / state.speed);
-
-    // Position de la zone verte (aléatoire)
     const zoneY = 30 + Math.random() * (GAUGE_H - zoneH - 60);
 
-    // Position du curseur (commence en bas)
     let curY = GAUGE_H - 20;
 
-    // Temps nécessaire dans la zone pour gagner (en ms)
     const timeRequired = 2000;
     let timeInZone = 0;
     let lastTs = null;
 
     // Conteneur de la jauge
     const gaugeEl = makeDiv('', {
-      position: 'absolute', left: '50%', top: '50%',
-      transform: 'translate(-50%, -55%)',
-      width: px(GAUGE_W), height: px(GAUGE_H),
-      background: 'rgba(255,255,255,0.05)',
-      borderRadius: '100px',
-      border: '1px solid rgba(255,255,255,0.1)',
-      overflow: 'hidden'
-    });
+  position: 'absolute', left: '50%', top: '50%',
+  transform: 'translate(-50%, -55%)',
+  width: px(GAUGE_W), height: px(GAUGE_H),
+  background: 'rgba(255,255,255,0.05)',
+  borderRadius: '100px',
+  border: '1px solid rgba(255,255,255,0.1)',
+  // overflow: 'hidden'  ← supprimé
+});
 
     // Zone verte cible
     const zoneEl = makeDiv('', {
@@ -3204,14 +3282,19 @@ MINIGAMES.push({
       boxShadow: 'inset 0 0 12px rgba(0,245,212,0.3)'
     });
 
-    // Curseur mobile
+    // Curseur nuage
     const cursorEl = makeDiv('', {
-      position: 'absolute', left: '4px', right: '4px',
-      height: '24px', borderRadius: '100px',
-      background: 'linear-gradient(90deg, #a259ff, #ff3cac)',
-      boxShadow: '0 0 14px rgba(162,89,255,0.8)',
-      top: px(curY)
-    });
+  position: 'absolute', left: '50%',
+  width: '56px', height: '56px',
+  transform: 'translateX(-50%)',
+  background: 'none', boxShadow: 'none',
+  top: px(curY),
+  zIndex: '10'
+});
+const nuageImg = document.createElement('img');
+nuageImg.src = 'img/nuage.png';
+nuageImg.style.cssText = 'width:56px;height:56px;image-rendering:pixelated;display:block;pointer-events:none;';
+cursorEl.appendChild(nuageImg);
 
     // Barre de progression du temps dans la zone
     const progressTrack = makeDiv('', {
@@ -3266,19 +3349,22 @@ MINIGAMES.push({
 
       const pressing = keys['Space'] || keys['ArrowUp'];
       curY += pressing ? -lift * dt : gravity * dt;
-      curY = Math.max(0, Math.min(GAUGE_H - 24, curY));
+      curY = Math.max(0, Math.min(GAUGE_H - 56, curY));
       cursorEl.style.top = px(curY);
 
-      // Vérifier si dans la zone
-      const inZone = curY >= zoneY && (curY + 24) <= (zoneY + zoneH);
-      cursorEl.style.background = inZone
-        ? 'linear-gradient(90deg, #00f5d4, #00ff88)'
-        : 'linear-gradient(90deg, #a259ff, #ff3cac)';
+      // Vérifier si dans la zone (on prend le centre du nuage)
+      const cursorCenter = curY + 28;
+      const inZone = cursorCenter >= zoneY && cursorCenter <= (zoneY + zoneH);
+
+      nuageImg.style.filter = inZone
+        ? 'drop-shadow(0 0 8px rgba(0,245,212,0.9))'
+        : 'drop-shadow(0 0 8px rgba(255,60,172,0.7))';
+
       zoneEl.style.background = inZone
         ? 'rgba(0,245,212,0.4)'
         : 'rgba(0,245,212,0.15)';
 
-      if(inZone) {
+      if (inZone) {
         timeInZone += dt * 1000 * (1 + state.speed * 0.3);
         const pct = Math.min(1, timeInZone / timeRequired);
         progressFill.style.height = (pct * 100) + '%';
@@ -3290,7 +3376,6 @@ MINIGAMES.push({
           return;
         }
       } else {
-        // Pénalité hors zone : la jauge recule
         timeInZone = Math.max(0, timeInZone - dt * 300);
         const pct = Math.min(1, timeInZone / timeRequired);
         progressFill.style.height = (pct * 100) + '%';
@@ -3469,8 +3554,6 @@ MINIGAMES.push({
 });
 
 // ── 19. ATTRAPE LA CHUTE ─────────────────────────────────
-// Des objets tombent du ciel, attrape le bon (étoile ⭐)
-// et évite les bombes 💣
 MINIGAMES.push({
   instruction: 'ATTRAPE LES ÉTOILES !',
   color: '#ffe000',
@@ -3510,26 +3593,34 @@ MINIGAMES.push({
       if (ts - lastSpawn > spawnInterval) {
         lastSpawn = ts;
         const isBomb = Math.random() < 0.35;
-        const x = 30 + Math.random() * (W - 60);
-        const el = makeDiv('', {
-          position:'absolute', fontSize:'32px',
-          left:px(x - 20), top:'-40px',
-          cursor:'pointer', pointerEvents:'all',
-          transition:'none', userSelect:'none'
-        });
-        el.textContent = isBomb ? '💣' : '⭐';
+const x = 30 + Math.random() * (W - 60);
+const size = 48;
+
+const el = makeDiv('', {
+  position:'absolute',
+  width: px(size), height: px(size),
+  left: px(x - size/2), top: '-60px',
+  cursor:'pointer', pointerEvents:'all',
+  transition:'none',
+  display:'flex', alignItems:'center', justifyContent:'center'
+});
+
+const img = document.createElement('img');
+const imgSize = isBomb ? 72 : 48;
+img.src = isBomb ? 'img/bombe.png' : 'img/star.png';
+img.style.cssText = `width:auto;height:${imgSize}px;max-width:${imgSize}px;image-rendering:pixelated;display:block;pointer-events:none;`;
+el.appendChild(img);
         el.dataset.bad = isBomb ? '1' : '0';
         uiLayer.appendChild(el);
-        items.push({ el, x, y: -40, vy: 120 + Math.random() * 80 * state.speed });
+        items.push({ el, x, y: -60, vy: 120 + Math.random() * 80 * state.speed });
       }
 
-      // Move & check click / floor
+      // Move & check
       for (let i = items.length - 1; i >= 0; i--) {
         const item = items[i];
         item.y += item.vy * 0.016;
         item.el.style.top = px(item.y);
 
-        // Tombé hors écran
         if (item.y > GAME_H + 20) {
           item.el.remove();
           items.splice(i, 1);
@@ -3542,8 +3633,8 @@ MINIGAMES.push({
 
     uiLayer.addEventListener('click', function onClick(e) {
       if (done || !state.active) return;
-      const target = e.target;
-      if (!target.dataset.bad && target.textContent !== '⭐' && target.textContent !== '💣') return;
+      const target = e.target.closest('[data-bad]');
+      if (!target) return;
       target.style.pointerEvents = 'none';
       target.style.transition = 'transform 0.2s, opacity 0.2s';
       target.style.transform = 'scale(2)';
@@ -3567,7 +3658,6 @@ MINIGAMES.push({
 });
 
 // ── 20. SIMON DIT ─────────────────────────────────────────
-// Séquence de couleurs à répéter, +1 couleur à chaque round
 MINIGAMES.push({
   instruction: 'RÉPÈTE LA SÉQUENCE !',
   color: '#a259ff',
@@ -3575,7 +3665,7 @@ MINIGAMES.push({
   init() {
     let done = false;
     const colors = ['#ff3cac','#00f5d4','#ffe000','#a259ff'];
-    const icons  = ['❤️','💎','⭐','🔮'];
+    const names = ['ethan','clement','satya','maxime'];
     const sequence = [];
     let playerStep = 0;
     let showing = false;
@@ -3589,22 +3679,38 @@ MINIGAMES.push({
     });
     uiLayer.appendChild(statusLabel);
 
-    // 4 boutons en 2×2
-    const btns = colors.map((c, i) => {
+    // 4 boutons en 2×2 avec photos
+    const btns = names.map((name, i) => {
       const col = i % 2, row = Math.floor(i / 2);
       const btn = makeDiv('', {
         position:'absolute',
-        width:'110px', height:'90px',
-        left: px(160 + col * 130), top: px(80 + row * 110),
-        background: c + '33',
-        border: `3px solid ${c}66`,
+        width:'110px', height:'110px',
+        left: px(160 + col * 130), top: px(110 + row * 125),
+        background: colors[i] + '22',
+        border: `3px solid ${colors[i]}66`,
         borderRadius:'16px',
-        display:'flex', alignItems:'center', justifyContent:'center',
-        fontSize:'36px', cursor:'pointer', pointerEvents:'all',
-        transition:'background 0.08s, transform 0.08s',
-        boxShadow:`0 4px 0 rgba(0,0,0,0.3)`
+        display:'flex', flexDirection:'column',
+        alignItems:'center', justifyContent:'center',
+        gap:'6px',
+        cursor:'pointer', pointerEvents:'all',
+        transition:'background 0.08s, transform 0.08s, box-shadow 0.08s',
+        boxShadow:`0 4px 0 rgba(0,0,0,0.3)`,
+        overflow:'hidden'
       });
-      btn.textContent = icons[i];
+
+      const photo = document.createElement('img');
+      photo.src = `img/${name}.png`;
+      photo.style.cssText = 'width:80px;height:80px;border-radius:50%;object-fit:cover;image-rendering:pixelated;display:block;pointer-events:none;border:2px solid rgba(255,255,255,0.2);';
+
+      const label = makeDiv('', {
+        fontFamily:"'Fredoka One',cursive", fontSize:'12px',
+        color:'rgba(255,255,255,0.7)', pointerEvents:'none',
+        textTransform:'capitalize'
+      });
+      label.textContent = name;
+
+      btn.appendChild(photo);
+      btn.appendChild(label);
       btn.dataset.idx = i;
       uiLayer.appendChild(btn);
       return btn;
@@ -3614,11 +3720,13 @@ MINIGAMES.push({
       return new Promise(resolve => {
         btns[idx].style.background = colors[idx] + 'cc';
         btns[idx].style.transform = 'scale(1.08)';
-        btns[idx].style.boxShadow = `0 0 24px ${colors[idx]}`;
+        btns[idx].style.boxShadow = `0 0 24px ${colors[idx]}, 0 4px 0 rgba(0,0,0,0.3)`;
+        btns[idx].querySelector('img').style.border = `2px solid ${colors[idx]}`;
         setTimeout(() => {
-          btns[idx].style.background = colors[idx] + '33';
+          btns[idx].style.background = colors[idx] + '22';
           btns[idx].style.transform = 'scale(1)';
           btns[idx].style.boxShadow = `0 4px 0 rgba(0,0,0,0.3)`;
+          btns[idx].querySelector('img').style.border = '2px solid rgba(255,255,255,0.2)';
           setTimeout(resolve, 80);
         }, duration);
       });
@@ -3650,7 +3758,6 @@ MINIGAMES.push({
       const rounds = Math.max(2, Math.round(2 + state.speed));
       for (let r = 0; r < rounds && !done; r++) {
         await addAndShow();
-        // Attendre que le joueur finisse sa séquence
         await new Promise(resolve => {
           const checkDone = setInterval(() => {
             if (done || playerStep >= sequence.length) {
@@ -3670,8 +3777,6 @@ MINIGAMES.push({
       }
     })();
 
-    // Lancer le timer réel uniquement quand c'est jouable
-    // (géré manuellement comme le bonneteau)
     stopTimer();
     const guessTime = Math.max(5, 10 / state.speed);
     let timerStarted = false;
@@ -3711,16 +3816,13 @@ MINIGAMES.push({
   init() {
     let done = false;
     const platW = 200;
-    // ballPos : position de la balle sur la barre en px, 0 = centre
-    // La souris contrôle l'angle de la barre directement
-    // La gravité projette la balle le long de la barre selon l'angle
-    let ballPos = (Math.random() > 0.5 ? 1 : -1) * 20; // léger décalage initial
+    let ballPos = (Math.random() > 0.5 ? 1 : -1) * 20;
     let ballVel = 0;
     let angle = 0;
     let timeInBalance = 0;
     const needed = 3000;
     const BALL_R = 14;
-    const MAX_ANGLE = 0.9; // ~52°
+    const MAX_ANGLE = 0.9;
     const CY = GAME_H / 2;
     let lastTs = null;
     let mouseX = W / 2;
@@ -3731,19 +3833,17 @@ MINIGAMES.push({
     gameArea.appendChild(svg);
 
     const defs = makeSVGEl('defs', {});
-    const grad = makeSVGEl('radialGradient', { id:'ballGrad2', cx:'35%', cy:'35%', r:'60%' });
-    grad.appendChild(makeSVGEl('stop', { offset:'0%', 'stop-color':'#ffffff' }));
-    grad.appendChild(makeSVGEl('stop', { offset:'100%', 'stop-color':'#00f5d4' }));
-    defs.appendChild(grad);
     svg.appendChild(defs);
 
     const platEl = makeSVGEl('line', {
       stroke:'#a259ff', 'stroke-width':'10', 'stroke-linecap':'round',
       filter:'drop-shadow(0 0 8px rgba(162,89,255,0.7))'
     });
-    const ballEl = makeSVGEl('circle', {
-      r: BALL_R, fill:'url(#ballGrad2)',
-      filter:'drop-shadow(0 0 6px rgba(0,245,212,0.8))'
+    const ballEl = makeSVGEl('image', {
+      href:'img/balle.png',
+      width: BALL_R * 2,
+      height: BALL_R * 2,
+      style:'image-rendering:pixelated'
     });
     svg.appendChild(platEl);
     svg.appendChild(ballEl);
@@ -3787,33 +3887,27 @@ MINIGAMES.push({
       const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016;
       lastTs = ts;
 
-      // Angle = souris mappée sur [-MAX_ANGLE, +MAX_ANGLE]
       const targetAngle = ((mouseX - W/2) / (W/2)) * MAX_ANGLE;
       angle += (targetAngle - angle) * 18 * dt;
 
-      // Physique : accélération = g * sin(angle) le long de la barre
       const g = 700 * state.speed;
       ballVel += Math.sin(angle) * g * dt;
       ballVel *= 0.99;
       ballPos += ballVel * dt;
 
-      // Balle tombe si elle dépasse le bout de la barre
       if (Math.abs(ballPos) > platW / 2 + BALL_R) {
         done = true; endMiniGame(false); return;
       }
 
-      // Positions SVG : barre centrée en (W/2, CY)
       const cosA = Math.cos(angle), sinA = Math.sin(angle);
       platEl.setAttribute('x1', W/2 - (platW/2)*cosA);
       platEl.setAttribute('y1', CY  - (platW/2)*sinA);
       platEl.setAttribute('x2', W/2 + (platW/2)*cosA);
       platEl.setAttribute('y2', CY  + (platW/2)*sinA);
 
-      // Balle posée sur la barre (normale vers le haut de la barre)
-      ballEl.setAttribute('cx', W/2 + ballPos*cosA + sinA*BALL_R);
-      ballEl.setAttribute('cy', CY  + ballPos*sinA - cosA*BALL_R);
+      ballEl.setAttribute('x', W/2 + ballPos*cosA + sinA*BALL_R - BALL_R);
+      ballEl.setAttribute('y', CY  + ballPos*sinA - cosA*BALL_R - BALL_R);
 
-      // Progression : balle proche du centre et barre quasi-plate
       const balanced = Math.abs(ballPos) < platW * 0.25 && Math.abs(angle) < 0.15;
       if (balanced) {
         timeInBalance += dt * 1000;
@@ -3987,14 +4081,21 @@ MINIGAMES.push({
     svg.appendChild(guideOutline);
 
     // Start / End
-    const startCirc = makeSVGEl('circle', { cx:waypoints[0].x, cy:waypoints[0].y, r:16, fill:'#00f5d4', opacity:'0.9' });
-    const endCirc   = makeSVGEl('circle', { cx:waypoints[4].x, cy:waypoints[4].y, r:16, fill:'#ff3cac', opacity:'0.9' });
-    const startTxt  = makeSVGEl('text',   { x:waypoints[0].x, y:waypoints[0].y+5, 'text-anchor':'middle', fill:'#000', 'font-size':'12', 'font-weight':'bold' });
-    startTxt.textContent = 'GO';
-    const endTxt    = makeSVGEl('text',   { x:waypoints[4].x, y:waypoints[4].y+5, 'text-anchor':'middle', fill:'#000', 'font-size':'12', 'font-weight':'bold' });
-    endTxt.textContent = '🏁';
-    svg.appendChild(startCirc); svg.appendChild(endCirc);
-    svg.appendChild(startTxt);  svg.appendChild(endTxt);
+const startImg = makeSVGEl('image', {
+  href: 'img/souris.png',
+  x: waypoints[0].x - 20, y: waypoints[0].y - 20,
+  width: 40, height: 40,
+  style: 'image-rendering:pixelated',
+  filter: 'drop-shadow(0 0 6px rgba(0,245,212,0.8))'
+});
+const endImg = makeSVGEl('image', {
+  href: 'img/fromage.png',
+  x: waypoints[4].x - 20, y: waypoints[4].y - 20,
+  width: 40, height: 40,
+  style: 'image-rendering:pixelated',
+  filter: 'drop-shadow(0 0 6px rgba(255,224,0,0.8))'
+});
+svg.appendChild(startImg); svg.appendChild(endImg);
 
     // Trait du joueur
     let playerPath = '';
@@ -4177,7 +4278,6 @@ MINIGAMES.push({
 });
 
 // ── 25. TRIER LES COULEURS ────────────────────────────────
-// 3 balles de couleurs mélangées → les glisser dans le bon bac
 MINIGAMES.push({
   instruction: 'TRIE LES COULEURS !',
   color: '#ffe000',
@@ -4186,9 +4286,9 @@ MINIGAMES.push({
     let done = false;
     let sorted = 0;
     const colorDefs = [
-      {name:'Rouge', bg:'#ff3333', light:'#ff8888'},
-      {name:'Bleu',  bg:'#3388ff', light:'#88bbff'},
-      {name:'Vert',  bg:'#33dd66', light:'#88ffaa'}
+      {name:'Rouge', bg:'#ff3333', light:'#ff8888', img:'ballon_rouge.png'},
+      {name:'Bleu',  bg:'#3388ff', light:'#88bbff', img:'ballon_bleu.png'},
+      {name:'Vert',  bg:'#33dd66', light:'#88ffaa', img:'ballon_vert.png'}
     ];
 
     // Bacs en bas
@@ -4209,25 +4309,29 @@ MINIGAMES.push({
       return bin;
     });
 
-    // Balles mélangées en haut
-    const allBalls = [...colorDefs, ...colorDefs].sort(()=>Math.random()-0.5).slice(0,4+Math.round(state.speed));
+    // Ballons mélangés en haut
+    const allBalls = [...colorDefs, ...colorDefs].sort(()=>Math.random()-0.5).slice(0, 4+Math.round(state.speed));
     const ballEls = [];
 
     allBalls.forEach((c, i) => {
       const col = i % 4, row = Math.floor(i / 4);
       const ball = makeDiv('', {
         position:'absolute',
-        width:'52px', height:'52px', borderRadius:'50%',
-        background: `radial-gradient(circle at 35% 35%, ${c.light}, ${c.bg})`,
-        boxShadow: `0 4px 12px ${c.bg}88`,
+        width:'52px', height:'52px',
+        borderRadius:'50%',
         left: px(80 + col * 130), top: px(40 + row * 80),
         cursor:'pointer', pointerEvents:'all',
         transition:'transform 0.1s',
         display:'flex', alignItems:'center', justifyContent:'center',
-        fontSize:'22px'
+        background:'none'
       });
+
+      const ballImg = document.createElement('img');
+      ballImg.src = `img/${c.img}`;
+      ballImg.style.cssText = 'width:52px;height:52px;image-rendering:pixelated;display:block;pointer-events:none;';
+      ball.appendChild(ballImg);
+
       ball.dataset.color = c.name;
-      ball.textContent = '⚽';
       uiLayer.appendChild(ball);
       ballEls.push(ball);
 
@@ -4252,7 +4356,6 @@ MINIGAMES.push({
         ball.style.zIndex = '';
         ball.style.transition = 'transform 0.1s';
 
-        // Check drop on bin
         const bx = parseInt(ball.style.left)+26;
         const by = parseInt(ball.style.top)+26;
         let dropped = false;
@@ -4266,7 +4369,6 @@ MINIGAMES.push({
               sorted++;
               if (sorted >= allBalls.length) { done=true; endMiniGame(true); }
             } else {
-              // Mauvais bac
               done = true; endMiniGame(false);
             }
             dropped = true;
@@ -5136,19 +5238,27 @@ MINIGAMES.push({
       if(cell.walls.E){ const l=makeSVGEl('line',{x1:x+CELL,y1:y,x2:x+CELL,y2:y+CELL,stroke:wc,'stroke-width':ws}); svg.appendChild(l); }
     }
 
-    // Sortie
-    const goalEl=makeSVGEl('rect',{x:OX+goalC*CELL+8,y:OY+goalR*CELL+8,width:CELL-16,height:CELL-16,rx:8,fill:'rgba(0,255,136,0.3)',stroke:'#00ff88','stroke-width':'2'});
-    const goalTxt=makeSVGEl('text',{x:OX+goalC*CELL+CELL/2,y:OY+goalR*CELL+CELL/2+6,'text-anchor':'middle',fill:'#00ff88','font-size':'18'});
-    goalTxt.textContent='🏁';
-    svg.appendChild(goalEl);svg.appendChild(goalTxt);
+    // Sortie (fromage)
+    const goalImg=document.createElementNS('http://www.w3.org/2000/svg','image');
+   goalImg.setAttribute('x', OX+goalC*CELL+1);
+goalImg.setAttribute('y', OY+goalR*CELL+1);
+goalImg.setAttribute('width', CELL-2);
+goalImg.setAttribute('height', CELL-2);
+    goalImg.setAttribute('href', 'img/fromage.png');
+    goalImg.style.imageRendering='pixelated';
+    svg.appendChild(goalImg);
 
-    // Joueur
-    const playerEl=makeSVGEl('circle',{r:CELL/2-8,fill:'#a259ff',filter:'drop-shadow(0 0 8px rgba(162,89,255,0.8))'});
-    svg.appendChild(playerEl);
+    // Joueur (souris)
+    const playerImg2=document.createElementNS('http://www.w3.org/2000/svg','image');
+    playerImg2.setAttribute('width', CELL-4);
+    playerImg2.setAttribute('height', CELL-4);
+    playerImg2.setAttribute('href', 'img/souris.png');
+    playerImg2.style.imageRendering='pixelated';
+    svg.appendChild(playerImg2);
 
     function updatePlayer(){
-      playerEl.setAttribute('cx',OX+pc*CELL+CELL/2);
-      playerEl.setAttribute('cy',OY+pr*CELL+CELL/2);
+      playerImg2.setAttribute('x', OX+pc*CELL+2);
+      playerImg2.setAttribute('y', OY+pr*CELL+2);
     }
     updatePlayer();
 
