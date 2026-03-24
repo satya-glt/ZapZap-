@@ -3929,7 +3929,6 @@ MINIGAMES.push({
 });
 
 // ── 22. TAPE LA TAUPE ─────────────────────────────────────
-// Des taupes apparaissent aléatoirement, cliquer vite avant qu'elles disparaissent
 MINIGAMES.push({
   instruction: 'TAPE LES TAUPES !',
   color: '#c8860a',
@@ -3943,7 +3942,7 @@ MINIGAMES.push({
       {x:150,y:270},{x:320,y:250},{x:490,y:260},
       {x:200,y:370},{x:400,y:360}
     ];
-    const holeSize = 52;
+    const holeSize = 80;
     const activeHoles = new Set();
     let lastSpawn = 0;
     const spawnInterval = Math.max(400, 800 / state.speed);
@@ -3959,26 +3958,21 @@ MINIGAMES.push({
     scoreLabel.textContent = `0 / ${needed}`;
     uiLayer.appendChild(scoreLabel);
 
-    // Dessiner les trous
+    // Dessiner les trous (image "trou.png")
+    const holeImgs = [];
     holes.forEach(h => {
-      const hole = makeDiv('', {
-        position:'absolute',
-        width:px(holeSize), height:px(holeSize/2),
-        left:px(h.x - holeSize/2), top:px(h.y),
-        background:'rgba(0,0,0,0.6)',
-        borderRadius:'50%',
-        border:'2px solid rgba(255,255,255,0.05)'
-      });
-      gameArea.appendChild(hole);
+      const img = document.createElement('img');
+      img.src = 'img/trou.png';
+      img.style.cssText = `position:absolute;width:${holeSize}px;height:${holeSize}px;image-rendering:pixelated;pointer-events:none;left:${px(h.x - holeSize/2)};top:${px(h.y - holeSize/2)};`;
+      gameArea.appendChild(img);
+      holeImgs.push(img);
     });
 
     let raf, lastTs;
     function loop(ts) {
       if (!state.active || done) return;
-      const dt = lastTs ? (ts-lastTs)/1000 : 0.016;
       lastTs = ts;
 
-      // Spawn taupe
       if (ts - lastSpawn > spawnInterval) {
         lastSpawn = ts;
         const available = holes.filter((_,i) => !activeHoles.has(i));
@@ -3993,45 +3987,51 @@ MINIGAMES.push({
 
     function spawnMole(idx) {
       const h = holes[idx];
-      const mole = makeDiv('', {
-        position:'absolute', fontSize:'34px',
-        left:px(h.x - 20), top:px(h.y - 30),
-        cursor:'pointer', pointerEvents:'all',
-        transition:'top 0.15s, opacity 0.15s',
-        zIndex:'10'
-      });
-      mole.textContent = '🦔';
-      uiLayer.appendChild(mole);
 
-      // Pop up
-      setTimeout(() => { mole.style.top = px(h.y - 44); }, 200);
+      // Remplacer le trou par trou_taupe
+      holeImgs[idx].src = 'img/trou_taupe.png';
+      holeImgs[idx].style.cursor = 'pointer';
+      holeImgs[idx].style.pointerEvents = 'all';
 
       let clicked = false;
-      mole.addEventListener('click', () => {
+
+      function onClick() {
         if (clicked || done || !state.active) return;
         clicked = true;
+        holeImgs[idx].removeEventListener('click', onClick);
+        clearTimeout(disappearTimer);
+
+        // Retour au trou vide
+        holeImgs[idx].src = 'img/trou.png';
+        holeImgs[idx].style.cursor = 'default';
+        holeImgs[idx].style.pointerEvents = 'none';
+
+        // Petit effet de scale
+        holeImgs[idx].style.transform = 'scale(1.3)';
+        setTimeout(() => { holeImgs[idx].style.transform = 'scale(1)'; }, 150);
+
         activeHoles.delete(idx);
-        mole.style.transform = 'scale(1.8)';
-        mole.style.opacity = '0';
-        setTimeout(() => mole.remove(), 200);
         score++;
         scoreLabel.textContent = `${score} / ${needed}`;
         if (score >= needed) { done = true; endMiniGame(true); }
-      });
+      }
+
+      holeImgs[idx].addEventListener('click', onClick);
 
       // Disparaître auto
-      setTimeout(() => {
+      const disappearTimer = setTimeout(() => {
         if (!clicked) {
+          holeImgs[idx].removeEventListener('click', onClick);
+          holeImgs[idx].src = 'img/trou.png';
+          holeImgs[idx].style.cursor = 'default';
+          holeImgs[idx].style.pointerEvents = 'none';
           activeHoles.delete(idx);
-          mole.style.top = px(h.y - 10);
-          mole.style.opacity = '0';
-          setTimeout(() => mole.remove(), 200);
         }
       }, visibleDuration);
     }
 
     raf = requestAnimationFrame(loop);
-    return { cleanup() { cancelAnimationFrame(raf); }};
+    return { cleanup() { cancelAnimationFrame(raf); } };
   }
 });
 
@@ -4176,7 +4176,6 @@ svg.appendChild(startImg); svg.appendChild(endImg);
 });
 
 // ── 24. CASSE-BRIQUES ─────────────────────────────────────
-// Casser tous les blocs en rebondissant une balle avec une raquette
 MINIGAMES.push({
   instruction: 'Ne fait pas tomber la balle !',
   color: '#ff3cac',
@@ -4193,11 +4192,21 @@ MINIGAMES.push({
     const brickW = 68, brickH = 22, gap = 4;
     const startX = (W - (COLS*brickW + (COLS-1)*gap))/2;
     const bricks = [];
-    const brickColors = ['#ff3cac','#ff6b35','#ffe000'];
+    const brickColors = ['rouge', 'bleu'];
     for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) {
-      bricks.push({ x:startX+c*(brickW+gap), y:30+r*(brickH+gap), alive:true, color:brickColors[r%3] });
+      bricks.push({ x:startX+c*(brickW+gap), y:30+r*(brickH+gap), alive:true, color:brickColors[r%2] });
     }
 
+    // Dessiner les briques avec images
+    const brickImgs = bricks.map(b => {
+      const img = document.createElement('img');
+      img.src = `img/brique_${b.color}.png`;
+      img.style.cssText = `position:absolute;width:${brickW}px;height:${brickH}px;image-rendering:pixelated;pointer-events:none;left:${px(b.x)};top:${px(b.y)};`;
+      gameArea.appendChild(img);
+      return img;
+    });
+
+    // SVG pour la balle et la raquette
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('width',W); svg.setAttribute('height',GAME_H);
     svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
@@ -4207,13 +4216,13 @@ MINIGAMES.push({
       width:PAD_W, height:PAD_H, rx:6,
       fill:'#a259ff', filter:'drop-shadow(0 0 8px rgba(162,89,255,0.7))'
     });
-    const ballEl = makeSVGEl('circle', { r:BALL_R, fill:'#ffffff', filter:'drop-shadow(0 0 6px white)' });
-    const brickEls = bricks.map(b => {
-      const el = makeSVGEl('rect', { width:brickW, height:brickH, rx:4, fill:b.color, x:b.x, y:b.y });
-      svg.appendChild(el);
-      return el;
-    });
-    svg.appendChild(padEl); svg.appendChild(ballEl);
+    svg.appendChild(padEl);
+
+    // Balle en image
+    const balleImg = document.createElement('img');
+    balleImg.src = 'img/balle.png';
+    balleImg.style.cssText = `position:absolute;width:${BALL_R*3}px;height:${BALL_R*3}px;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 0 6px white);`;
+    gameArea.appendChild(balleImg);
 
     function onMouseMove(e) {
       const rect = gameArea.getBoundingClientRect();
@@ -4242,10 +4251,9 @@ MINIGAMES.push({
       const padY = GAME_H-50;
       if (by>padY-BALL_R && by<padY+PAD_H && bx>padX-PAD_W/2 && bx<padX+PAD_W/2) {
         by=padY-BALL_R; vy=-Math.abs(vy);
-        vx += (bx-(padX))*2;
+        vx += (bx-padX)*2;
       }
 
-      // Balle perdue = lose uniquement
       if (by > GAME_H+20) { done=true; endMiniGame(false); return; }
 
       for (let i=0;i<bricks.length;i++) {
@@ -4253,18 +4261,19 @@ MINIGAMES.push({
         if (!b.alive) continue;
         if (bx>b.x-BALL_R && bx<b.x+brickW+BALL_R && by>b.y-BALL_R && by<b.y+brickH+BALL_R) {
           b.alive = false;
-          brickEls[i].setAttribute('opacity','0');
+          brickImgs[i].style.display = 'none';
           vy = -vy;
         }
       }
 
       padEl.setAttribute('x', padX-PAD_W/2); padEl.setAttribute('y', GAME_H-50);
-      ballEl.setAttribute('cx', bx); ballEl.setAttribute('cy', by);
+      balleImg.style.left = px(bx - BALL_R);
+      balleImg.style.top  = px(by - BALL_R);
+
       raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
 
-    // Gagner si le timer expire sans que la balle soit tombée
     const winTimer = setTimeout(() => {
       if (!done && state.active) { done = true; endMiniGame(true); }
     }, (7 / state.speed) * 1000 - 200);
@@ -4386,17 +4395,16 @@ MINIGAMES.push({
 });
 
 // ── 26. ESQUIVE VERTICALE ─────────────────────────────────
-// Murs avec trous qui descendent, passer par les trous
 MINIGAMES.push({
   instruction: 'PASSE PAR LES TROUS !',
   color: '#a259ff',
   duration: 6,
   init() {
     let done = false;
-    const PLAYER_SIZE = 24;
-    let px = W/2, py = GAME_H - 60;
+    const PLAYER_W = 44, PLAYER_H = 52;
+    let playerX = W/2, playerY = GAME_H - 60;
     const walls = [];
-    let lastSpawn = -9999; // première barre arrive immédiatement
+    let lastSpawn = -9999;
     const spawnInt = Math.max(900, 1400/state.speed);
     const wallSpeed = 200 * state.speed;
     const holeW = Math.max(60, 110/state.speed);
@@ -4406,11 +4414,11 @@ MINIGAMES.push({
     svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    const playerEl = makeSVGEl('rect', {
-      width:PLAYER_SIZE, height:PLAYER_SIZE, rx:6,
-      fill:'#a259ff', filter:'drop-shadow(0 0 8px rgba(162,89,255,0.8))'
-    });
-    svg.appendChild(playerEl);
+    // Pingouin par dessus le SVG
+    const pingImg = document.createElement('img');
+    pingImg.src = 'img/pingouin.png';
+    pingImg.style.cssText = `position:absolute;width:${PLAYER_W}px;height:${PLAYER_H}px;image-rendering:pixelated;pointer-events:none;z-index:10;`;
+    gameArea.appendChild(pingImg);
 
     const hint = makeDiv('', {
       position:'absolute', bottom:'16px', left:'50%',
@@ -4423,7 +4431,7 @@ MINIGAMES.push({
 
     function onMouseMove(e) {
       const rect = gameArea.getBoundingClientRect();
-      px = Math.max(PLAYER_SIZE/2, Math.min(W-PLAYER_SIZE/2, e.clientX-rect.left));
+      playerX = Math.max(PLAYER_W/2, Math.min(W-PLAYER_W/2, e.clientX-rect.left));
     }
     gameArea.addEventListener('mousemove', onMouseMove);
 
@@ -4433,126 +4441,146 @@ MINIGAMES.push({
       if (!state.active||done) return;
       const dt = lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
 
-      // Move player horizontally
-      if (keys['ArrowLeft']||keys['KeyA']) px=Math.max(PLAYER_SIZE/2,px-220*dt);
-      if (keys['ArrowRight']||keys['KeyD']) px=Math.min(W-PLAYER_SIZE/2,px+220*dt);
+      if (keys['ArrowLeft']||keys['KeyA']) playerX=Math.max(PLAYER_W/2, playerX-220*dt);
+      if (keys['ArrowRight']||keys['KeyD']) playerX=Math.min(W-PLAYER_W/2, playerX+220*dt);
 
-      playerEl.setAttribute('x', px-PLAYER_SIZE/2);
-      playerEl.setAttribute('y', py-PLAYER_SIZE/2);
+      pingImg.style.left = px(playerX - PLAYER_W/2);
+      pingImg.style.top  = px(playerY - PLAYER_H/2);
 
-      // Spawn wall
-      if (ts-lastSpawn > spawnInt) {
-        lastSpawn=ts;
-        const holeX = 20 + Math.random()*(W-holeW-40);
-        const wallGroup = { y:-20, holeX, els:[] };
+      // Spawn mur
+      if (ts - lastSpawn > spawnInt) {
+        lastSpawn = ts;
+        const holeX = 20 + Math.random()*(W - holeW - 40);
 
-        // Mur gauche
         const el1 = makeSVGEl('rect', {
-          x:0, y:-20, width:holeX, height:18, fill:'rgba(255,60,172,0.7)',
-          rx:0, filter:'drop-shadow(0 0 4px rgba(255,60,172,0.5))'
+          x:0, y:-20, width:holeX, height:18,
+          fill:'#dd1111',
+          filter:'drop-shadow(0 0 6px rgba(255,0,0,0.8))'
         });
-        // Mur droit
         const el2 = makeSVGEl('rect', {
-          x:holeX+holeW, y:-20, width:W-(holeX+holeW), height:18, fill:'rgba(255,60,172,0.7)',
-          rx:0, filter:'drop-shadow(0 0 4px rgba(255,60,172,0.5))'
+          x:holeX+holeW, y:-20, width:W-(holeX+holeW), height:18,
+          fill:'#dd1111',
+          filter:'drop-shadow(0 0 6px rgba(255,0,0,0.8))'
         });
-        svg.insertBefore(el1, playerEl);
-        svg.insertBefore(el2, playerEl);
-        wallGroup.els = [el1, el2];
-        walls.push(wallGroup);
+        svg.appendChild(el1);
+        svg.appendChild(el2);
+        walls.push({ y:-20, holeX, els:[el1, el2] });
       }
 
-      // Move walls
+      // Déplacer murs + collision
       for (let i=walls.length-1;i>=0;i--) {
-        const w=walls[i];
-        w.y += wallSpeed*dt;
-        w.els.forEach(el=>{ el.setAttribute('y', w.y); });
+        const w = walls[i];
+        w.y += wallSpeed * dt;
+        w.els.forEach(el => el.setAttribute('y', w.y));
 
-        // Collision : touche les murs (pas dans le trou)
-        const wallTop=w.y, wallBot=w.y+18;
-        if (py-PLAYER_SIZE/2 < wallBot && py+PLAYER_SIZE/2 > wallTop) {
-          const inHole = px+PLAYER_SIZE/2 > w.holeX && px-PLAYER_SIZE/2 < w.holeX+holeW;
-          if (!inHole) {
-            done=true; endMiniGame(false); return;
-          }
+        const wallTop = w.y, wallBot = w.y + 18;
+        if (playerY - PLAYER_H/2 < wallBot && playerY + PLAYER_H/2 > wallTop) {
+          const inHole = playerX + PLAYER_W/2 > w.holeX && playerX - PLAYER_W/2 < w.holeX + holeW;
+          if (!inHole) { done=true; endMiniGame(false); return; }
         }
 
-        if (w.y>GAME_H+20) {
-          w.els.forEach(el=>el.remove()); walls.splice(i,1);
+        if (w.y > GAME_H+20) {
+          w.els.forEach(el => el.remove());
+          walls.splice(i,1);
         }
       }
+
       raf = requestAnimationFrame(loop);
     }
-    raf=requestAnimationFrame(loop);
+    raf = requestAnimationFrame(loop);
 
     const winTimer = setTimeout(() => {
-      if (!done && state.active) { done = true; endMiniGame(true); }
+      if (!done && state.active) { done=true; endMiniGame(true); }
     }, (6 / state.speed) * 1000 - 200);
 
-    return {cleanup(){cancelAnimationFrame(raf);gameArea.removeEventListener('mousemove',onMouseMove);clearTimeout(winTimer);}};
+    return { cleanup() {
+      cancelAnimationFrame(raf);
+      gameArea.removeEventListener('mousemove', onMouseMove);
+      clearTimeout(winTimer);
+      walls.forEach(w => w.els.forEach(el => el.remove()));
+    }};
   }
 });
 
 // ── 27. BONNE FORME ───────────────────────────────────────
-// Cliquer la forme identique au modèle (parmi des imposteurs)
 MINIGAMES.push({
   instruction: 'CLIQUE LA MÊME FORME !',
   color: '#00f5d4',
   duration: 4,
   init() {
     let done = false;
-    const shapes = ['⭐','🔶','💎','🔵','🟥','🔷','❤️','⬟'];
-    const targetIdx = Math.floor(Math.random()*shapes.length);
-    const target = shapes[targetIdx];
-    const count = Math.min(3+Math.round(state.speed),6);
+    const shapes = [
+      { name:'losange',   file:'img/losange.png'   },
+      { name:'heart',     file:'img/heart.png'     },
+      { name:'pentagone', file:'img/pentagone.png' },
+      { name:'diamant',   file:'img/diamant.png'   },
+      { name:'carre',     file:'img/carre.png'     },
+      { name:'cercle',    file:'img/cercle.png'    },
+    ];
 
-    // Afficher le modèle
+    const targetIdx = Math.floor(Math.random() * shapes.length);
+    const target = shapes[targetIdx];
+    const count = Math.min(3 + Math.round(state.speed), 6);
+
+    // Afficher le modèle en haut
     const modelDiv = makeDiv('', {
-      position:'absolute', top:'70px', left:'50%',
-      transform:'translateX(-50%)',
-      fontFamily:"'Fredoka One',cursive", fontSize:'14px',
-      color:'rgba(255,255,255,0.5)', pointerEvents:'none',
-      display:'flex', flexDirection:'column', alignItems:'center', gap:'4px'
+  position:'absolute', top:'70px', left:'50%',
+  transform:'translateX(-50%)',
+  display:'flex', flexDirection:'column', alignItems:'center', gap:'6px',
+  pointerEvents:'none'
+});
+const modelImg = document.createElement('img');
+modelImg.src = target.file;
+modelImg.style.cssText = 'width:50px;height:50px;image-rendering:pixelated;filter:drop-shadow(0 0 12px rgba(0,245,212,0.7));';
+    const modelLabel = makeDiv('', {
+      fontSize:'12px', color:'rgba(255,255,255,0.4)',
+      fontFamily:"'Fredoka One',cursive"
     });
-    const modelIcon = makeDiv('', {
-      fontSize:'52px', lineHeight:'1',
-      filter:'drop-shadow(0 0 12px rgba(0,245,212,0.7))'
-    });
-    modelIcon.textContent = target;
-    modelDiv.appendChild(makeDiv('', { fontSize:'12px', color:'rgba(255,255,255,0.4)' })).textContent = '→ trouve celle-ci';
-    modelDiv.insertBefore(modelIcon, modelDiv.firstChild);
+    modelLabel.textContent = '→ trouve celle-ci';
+    modelDiv.appendChild(modelImg);
+    modelDiv.appendChild(modelLabel);
     uiLayer.appendChild(modelDiv);
 
-    // Générer les choix (mélangés)
+    // Générer les choix
     const choices = [targetIdx];
     const used = new Set([targetIdx]);
     while (choices.length < count) {
-      const r = Math.floor(Math.random()*shapes.length);
+      const r = Math.floor(Math.random() * shapes.length);
       if (!used.has(r)) { used.add(r); choices.push(r); }
     }
-    for (let i=choices.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [choices[i],choices[j]]=[choices[j],choices[i]]; }
+    for (let i=choices.length-1;i>0;i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [choices[i],choices[j]] = [choices[j],choices[i]];
+    }
 
-    const cols = Math.ceil(count/2);
-    choices.forEach((si, i) => {
-      const col=i%cols, row=Math.floor(i/cols);
-      const btn = makeDiv('', {
-        position:'absolute',
-        width:'90px', height:'90px',
-        left: px(50+col*110), top: px(160+row*110),
-        background:'rgba(255,255,255,0.05)',
-        border:'2px solid rgba(255,255,255,0.1)',
-        borderRadius:'16px',
-        display:'flex', alignItems:'center', justifyContent:'center',
-        fontSize:'40px', cursor:'pointer', pointerEvents:'all',
-        transition:'transform 0.1s, background 0.1s'
-      });
-      btn.textContent = shapes[si];
-      btn.addEventListener('mouseover',()=>{ btn.style.background='rgba(255,255,255,0.1)'; });
-      btn.addEventListener('mouseout', ()=>{ btn.style.background='rgba(255,255,255,0.05)'; });
-      btn.addEventListener('click', ()=>{
-        if (done||!state.active) return;
-        done=true;
-        endMiniGame(si===targetIdx);
+    const cols = Math.ceil(count / 2);
+choices.forEach((si, i) => {
+  const col = i % cols, row = Math.floor(i / cols);
+  const totalW = cols * 90 + (cols - 1) * 20;
+  const startX = (W - totalW) / 2;
+  const btn = makeDiv('', {
+    position:'absolute',
+    width:'90px', height:'80px',
+    left: px(startX + col * 110), top: px(150 + row * 95),
+    background:'rgba(255,255,255,0.05)',
+    border:'2px solid rgba(255,255,255,0.1)',
+    borderRadius:'16px',
+    display:'flex', alignItems:'center', justifyContent:'center',
+    cursor:'pointer', pointerEvents:'all',
+    transition:'transform 0.1s, background 0.1s'
+  });
+
+  const img = document.createElement('img');
+  img.src = shapes[si].file;
+  img.style.cssText = 'width:55px;height:55px;image-rendering:pixelated;pointer-events:none;';
+      btn.appendChild(img);
+
+      btn.addEventListener('mouseover', () => { btn.style.background='rgba(255,255,255,0.12)'; btn.style.transform='scale(1.08)'; });
+      btn.addEventListener('mouseout',  () => { btn.style.background='rgba(255,255,255,0.05)'; btn.style.transform='scale(1)'; });
+      btn.addEventListener('click', () => {
+        if (done || !state.active) return;
+        done = true;
+        endMiniGame(si === targetIdx);
       });
       uiLayer.appendChild(btn);
     });
@@ -4586,17 +4614,19 @@ MINIGAMES.push({
     positions.forEach(({n,x,y}) => {
       const btn = makeDiv('', {
         position:'absolute',
-        width:'64px', height:'64px', borderRadius:'50%',
-        background: n===maxN ? 'linear-gradient(135deg,#ff6b35,#ff3cac)' : 'rgba(255,255,255,0.08)',
-        border: n===maxN ? '3px solid #ff6b35' : '2px solid rgba(255,255,255,0.15)',
+        width:'64px', height:'64px',
+        background:'none', border:'none',
         display:'flex', alignItems:'center', justifyContent:'center',
-        fontFamily:"'Fredoka One',cursive", fontSize:'26px', color:'white',
         cursor:'pointer', pointerEvents:'all',
         left:px(x-32), top:px(y-32),
-        boxShadow: n===maxN ? '0 0 20px rgba(255,107,53,0.7)' : 'none',
         transition:'all 0.15s'
       });
-      btn.textContent = n;
+
+      const nImg = document.createElement('img');
+      nImg.src = `img/rond_${n}.png`;
+      nImg.style.cssText = `width:64px;height:64px;image-rendering:pixelated;display:block;pointer-events:none;${n===maxN ? 'filter:drop-shadow(0 0 12px rgba(255,107,53,0.9)) brightness(1.3);' : 'opacity:0.7;'}`;
+      btn.appendChild(nImg);
+
       btn.id = `countdown_btn_${n}`;
       uiLayer.appendChild(btn);
       btnMap[n] = btn;
@@ -4609,9 +4639,11 @@ MINIGAMES.push({
           next--;
           // Highlight le suivant
           if (next>=1 && btnMap[next]) {
-            btnMap[next].style.background='linear-gradient(135deg,#ff6b35,#ff3cac)';
-            btnMap[next].style.border='3px solid #ff6b35';
-            btnMap[next].style.boxShadow='0 0 20px rgba(255,107,53,0.7)';
+            const img = btnMap[next].querySelector('img');
+            if (img) {
+              img.style.filter = 'drop-shadow(0 0 12px rgba(255,107,53,0.9)) brightness(1.3)';
+              img.style.opacity = '1';
+            }
           }
           if (next===0) { done=true; endMiniGame(true); }
         } else {
@@ -4744,7 +4776,6 @@ MINIGAMES.push({
 
     // Zones cibles (symétriques)
     const goalL={x:60,y:GAME_H/2}, goalR={x:W-60,y:GAME_H/2};
-    let leftOk=false, rightOk=false;
     let leftTime=0, rightTime=0;
     const needed=1200;
 
@@ -4757,15 +4788,39 @@ MINIGAMES.push({
     const mirrorLine=makeSVGEl('line',{x1:W/2,y1:0,x2:W/2,y2:GAME_H,stroke:'rgba(255,255,255,0.08)','stroke-width':'2','stroke-dasharray':'8,6'});
     svg.appendChild(mirrorLine);
 
-    // Zones cibles
-    const goalLEl=makeSVGEl('circle',{cx:goalL.x,cy:goalL.y,r:30,fill:'rgba(0,245,212,0.15)',stroke:'#00f5d4','stroke-width':'2','stroke-dasharray':'4,4'});
-    const goalREl=makeSVGEl('circle',{cx:goalR.x,cy:goalR.y,r:30,fill:'rgba(255,60,172,0.15)',stroke:'#ff3cac','stroke-width':'2','stroke-dasharray':'4,4'});
-    svg.appendChild(goalLEl); svg.appendChild(goalREl);
+    // Zones cibles (images receptacle)
+    const receptacleL = document.createElementNS('http://www.w3.org/2000/svg','image');
+    receptacleL.setAttribute('href','img/receptacle_cyan.png');
+    receptacleL.setAttribute('width','64');
+    receptacleL.setAttribute('height','64');
+    receptacleL.setAttribute('x', goalL.x - 32);
+    receptacleL.setAttribute('y', goalL.y - 32);
+    receptacleL.style.imageRendering = 'pixelated';
+    svg.appendChild(receptacleL);
 
-    // Joueurs
-    const playerL=makeSVGEl('circle',{r:R,fill:'#00f5d4',filter:'drop-shadow(0 0 8px rgba(0,245,212,0.8))'});
-    const playerR=makeSVGEl('circle',{r:R,fill:'#ff3cac',filter:'drop-shadow(0 0 8px rgba(255,60,172,0.8))'});
-    svg.appendChild(playerL); svg.appendChild(playerR);
+    const receptacleR = document.createElementNS('http://www.w3.org/2000/svg','image');
+    receptacleR.setAttribute('href','img/receptacle_pink.png');
+    receptacleR.setAttribute('width','64');
+    receptacleR.setAttribute('height','64');
+    receptacleR.setAttribute('x', goalR.x - 32);
+    receptacleR.setAttribute('y', goalR.y - 32);
+    receptacleR.style.imageRendering = 'pixelated';
+    svg.appendChild(receptacleR);
+
+    // Joueurs (images bullet)
+    const playerL = document.createElementNS('http://www.w3.org/2000/svg','image');
+    playerL.setAttribute('href','img/bullet_cyan.png');
+    playerL.setAttribute('width', R*2);
+    playerL.setAttribute('height', R*2);
+    playerL.style.imageRendering = 'pixelated';
+    svg.appendChild(playerL);
+
+    const playerR = document.createElementNS('http://www.w3.org/2000/svg','image');
+    playerR.setAttribute('href','img/bullet_pink.png');
+    playerR.setAttribute('width', R*2);
+    playerR.setAttribute('height', R*2);
+    playerR.style.imageRendering = 'pixelated';
+    svg.appendChild(playerR);
 
     // Barre de progression
     const progTrack=makeDiv('',{position:'absolute',left:'100px',right:'100px',bottom:'30px',height:'10px',background:'rgba(255,255,255,0.06)',borderRadius:'100px'});
@@ -4796,20 +4851,41 @@ MINIGAMES.push({
 
       // Miroir : player droit est symétrique en X
       const mirrorX=W-px;
-      playerL.setAttribute('cx',px); playerL.setAttribute('cy',py);
-      playerR.setAttribute('cx',mirrorX); playerR.setAttribute('cy',py);
 
-      leftOk  = Math.hypot(px-goalL.x,py-goalL.y)<30;
-      rightOk = Math.hypot(mirrorX-goalR.x,py-goalR.y)<30;
+      // Positionner les images (x,y = coin supérieur gauche)
+      playerL.setAttribute('x', px - R);
+      playerL.setAttribute('y', py - R);
+      playerR.setAttribute('x', mirrorX - R);
+      playerR.setAttribute('y', py - R);
+
+      const leftOk  = Math.hypot(px-goalL.x, py-goalL.y) < 30;
+      const rightOk = Math.hypot(mirrorX-goalR.x, py-goalR.y) < 30;
 
       if(leftOk&&rightOk) {
         leftTime+=dt*1000; rightTime+=dt*1000;
-      } else { leftTime=Math.max(0,leftTime-dt*600); rightTime=Math.max(0,rightTime-dt*600); }
+      } else {
+        leftTime=Math.max(0,leftTime-dt*600);
+        rightTime=Math.max(0,rightTime-dt*600);
+      }
 
       const pct=Math.min(1,leftTime/needed);
       progFill.style.width=(pct*100)+'%';
-      goalLEl.setAttribute('fill', leftOk?'rgba(0,245,212,0.35)':'rgba(0,245,212,0.15)');
-      goalREl.setAttribute('fill', rightOk?'rgba(255,60,172,0.35)':'rgba(255,60,172,0.15)');
+
+      // Effet visuel sur les réceptacles selon proximité
+      receptacleL.style.filter = leftOk
+        ? 'drop-shadow(0 0 10px rgba(0,245,212,0.9)) brightness(1.4)'
+        : 'brightness(0.8)';
+      receptacleR.style.filter = rightOk
+        ? 'drop-shadow(0 0 10px rgba(255,60,172,0.9)) brightness(1.4)'
+        : 'brightness(0.8)';
+
+      // Effet visuel sur les balles
+      playerL.style.filter = leftOk
+        ? 'drop-shadow(0 0 8px rgba(0,245,212,0.8))'
+        : 'none';
+      playerR.style.filter = rightOk
+        ? 'drop-shadow(0 0 8px rgba(255,60,172,0.8))'
+        : 'none';
 
       if(leftTime>=needed){ done=true; endMiniGame(true); return; }
       raf=requestAnimationFrame(loop);
@@ -4828,29 +4904,29 @@ MINIGAMES.push({
   init() {
     let done=false;
     const keys2=['A','Z','E','R'];
+    const keyImgs=['piano_a','piano_z','piano_e','piano_r'];
     const keyColors=['#ff3cac','#00f5d4','#ffe000','#a259ff'];
     const seqLen=Math.max(3,Math.round(2+state.speed));
     const sequence=[];
     let playerIdx=0, clickable=false;
 
-    // Touches piano
+    // Touches piano (images)
     const keyEls=keys2.map((k,i)=>{
       const el=makeDiv('',{
         position:'absolute',
         width:'100px', height:'140px',
         left:px(60+i*120), top:'50%', transform:'translateY(-40%)',
-        background:keyColors[i]+'22',
-        border:`3px solid ${keyColors[i]}55`,
-        borderRadius:'8px 8px 14px 14px',
-        display:'flex', alignItems:'flex-end', justifyContent:'center',
-        paddingBottom:'16px',
-        fontFamily:"'Fredoka One',cursive", fontSize:'28px',
-        color:'rgba(255,255,255,0.7)',
+        background:'none', border:'none',
+        display:'flex', alignItems:'center', justifyContent:'center',
         cursor:'pointer', pointerEvents:'all',
-        transition:'background 0.08s, transform 0.08s',
-        boxShadow:`0 8px 0 rgba(0,0,0,0.4), 0 0 0 rgba(0,0,0,0)`
+        transition:'transform 0.08s'
       });
-      el.textContent=k;
+
+      const img = document.createElement('img');
+      img.src = `img/${keyImgs[i]}.png`;
+      img.style.cssText = 'width:100px;height:140px;image-rendering:pixelated;display:block;pointer-events:none;';
+      el.appendChild(img);
+
       el.dataset.idx=i;
       uiLayer.appendChild(el);
       return el;
@@ -4863,15 +4939,16 @@ MINIGAMES.push({
     });
     uiLayer.appendChild(statusLabel);
 
-    function pressKey(idx,duration=250){
+    function pressKey(idx, duration=250){
       return new Promise(resolve=>{
-        keyEls[idx].style.background=keyColors[idx]+'bb';
+        const img = keyEls[idx].querySelector('img');
         keyEls[idx].style.transform='translateY(-36%) scale(0.95)';
-        keyEls[idx].style.boxShadow=`0 4px 0 rgba(0,0,0,0.4), 0 0 24px ${keyColors[idx]}`;
+        if(img) {
+          img.style.filter=`brightness(1.8) drop-shadow(0 0 16px ${keyColors[idx]})`;
+        }
         setTimeout(()=>{
-          keyEls[idx].style.background=keyColors[idx]+'22';
           keyEls[idx].style.transform='translateY(-40%)';
-          keyEls[idx].style.boxShadow=`0 8px 0 rgba(0,0,0,0.4)`;
+          if(img) img.style.filter='none';
           setTimeout(resolve,60);
         },duration);
       });
@@ -4925,7 +5002,6 @@ MINIGAMES.push({
 });
 
 // ── 32. INFLATION ─────────────────────────────────────────
-// Gonfler un ballon en cliquant, pas trop ou il éclate
 MINIGAMES.push({
   instruction: 'GONFLE LE BALLON !',
   color: '#ff6b35',
@@ -4934,32 +5010,36 @@ MINIGAMES.push({
     let done=false;
     let size=30;
     const target=Math.round(100+Math.random()*30);
-    const maxSize=target+Math.max(10,20/state.speed); // zone de sécurité
+    const maxSize=target+Math.max(10,20/state.speed);
     let clicks=0;
 
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('width',W); svg.setAttribute('height',GAME_H);
-    svg.style.cssText='position:absolute;top:0;left:0;pointer-events:none;';
-    gameArea.appendChild(svg);
+    const MIN_DISPLAY = 60;
+    const MAX_DISPLAY = 220;
 
-    const balloon=makeSVGEl('ellipse',{
-      cx:W/2,cy:GAME_H/2-20,
-      rx:size,ry:size*1.2,
-      fill:'url(#balGrad)',
-      filter:'drop-shadow(0 0 12px rgba(255,107,53,0.6))'
-    });
-    const balString=makeSVGEl('line',{
-      x1:W/2,y1:GAME_H/2-20+size*1.2,
-      x2:W/2,y2:GAME_H/2+80,
-      stroke:'rgba(255,255,255,0.4)','stroke-width':'1.5'
-    });
-    const defs=makeSVGEl('defs',{});
-    const grad=makeSVGEl('radialGradient',{id:'balGrad',cx:'35%',cy:'30%',r:'70%'});
-    const s1=makeSVGEl('stop',{offset:'0%','stop-color':'#ffcc88'});
-    const s2=makeSVGEl('stop',{offset:'100%','stop-color':'#ff6b35'});
-    grad.appendChild(s1);grad.appendChild(s2);
-    defs.appendChild(grad);
-    svg.appendChild(defs);svg.appendChild(balString);svg.appendChild(balloon);
+    // Image du ballon (grossit avec size)
+    const balloonImg = document.createElement('img');
+    balloonImg.src = 'img/ballon_helium.png';
+    balloonImg.style.cssText = `
+      position:absolute;
+      image-rendering:pixelated;
+      pointer-events:none;
+      transition:width 0.08s, height 0.08s, left 0.08s, top 0.08s;
+    `;
+    gameArea.appendChild(balloonImg);
+
+    function updateBalloonSize() {
+  const pct = size / maxSize;
+  const displayH = MIN_DISPLAY + pct * (MAX_DISPLAY - MIN_DISPLAY);
+  balloonImg.style.height = px(displayH);
+  balloonImg.style.width  = 'auto';
+  // centrer horizontalement après calcul auto
+  requestAnimationFrame(() => {
+    const w = balloonImg.offsetWidth;
+    balloonImg.style.left = px(W/2 - w/2);
+  });
+  balloonImg.style.top = px(GAME_H/2 - displayH/2 - 20);
+}
+    updateBalloonSize();
 
     // Jauge cible
     const gaugeTrack=makeDiv('',{position:'absolute',left:'60px',right:'60px',top:'70px',height:'14px',background:'rgba(255,255,255,0.06)',borderRadius:'100px'});
@@ -4993,11 +5073,12 @@ MINIGAMES.push({
     uiLayer.appendChild(btn);
 
     function update(){
-      balloon.setAttribute('rx',size);
-      balloon.setAttribute('ry',size*1.2);
-      balString.setAttribute('y1',GAME_H/2-20+size*1.2);
+      updateBalloonSize();
       gaugeFill.style.width=Math.min(100,size/maxSize*100)+'%';
       gaugeFill.style.background=size>=target&&size<=maxSize?'#00f5d4':'linear-gradient(90deg,#ff6b35,#ff3cac)';
+      // Légère rotation aléatoire pour donner vie au ballon
+      const wobble = (Math.random()-0.5)*4;
+      balloonImg.style.transform = `rotate(${wobble}deg)`;
     }
 
     btn.addEventListener('click',()=>{
@@ -5005,9 +5086,15 @@ MINIGAMES.push({
       size+=Math.max(2,8/state.speed);
       clicks++;
       update();
-      if(size>=maxSize+5){ done=true; balloon.setAttribute('fill','#fff'); setTimeout(()=>endMiniGame(false),200); return; }
-      // Auto-victoire si on atterrit exactement dans la zone verte
-      if(size>=target && size<=maxSize){ 
+      if(size>=maxSize+5){
+        done=true;
+        balloonImg.style.opacity='0';
+        balloonImg.style.transform='scale(1.5)';
+        balloonImg.style.transition='all 0.15s';
+        setTimeout(()=>endMiniGame(false),200);
+        return;
+      }
+      if(size>=target && size<=maxSize){
         gaugeFill.style.background='#00f5d4';
       }
     });
@@ -5031,13 +5118,16 @@ MINIGAMES.push({
       done=true;
       const inZone = size>=target && size<=maxSize;
       stopBtn.style.background = inZone ? 'linear-gradient(135deg,#00f5d4,#33dd66)' : 'linear-gradient(135deg,#ff3cac,#ff6b35)';
+      if(inZone) {
+        balloonImg.style.filter = 'drop-shadow(0 0 20px rgba(0,245,212,0.9))';
+      }
       setTimeout(()=>endMiniGame(inZone), 150);
     });
     document.addEventListener('keydown',function kd(e){
       if(e.code==='Space'){stopBtn.click(); document.removeEventListener('keydown',kd);}
     });
 
-    return{cleanup(){}};
+    return{cleanup(){ if(balloonImg.parentNode) balloonImg.remove(); }};
   }
 });
 
@@ -5065,17 +5155,19 @@ MINIGAMES.push({
 
       const btn = makeDiv('', {
         position: 'absolute',
-        width: '56px', height: '56px', borderRadius: '50%',
-        background: 'rgba(0,245,212,0.12)',
-        border: '2px solid rgba(0,245,212,0.3)',
+        width: '56px', height: '56px',
+        background: 'none', border: 'none',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontFamily: "'Fredoka One',cursive", fontSize: '24px', color: 'rgba(255,255,255,0.8)',
         cursor: 'pointer', pointerEvents: 'all',
         left: px(x - 28), top: px(y - 28),
-        transition: 'all 0.1s',
-        boxShadow: n === 1 ? '0 0 16px rgba(0,245,212,0.6)' : 'none'
+        transition: 'all 0.1s'
       });
-      btn.textContent = n;
+
+      const nImg = document.createElement('img');
+      nImg.src = `img/rond_${n}.png`;
+      nImg.style.cssText = `width:56px;height:56px;image-rendering:pixelated;display:block;pointer-events:none;${n === 1 ? 'filter:drop-shadow(0 0 10px rgba(0,245,212,0.8)) brightness(1.3);' : 'opacity:0.65;'}`;
+      btn.appendChild(nImg);
+
       btn.dataset.n = n;
       uiLayer.appendChild(btn);
 
@@ -5087,7 +5179,13 @@ MINIGAMES.push({
           setTimeout(() => btn.remove(), 200);
           nextExpected++;
           const nextBtn = uiLayer.querySelector(`[data-n="${nextExpected}"]`);
-          if (nextBtn) { nextBtn.style.boxShadow = '0 0 16px rgba(0,245,212,0.6)'; nextBtn.style.borderColor = 'rgba(0,245,212,0.7)'; }
+          if (nextBtn) {
+            const img = nextBtn.querySelector('img');
+            if (img) {
+              img.style.filter = 'drop-shadow(0 0 10px rgba(0,245,212,0.8)) brightness(1.3)';
+              img.style.opacity = '1';
+            }
+          }
           if (nextExpected > maxN) { done = true; endMiniGame(true); }
         } else {
           done = true; endMiniGame(false);
@@ -5441,7 +5539,6 @@ MINIGAMES.push({
 });
 
 // ── 38. GYROSCOPE ─────────────────────────────────────────
-// Maintenir un pointeur dans le centre d'un disque qui oscille
 MINIGAMES.push({
   instruction: 'STABILISE !',
   color: '#00f5d4',
@@ -5453,26 +5550,46 @@ MINIGAMES.push({
     let timeOk=0;
     const needed=1800;
     const RADIUS=120;
+    const TARGET_SIZE=320; // gyroscope.png = grand fond fixe
+    const BALL_SIZE=24;    // balle.png = petit point mobile
 
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('width',W);svg.setAttribute('height',GAME_H);
-    svg.style.cssText='position:absolute;top:0;left:0;pointer-events:none;';
-    gameArea.appendChild(svg);
+    // Gyroscope.png fixe au centre (remplace les cercles SVG)
+    const gyroEl = document.createElement('img');
+    gyroEl.src = 'img/gyroscope.png';
+    gyroEl.style.cssText = `
+      position:absolute;
+      width:${TARGET_SIZE}px;
+      height:${TARGET_SIZE}px;
+      image-rendering:pixelated;
+      pointer-events:none;
+      z-index:1;
+      left:${px(W/2 - TARGET_SIZE/2)};
+      top:${px(GAME_H/2 - TARGET_SIZE/2)};
+    `;
+    gameArea.appendChild(gyroEl);
 
-    const ring2=makeSVGEl('circle',{cx:W/2,cy:GAME_H/2,r:RADIUS,fill:'none',stroke:'rgba(255,255,255,0.07)','stroke-width':'2'});
-    const ring1=makeSVGEl('circle',{cx:W/2,cy:GAME_H/2,r:RADIUS*0.55,fill:'none',stroke:'rgba(0,245,212,0.2)','stroke-width':'2','stroke-dasharray':'6,6'});
-    const centerZone=makeSVGEl('circle',{cx:W/2,cy:GAME_H/2,r:30,fill:'rgba(0,245,212,0.08)',stroke:'#00f5d4','stroke-width':'2'});
-    const dotEl=makeSVGEl('circle',{r:12,fill:'#ff3cac',filter:'drop-shadow(0 0 8px rgba(255,60,172,0.8))'});
-    const h=makeSVGEl('line',{x1:W/2-RADIUS,y1:GAME_H/2,x2:W/2+RADIUS,y2:GAME_H/2,stroke:'rgba(255,255,255,0.06)','stroke-width':'1'});
-    const v=makeSVGEl('line',{x1:W/2,y1:GAME_H/2-RADIUS,x2:W/2,y2:GAME_H/2+RADIUS,stroke:'rgba(255,255,255,0.06)','stroke-width':'1'});
-    svg.appendChild(h);svg.appendChild(v);svg.appendChild(ring2);svg.appendChild(ring1);svg.appendChild(centerZone);svg.appendChild(dotEl);
+    // Balle.png mobile que le joueur doit centrer
+    const ballEl = document.createElement('img');
+    ballEl.src = 'img/balle.png';
+    ballEl.style.cssText = `
+      position:absolute;
+      width:${BALL_SIZE}px;
+      height:${BALL_SIZE}px;
+      image-rendering:pixelated;
+      pointer-events:none;
+      z-index:10;
+      left:${px(W/2 - BALL_SIZE/2)};
+      top:${px(GAME_H/2 - BALL_SIZE/2)};
+    `;
+    gameArea.appendChild(ballEl);
 
+    // Barre de progression
     const progTrack=makeDiv('',{position:'absolute',left:'80px',right:'80px',bottom:'36px',height:'10px',background:'rgba(255,255,255,0.06)',borderRadius:'100px'});
     const progFill=makeDiv('',{height:'100%',width:'0%',borderRadius:'100px',background:'linear-gradient(90deg,#00f5d4,#a259ff)',transition:'width 0.05s'});
     progTrack.appendChild(progFill);uiLayer.appendChild(progTrack);
 
     const hint=makeDiv('',{position:'absolute',bottom:'18px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='WASD / Souris pour centrer le point rouge';
+    hint.textContent='WASD / Souris pour centrer la balle';
     uiLayer.appendChild(hint);
 
     let perturbT=0;
@@ -5508,11 +5625,18 @@ MINIGAMES.push({
       const dist=Math.hypot(dx,dy);
       if(dist>RADIUS){dx=dx/dist*RADIUS;dy=dy/dist*RADIUS;vx=0;vy=0;}
 
-      dotEl.setAttribute('cx',W/2+dx); dotEl.setAttribute('cy',GAME_H/2+dy);
+      // Balle mobile
+      ballEl.style.left = px(W/2 + dx - BALL_SIZE/2);
+      ballEl.style.top  = px(GAME_H/2 + dy - BALL_SIZE/2);
 
       const inCenter=dist<30;
-      dotEl.setAttribute('fill',inCenter?'#00f5d4':'#ff3cac');
-      dotEl.setAttribute('filter',inCenter?'drop-shadow(0 0 10px rgba(0,245,212,0.9))':'drop-shadow(0 0 8px rgba(255,60,172,0.8))');
+
+      ballEl.style.filter = inCenter
+        ? 'drop-shadow(0 0 8px rgba(0,245,212,0.9)) brightness(1.3)'
+        : 'none';
+      gyroEl.style.filter = inCenter
+        ? 'brightness(1.2)'
+        : 'none';
 
       if(inCenter){
         timeOk+=dt*1000;
@@ -5526,12 +5650,16 @@ MINIGAMES.push({
       raf=requestAnimationFrame(loop);
     }
     raf=requestAnimationFrame(loop);
-    return{cleanup(){cancelAnimationFrame(raf);gameArea.removeEventListener('mousemove',onMouseMove);}};
+
+    return{cleanup(){
+      cancelAnimationFrame(raf);
+      gameArea.removeEventListener('mousemove',onMouseMove);
+      if(gyroEl.parentNode) gyroEl.remove();
+      if(ballEl.parentNode) ballEl.remove();
+    }};
   }
 });
-
 // ── MG_A. ATTRAPE L'ÉCLAIR ────────────────────────────────
-// Un éclair apparaît brièvement à un endroit aléatoire, cliquer dessus
 MINIGAMES.push({
   instruction: 'ATTRAPE L\'ÉCLAIR !',
   color: '#ffe000',
@@ -5553,14 +5681,21 @@ MINIGAMES.push({
       const size = Math.max(40, 70 / state.speed);
       const x = size/2 + Math.random() * (W - size);
       const y = size/2 + Math.random() * (GAME_H - size - 40);
+
       const el = makeDiv('', {
-        position:'absolute', fontSize: px(size),
+        position:'absolute',
+        width: px(size), height: px(size),
         left: px(x - size/2), top: px(y - size/2),
         cursor:'pointer', pointerEvents:'all',
-        lineHeight:'1', zIndex:'10',
+        zIndex:'10',
         animation:'flashPop 0.15s ease-out'
       });
-      el.textContent = '⚡';
+
+      const img = document.createElement('img');
+      img.src = 'img/eclair_timingbarre.png';
+      img.style.cssText = `width:${size}px;height:${size}px;image-rendering:pixelated;display:block;pointer-events:none;filter:drop-shadow(0 0 10px rgba(255,224,0,0.8));`;
+      el.appendChild(img);
+
       uiLayer.appendChild(el);
 
       const timeout = setTimeout(() => {
