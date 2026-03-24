@@ -7759,17 +7759,20 @@ MINIGAMES.push({
   duration: 7,
   init() {
     let done = false;
-    const ballCount = Math.min(2 + Math.round(state.speed), 5);
+    const ballCount = 2;
     const balls = [];
-    let juggled = 0;
-    const needed = ballCount * 3;
+
+    let started = false;
+    let clickedStart = 0;
+    let survivalTime = 0;
+    const REQUIRED_TIME = 5;
 
     const scoreEl = makeDiv('', {
       position: 'absolute', top: '16px', left: '50%', transform: 'translateX(-50%)',
       fontFamily: "'Fredoka One',cursive", fontSize: '22px',
       color: '#ff6b35', textShadow: '0 0 12px rgba(255,107,53,0.6)', pointerEvents: 'none'
     });
-    scoreEl.textContent = `0/${needed}`;
+    scoreEl.textContent = `Prépare-toi...`;
     uiLayer.appendChild(scoreEl);
 
     const COLORS2 = ['#ff3cac','#00f5d4','#ffe000','#a259ff','#33dd66'];
@@ -7777,55 +7780,140 @@ MINIGAMES.push({
 
     function spawnBall(i) {
       const x = 80 + (i / (ballCount - 1 || 1)) * (W - 160) + (Math.random() - 0.5) * 40;
+
       const el = makeDiv('', {
-        position: 'absolute', width: '44px', height: '44px', borderRadius: '50%',
+        position: 'absolute',
+        width: '44px',
+        height: '44px',
+        borderRadius: '50%',
         background: `radial-gradient(circle at 35% 35%, white 0%, ${COLORS2[i % COLORS2.length]} 60%)`,
         boxShadow: `0 0 16px ${COLORS2[i % COLORS2.length]}88`,
-        left: px(x - 22), top: px(60),
-        cursor: 'pointer', pointerEvents: 'all', zIndex: '10',
+        left: px(x - 22),
+        top: px(60),
+        cursor: 'pointer',
+        pointerEvents: 'all',
+        zIndex: '10',
         transition: 'transform 0.06s'
       });
+
       gameArea.appendChild(el);
-      const ball = { el, x, y: 60, vy: 20 + Math.random() * 40, alive: true, idx: i };
+
+      const ball = {
+        el,
+        x,
+        y: 150,
+        vy: 0, // immobile au début
+        alive: true,
+        idx: i,
+        clickedOnce: false
+      };
+
       balls.push(ball);
 
       el.addEventListener('click', () => {
         if (done || !ball.alive || !state.active) return;
+
+        // PHASE DE PRÉPARATION
+        if (!started) {
+          if (!ball.clickedOnce) {
+            ball.clickedOnce = true;
+            clickedStart++;
+
+            el.style.transform = 'scale(1.3)';
+            setTimeout(() => {
+              if (el.parentNode) el.style.transform = 'scale(1)';
+            }, 120);
+
+            if (clickedStart >= ballCount) {
+              started = true;
+
+              // Lancer les balles
+              balls.forEach(b => {
+                b.vy = -(200 + Math.random() * 80);
+              });
+
+              survivalTime = 0;
+              scoreEl.textContent = `0.0 / ${REQUIRED_TIME}s`;
+            }
+          }
+          return;
+        }
+
+        // PHASE DE JEU
         ball.vy = -(200 + Math.random() * 80);
+
         el.style.transform = 'scale(1.25)';
-        setTimeout(() => { if (el.parentNode) el.style.transform = 'scale(1)'; }, 80);
-        juggled++;
-        scoreEl.textContent = `${juggled}/${needed}`;
-        if (juggled >= needed) { done = true; endMiniGame(true); }
+        setTimeout(() => {
+          if (el.parentNode) el.style.transform = 'scale(1)';
+        }, 80);
       });
+
       return ball;
     }
 
     for (let i = 0; i < ballCount; i++) spawnBall(i);
 
     let lastTs, raf;
+
     function loop(ts) {
       if (!state.active || done) return;
-      const dt = lastTs ? (ts - lastTs) / 1000 : 0.016; lastTs = ts;
+
+      const dt = lastTs ? (ts - lastTs) / 1000 : 0.016;
+      lastTs = ts;
+
+      if (started) {
+        survivalTime += dt;
+        scoreEl.textContent = `${survivalTime.toFixed(1)} / ${REQUIRED_TIME}s`;
+
+        if (survivalTime >= REQUIRED_TIME) {
+          done = true;
+          endMiniGame(true);
+          return;
+        }
+      }
+
       for (const b of balls) {
         if (!b.alive) continue;
-        b.vy += GRAVITY2 * dt;
-        b.y += b.vy * dt;
+
+        if (started) {
+          b.vy += GRAVITY2 * dt;
+          b.y += b.vy * dt;
+        }
+
         b.el.style.top = px(b.y);
-        if (b.y > GAME_H) { done = true; endMiniGame(false); return; }
+
+        if (started && b.y > GAME_H) {
+          done = true;
+          endMiniGame(false);
+          return;
+        }
       }
+
       raf = requestAnimationFrame(loop);
     }
+
     raf = requestAnimationFrame(loop);
 
     const hint = makeDiv('', {
-      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
-      fontSize: '12px', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none', whiteSpace: 'nowrap'
+      position: 'absolute',
+      bottom: '16px',
+      left: '50%',
+      transform: 'translateX(-50%)',
+      fontSize: '12px',
+      color: 'rgba(255,255,255,0.3)',
+      pointerEvents: 'none',
+      whiteSpace: 'nowrap'
     });
-    hint.textContent = 'Clique les balles avant qu\'elles touchent le sol';
+
+    hint.textContent = 'Clique chaque balle pour démarrer, puis empêche-les de tomber pendant 5 secondes';
     uiLayer.appendChild(hint);
 
-    return { cleanup() { cancelAnimationFrame(raf); balls.forEach(b => b.el.remove()); } };
+    return {
+      cleanup() {
+        cancelAnimationFrame(raf);
+        balls.forEach(b => b.el.remove());
+      }
+    };
   }
 });
 
@@ -8284,94 +8372,67 @@ MINIGAMES.push({
   }
 });
 
-// ── MG_102. LANCER DE DÉ ─────────────────────────────────
-// Lancer des dés pour obtenir un total cible exact
+// ── MG_102. CONTROLES INVERSES ─────────────────────────────────
+// Les flèches directionnelles sont inversées, atteindre la cible
 MINIGAMES.push({
-  instruction: 'VISE LE TOTAL !',
-  color: '#ffe000',
-  duration: 6,
+  instruction: 'CONTRÔLES INVERSÉS !',
+  color: '#a259ff',
+  duration: 5,
   init() {
     let done = false;
-    const DICE_COUNT = 2;
-    const target = 7 + Math.floor(Math.random() * 3) - 1; // 6,7,8
-    let rolls = Array(DICE_COUNT).fill(1);
-    let rollsLeft = Math.max(2, Math.round(3 / state.speed * 2));
-    let rolling = false;
-    let rollInterval;
+    let px2 = W / 2, py2 = GAME_H / 2;
+    const centerX = W / 2;
+    const centerY = GAME_H / 2;
 
-    const targetEl = makeDiv('', {
-      position: 'absolute', top: '18px', left: '50%', transform: 'translateX(-50%)',
-      fontFamily: "'Fredoka One',cursive", fontSize: '22px',
-      color: '#ffe000', textShadow: '0 0 12px rgba(255,224,0,0.6)', pointerEvents: 'none'
+    const MIN_DIST = Math.min(W, GAME_H) * 0.35; // ajuste (0.3 → moyen, 0.4 → difficile)
+
+    let goalX, goalY, dist;
+
+    do {
+      goalX = 60 + Math.random() * (W - 120);
+      goalY = 60 + Math.random() * (GAME_H - 120);
+      dist = Math.hypot(goalX - centerX, goalY - centerY);
+    } while (dist < MIN_DIST);
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', W); svg.setAttribute('height', GAME_H);
+    svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
+    gameArea.appendChild(svg);
+
+    const goalEl = makeSVGEl('circle', { cx: goalX, cy: goalY, r: 22, fill: 'rgba(162,89,255,0.25)', stroke: '#a259ff', 'stroke-width': '3' });
+    const goalTxt = makeSVGEl('text', { x: goalX, y: goalY + 8, 'text-anchor': 'middle', 'font-size': '22' });
+    goalTxt.textContent = '🎯';
+    const playerEl3 = makeSVGEl('text', { x: px2, y: py2 + 8, 'text-anchor': 'middle', 'font-size': '28' });
+    playerEl3.textContent = '🤡';
+
+    svg.appendChild(goalEl); svg.appendChild(goalTxt); svg.appendChild(playerEl3);
+
+    const hint = makeDiv('', {
+      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
+      fontSize: '12px', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none', whiteSpace: 'nowrap'
     });
-    targetEl.textContent = `🎯 Cible : ${target}`;
-    uiLayer.appendChild(targetEl);
+    hint.textContent = '⬅ va à droite · ➡ va à gauche · ⬆ va en bas · ⬇ va en haut';
+    uiLayer.appendChild(hint);
 
-    const rollsLeftEl = makeDiv('', {
-      position: 'absolute', top: '48px', left: '50%', transform: 'translateX(-50%)',
-      fontFamily: "'Fredoka One',cursive", fontSize: '16px',
-      color: 'rgba(255,255,255,0.4)', pointerEvents: 'none'
-    });
-    rollsLeftEl.textContent = `Lancers restants : ${rollsLeft}`;
-    uiLayer.appendChild(rollsLeftEl);
+    let lastTs, raf;
+    function loop(ts) {
+      if (!state.active || done) return;
+      const dt = lastTs ? (ts - lastTs) / 1000 : 0.016; lastTs = ts;
+      const spd = 180;
 
-    const DICE_FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
-    const diceEls = Array.from({ length: DICE_COUNT }, (_, i) => {
-      const el = makeDiv('', {
-        position: 'absolute', fontSize: '72px', lineHeight: '1',
-        left: px(W/2 - 80 + i * 120), top: '40%',
-        transform: 'translateY(-50%)', pointerEvents: 'none'
-      });
-      el.textContent = DICE_FACES[rolls[i] - 1];
-      gameArea.appendChild(el);
-      return el;
-    });
+      // Inversé !
+      if (keys['ArrowLeft']  || keys['KeyA']) px2 = Math.min(W - 14, px2 + spd * dt);
+      if (keys['ArrowRight'] || keys['KeyD']) px2 = Math.max(14, px2 - spd * dt);
+      if (keys['ArrowUp']    || keys['KeyW']) py2 = Math.min(GAME_H - 14, py2 + spd * dt);
+      if (keys['ArrowDown']  || keys['KeyS']) py2 = Math.max(14, py2 - spd * dt);
 
-    const totalEl = makeDiv('', {
-      position: 'absolute', left: '50%', top: '72%',
-      transform: 'translate(-50%,-50%)',
-      fontFamily: "'Fredoka One',cursive", fontSize: '36px',
-      color: 'rgba(255,255,255,0.6)', pointerEvents: 'none'
-    });
-    totalEl.textContent = `Total : ${rolls.reduce((a,b)=>a+b,0)}`;
-    uiLayer.appendChild(totalEl);
+      playerEl3.setAttribute('x', px2); playerEl3.setAttribute('y', py2 + 8);
 
-    const rollBtn = makeDiv('click-btn', {
-      width: '180px', height: '70px',
-      background: 'linear-gradient(135deg,#ffe000,#ff6b35)',
-      left: '50%', bottom: '40px', top: 'auto', transform: 'translateX(-50%)', fontSize: '20px'
-    });
-    rollBtn.textContent = '🎲 LANCER !';
-    rollBtn.style.pointerEvents = 'all';
-    uiLayer.appendChild(rollBtn);
-
-    function doRoll() {
-      if (rolling || done || !state.active || rollsLeft <= 0) return;
-      rolling = true;
-      let anim = 0;
-      rollInterval = setInterval(() => {
-        anim++;
-        rolls = rolls.map(() => Math.ceil(Math.random() * 6));
-        diceEls.forEach((el, i) => el.textContent = DICE_FACES[rolls[i] - 1]);
-        totalEl.textContent = `Total : ${rolls.reduce((a,b)=>a+b,0)}`;
-        if (anim > 8) {
-          clearInterval(rollInterval);
-          rolling = false;
-          rollsLeft--;
-          rollsLeftEl.textContent = `Lancers restants : ${rollsLeft}`;
-          const total = rolls.reduce((a, b) => a + b, 0);
-          if (total === target) { done = true; endMiniGame(true); return; }
-          if (rollsLeft <= 0) { done = true; endMiniGame(false); }
-        }
-      }, 80);
+      if (Math.hypot(px2 - goalX, py2 - goalY) < 30) { done = true; endMiniGame(true); }
+      raf = requestAnimationFrame(loop);
     }
-
-    rollBtn.addEventListener('click', doRoll);
-    document.addEventListener('keydown', function kd(e) {
-      if (e.code === 'Space') doRoll();
-    });
-
-    return { cleanup() { clearInterval(rollInterval); } };
+    raf = requestAnimationFrame(loop);
+    return { cleanup() { cancelAnimationFrame(raf); } };
   }
 });
 
@@ -8390,7 +8451,7 @@ MINIGAMES.push({
     let idx2 = 0;
 
     const spellDisplay = makeDiv('', {
-      position: 'absolute', top: '18px', left: '50%', transform: 'translateX(-50%)',
+      position: 'absolute', top: '100px', left: '50%', transform: 'translateX(-50%)',
       display: 'flex', gap: '8px', pointerEvents: 'none'
     });
     uiLayer.appendChild(spellDisplay);
@@ -8673,76 +8734,102 @@ MINIGAMES.push({
   }
 });
 
-// ── MG_105. DÉMINAGE ─────────────────────────────────────
-// Un démineur simplifié : cliquer une case sûre
+// ── MG_105. CUISTO
+// Des ingrédients tombent, attraper seulement les bons
 MINIGAMES.push({
-  instruction: 'ÉVITE LES MINES !',
-  color: '#ff3cac',
-  duration: 5,
+  instruction: 'ATTRAPE LES INGRÉDIENTS !',
+  color: '#ff6b35',
+  duration: 7,
   init() {
     let done = false;
-    const SIZE = 5, MINES = Math.min(5 + Math.round(state.speed), 10);
-    const CELL = 68, GAP = 6;
-    const OX = (W - SIZE * (CELL + GAP)) / 2, OY = (GAME_H - SIZE * (CELL + GAP)) / 2 - 10;
-    const total2 = SIZE * SIZE;
+    const recipe = ['🍅', '🧅', '🥕'];
+    const bad    = ['💀', '🐛', '🧲', '🪨'];
+    let score = 0;
+    const needed = Math.max(3, Math.round(4 * state.speed));
+    let lives = 3;
 
-    const mineSet = new Set();
-    while (mineSet.size < MINES) mineSet.add(Math.floor(Math.random() * total2));
+    let basketX = W / 2;
+    const BASKET_Y = GAME_H - 55;
+    const BASKET_W = 80;
+    const items = [];
+    let lastSpawn = 0;
 
-    let revealed = 0;
-    const safe = total2 - MINES;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', W); svg.setAttribute('height', GAME_H);
+    svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
+    gameArea.appendChild(svg);
+
+    const basketEl = makeSVGEl('text', { x: basketX, y: BASKET_Y, 'font-size': '40', 'text-anchor': 'middle' });
+    basketEl.textContent = '🧺';
+    svg.appendChild(basketEl);
 
     const scoreEl = makeDiv('', {
       position: 'absolute', top: '16px', left: '50%', transform: 'translateX(-50%)',
+      fontFamily: "'Fredoka One',cursive", fontSize: '20px',
+      color: '#ff6b35', pointerEvents: 'none'
+    });
+    scoreEl.textContent = `0/${needed}`;
+    uiLayer.appendChild(scoreEl);
+
+    const livesEl = makeDiv('', {
+      position: 'absolute', top: '16px', right: '16px',
       fontFamily: "'Fredoka One',cursive", fontSize: '18px',
       color: '#ff3cac', pointerEvents: 'none'
     });
-    scoreEl.textContent = `Révèle ${Math.ceil(safe * 0.6)} cases sûres`;
-    uiLayer.appendChild(scoreEl);
+    livesEl.textContent = '❤️❤️❤️';
+    uiLayer.appendChild(livesEl);
 
-    const target = Math.ceil(safe * 0.6);
-
-    for (let i = 0; i < total2; i++) {
-      const col = i % SIZE, row = Math.floor(i / SIZE);
-      const isMine = mineSet.has(i);
-      const btn = makeDiv('', {
-        position: 'absolute',
-        width: px(CELL), height: px(CELL),
-        left: px(OX + col * (CELL + GAP)), top: px(OY + row * (CELL + GAP)),
-        background: 'rgba(255,255,255,0.07)',
-        border: '2px solid rgba(255,255,255,0.12)',
-        borderRadius: '10px', cursor: 'pointer', pointerEvents: 'all',
-        transition: 'background 0.1s', zIndex: '5'
-      });
-      btn.dataset.mine = isMine ? '1' : '0';
-      uiLayer.appendChild(btn);
-
-      btn.addEventListener('click', () => {
-        if (done || !state.active || btn.dataset.revealed) return;
-        btn.dataset.revealed = '1';
-        btn.style.pointerEvents = 'none';
-        if (isMine) {
-          btn.textContent = '💣';
-          btn.style.background = 'rgba(255,60,172,0.4)';
-          done = true; endMiniGame(false);
-        } else {
-          revealed++;
-          btn.style.background = 'rgba(0,245,212,0.25)';
-          btn.style.border = '2px solid rgba(0,245,212,0.4)';
-          btn.textContent = '✅';
-          if (revealed >= target) { done = true; endMiniGame(true); }
-        }
-      });
+    function onMouseMove(e) {
+      const rect = gameArea.getBoundingClientRect();
+      basketX = Math.max(BASKET_W / 2, Math.min(W - BASKET_W / 2, e.clientX - rect.left));
     }
+    gameArea.addEventListener('mousemove', onMouseMove);
 
-    const hint = makeDiv('', {
-      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
-      fontSize: '12px', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none', whiteSpace: 'nowrap'
-    });
-    hint.textContent = `Clique ${target} cases sans bombe`;
-    uiLayer.appendChild(hint);
+    let lastTs, raf;
+    function loop(ts) {
+      if (!state.active || done) return;
+      const dt = lastTs ? (ts - lastTs) / 1000 : 0.016; lastTs = ts;
 
-    return { cleanup() {} };
+      if (keys['ArrowLeft']  || keys['KeyA']) basketX = Math.max(BASKET_W / 2, basketX - 300 * dt);
+      if (keys['ArrowRight'] || keys['KeyD']) basketX = Math.min(W - BASKET_W / 2, basketX + 300 * dt);
+
+      if (ts - lastSpawn > Math.max(600, 900 / state.speed)) {
+        lastSpawn = ts;
+        const isGood = Math.random() < 0.6;
+        const pool = isGood ? recipe : bad;
+        const emoji = pool[Math.floor(Math.random() * pool.length)];
+        const el = makeSVGEl('text', { x: 30 + Math.random() * (W - 60), y: -10, 'font-size': '32', 'text-anchor': 'middle' });
+        el.textContent = emoji;
+        svg.insertBefore(el, basketEl);
+        items.push({ el, x: parseFloat(el.getAttribute('x')), y: -10, good: isGood, speed: (120 + Math.random() * 80) * state.speed });
+      }
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const item = items[i];
+        item.y += item.speed * dt;
+        item.el.setAttribute('y', item.y);
+
+        if (item.y > BASKET_Y - 10 && item.y < BASKET_Y + 20 && Math.abs(item.x - basketX) < BASKET_W / 2 + 10) {
+          item.el.remove(); items.splice(i, 1);
+          if (item.good) {
+            score++;
+            scoreEl.textContent = `${score}/${needed}`;
+            if (score >= needed) { done = true; endMiniGame(true); return; }
+          } else {
+            lives--;
+            livesEl.textContent = '❤️'.repeat(Math.max(0, lives));
+            if (lives <= 0) { done = true; endMiniGame(false); return; }
+          }
+          continue;
+        }
+        if (item.y > GAME_H + 20) { item.el.remove(); items.splice(i, 1); }
+      }
+
+      basketEl.setAttribute('x', basketX);
+      raf = requestAnimationFrame(loop);
+    }
+    raf = requestAnimationFrame(loop);
+    return { cleanup() { cancelAnimationFrame(raf); gameArea.removeEventListener('mousemove', onMouseMove); items.forEach(i => i.el.remove()); } };
   }
 });
 
