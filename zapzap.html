@@ -5723,55 +5723,40 @@ MINIGAMES.push({
     return { cleanup() { if(style.parentNode) style.remove(); }};
   }
 });
-
 // ── MG_B. CONNECTE LES POINTS ─────────────────────────────
-// Relier des paires de points de même couleur sans se croiser
 MINIGAMES.push({
   instruction: 'RELIE LES PAIRES !',
   color: '#00f5d4',
   duration: 8,
   init() {
     let done = false;
-    const pairs = Math.min(2 + Math.round(state.speed * 0.5), 4);
-    const colors = ['#ff3cac','#00f5d4','#ffe000','#a259ff'];
+    const pairs = Math.min(2 + Math.round(state.speed * 0.5), 3);
+    const bulletImgs = ['bullet_jaune.png', 'bullet_cyan.png', 'bullet_pink.png'];
+    const colors = ['#ffe000', '#00f5d4', '#ff3cac'];
     const points = [];
     const connections = new Map();
     let dragging = null;
     let tempLine = null;
 
-    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('width', W); svg.setAttribute('height', GAME_H);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', GAME_H);
     svg.style.cssText = 'position:absolute;top:0;left:0;';
     gameArea.appendChild(svg);
 
-    // Générer paires de points
     const used = [];
     for (let p = 0; p < pairs; p++) {
       for (let side = 0; side < 2; side++) {
         let x, y, tries = 0;
         do {
-          x = 60 + Math.random()*(W-120);
-          y = 60 + Math.random()*(GAME_H-120);
+          x = 60 + Math.random() * (W - 120);
+          y = 60 + Math.random() * (GAME_H - 120);
           tries++;
-        } while(tries < 30 && used.some(u => Math.hypot(u.x-x,u.y-y) < 60));
-        used.push({x,y});
-        points.push({x, y, colorIdx: p, id: points.length});
+        } while (tries < 30 && used.some(u => Math.hypot(u.x - x, u.y - y) < 60));
+        used.push({ x, y });
+        points.push({ x, y, colorIdx: p, id: points.length });
       }
     }
-
-    // Dessiner points
-    points.forEach(pt => {
-      const c = makeSVGEl('circle', {
-        cx: pt.x, cy: pt.y, r: 18,
-        fill: colors[pt.colorIdx],
-        stroke: 'white', 'stroke-width': '2',
-        style: 'cursor:pointer',
-        filter: `drop-shadow(0 0 8px ${colors[pt.colorIdx]})`
-      });
-      c.dataset.id = pt.id;
-      svg.appendChild(c);
-      pt.el = c;
-    });
 
     // Temp line
     tempLine = makeSVGEl('line', {
@@ -5780,7 +5765,23 @@ MINIGAMES.push({
     });
     svg.appendChild(tempLine);
 
-    // Détection par distance plutôt que par e.target
+    // Dessiner les points : juste une <image> SVG, sans cercle derrière
+    points.forEach(pt => {
+      const SIZE = 36;
+      const img = makeSVGEl('image', {
+        href: `img/${bulletImgs[pt.colorIdx]}`,
+        x: pt.x - SIZE / 2,
+        y: pt.y - SIZE / 2,
+        width: SIZE,
+        height: SIZE,
+        style: 'image-rendering:pixelated; cursor:pointer;',
+        filter: `drop-shadow(0 0 8px ${colors[pt.colorIdx]})`
+      });
+      img.dataset.id = pt.id;
+      svg.appendChild(img);
+      pt.el = img;
+    });
+
     const getPointFromEvent = e => {
       const rect = svg.getBoundingClientRect();
       const mx = e.clientX - rect.left;
@@ -5792,8 +5793,10 @@ MINIGAMES.push({
       const pt = getPointFromEvent(e);
       if (!pt) return;
       dragging = pt;
-      tempLine.setAttribute('x1', dragging.x); tempLine.setAttribute('y1', dragging.y);
-      tempLine.setAttribute('x2', dragging.x); tempLine.setAttribute('y2', dragging.y);
+      tempLine.setAttribute('x1', dragging.x);
+      tempLine.setAttribute('y1', dragging.y);
+      tempLine.setAttribute('x2', dragging.x);
+      tempLine.setAttribute('y2', dragging.y);
       tempLine.setAttribute('stroke', colors[dragging.colorIdx]);
       tempLine.setAttribute('opacity', '0.6');
     });
@@ -5825,8 +5828,8 @@ MINIGAMES.push({
     });
 
     const hint = makeDiv('', {
-      position:'absolute', bottom:'16px', left:'50%', transform:'translateX(-50%)',
-      fontSize:'12px', color:'rgba(255,255,255,0.3)', pointerEvents:'none', whiteSpace:'nowrap'
+      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
+      fontSize: '12px', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none', whiteSpace: 'nowrap'
     });
     hint.textContent = 'Glisse pour relier les points de même couleur';
     uiLayer.appendChild(hint);
