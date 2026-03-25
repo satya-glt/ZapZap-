@@ -7644,16 +7644,25 @@ MINIGAMES.push({
       cursorEl.setAttribute('y', my - 22);
 
       inGoalCount=0;
-      balls.forEach(b=>{
-        const inGoal = Math.hypot(b.x-goalX,b.y-goalY)<goalR-10;
-        if(inGoal || b.locked){
-          b.locked = true;
-          b.vx = 0; b.vy = 0;
-          b.x = goalX; b.y = goalY;
+      balls.forEach((b, bi) => {
+        if(b.deposited){
+          // Déposée dans la cible : ne bouge plus
           inGoalCount++;
+        } else if(b.attached){
+          // Accrochée à l'aimant : suit le curseur avec son offset
+          b.x = mx + b.offsetX;
+          b.y = my + b.offsetY;
+          b.vx = 0; b.vy = 0;
+          // Si on survole la zone cible, on dépose la boule
+          if(Math.hypot(b.x - goalX, b.y - goalY) < goalR - 10){
+            b.deposited = true;
+            b.attached = false;
+            b.x = goalX + (bi % 3 - 1) * 14;
+            b.y = goalY + (Math.floor(bi/3)) * 14;
+          }
         } else {
-          // Aimant fort
-          const dx=mx-b.x,dy=my-b.y;
+          // Libre : attirée par l'aimant
+          const dx=mx-b.x, dy=my-b.y;
           const dist=Math.max(1,Math.hypot(dx,dy));
           const force=Math.min(20000,600000/(dist*dist));
           b.vx+=dx/dist*force*dt; b.vy+=dy/dist*force*dt;
@@ -7661,6 +7670,13 @@ MINIGAMES.push({
           b.x+=b.vx*dt; b.y+=b.vy*dt;
           b.x=Math.max(12,Math.min(W-12,b.x));
           b.y=Math.max(12,Math.min(GAME_H-12,b.y));
+          // Accrochage si assez proche de l'aimant
+          if(dist < 28){
+            b.attached = true;
+            b.offsetX = b.x - mx;
+            b.offsetY = b.y - my;
+            b.vx = 0; b.vy = 0;
+          }
         }
         b.el.setAttribute('x', b.x - 12);
         b.el.setAttribute('y', b.y - 12);
@@ -7930,9 +7946,8 @@ MINIGAMES.push({
 });
 
 // ── MG_Z. SAUT EN LONGUEUR ────────────────────────────────
-// Charger une barre de puissance et lâcher au bon moment
 MINIGAMES.push({
-  instruction: 'CHARGE ET SAUTE !',
+  instruction: 'SAUTE SUR LE BATEAU !',
   color: '#33dd66',
   duration: 6,
   init() {
@@ -7941,87 +7956,133 @@ MINIGAMES.push({
     let power=0;
     let released=false;
     let jumpDist=0;
-    const targetMin=0.6,targetMax=0.85;
 
+    // --- CONFIGURATION ---
+    const targetMin = 0.50; // Début du bateau
+    const targetMax = 0.78; // Fin de la zone de collision (coque)
+    const visMax = 0.95;    // Fin visuelle du bateau (mât)
+    
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('width',W);svg.setAttribute('height',GAME_H);
     svg.style.cssText='position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    // Sol
-    const ground=makeSVGEl('rect',{x:0,y:GAME_H-50,width:W,height:4,fill:'rgba(51,221,102,0.3)',rx:2});
-    svg.appendChild(ground);
+    // Positions verticales
+    const floorY = GAME_H - 150; // Niveau du "sol" pour tout le monde
+    const boatVisualY = floorY - 80; // On remonte l'image pour que la coque soit au niveau du sol
 
-    // Zone cible
-    const targetX1=targetMin*W,targetX2=targetMax*W;
-    const target=makeSVGEl('rect',{x:targetX1,y:GAME_H-54,width:targetX2-targetX1,height:8,fill:'rgba(0,245,212,0.4)',rx:2});
-    const targetLabel=makeSVGEl('text',{x:(targetX1+targetX2)/2,y:GAME_H-60,'text-anchor':'middle',fill:'rgba(0,245,212,0.6)','font-size':'12'});
-    targetLabel.textContent='🎯';
-    svg.appendChild(target);svg.appendChild(targetLabel);
+    // 1. Petite plateforme de départ
+    const platform = makeSVGEl('rect', {
+      x: 20, y: floorY, width: 60, height: 10,
+      fill: '#555', rx: 5
+    });
+    svg.appendChild(platform);
 
-    // Joueur
-    const playerEl=makeSVGEl('text',{x:50,y:GAME_H-56,'font-size':'28','text-anchor':'middle'});
-    playerEl.textContent='🏃';
+    // 2. Le Bateau
+    const boatW = (visMax * W) - (targetMin * W);
+    const boatEl = makeSVGEl('image', {
+      href: 'img/bateau.png',
+      x: targetMin * W,
+      y: boatVisualY,
+      width: boatW, height: 120,
+      style: 'image-rendering:pixelated; transition: filter 0.3s;'
+    });
+    svg.appendChild(boatEl);
+
+    // 3. Le Capitaine
+    const pSize = 50;
+    const playerEl = makeSVGEl('image', {
+      href: 'img/capitaine.png',
+      x: 50 - pSize/2,
+      y: floorY - pSize,
+      width: pSize, height: pSize,
+      style: 'image-rendering:pixelated'
+    });
     svg.appendChild(playerEl);
 
-    // Barre de puissance
+    // Barre de puissance (UI)
     const barTrack=makeDiv('',{position:'absolute',left:'60px',right:'60px',bottom:'60px',height:'20px',background:'rgba(255,255,255,0.06)',borderRadius:'100px'});
-    const barFill=makeDiv('',{height:'100%',width:'0%',borderRadius:'100px',background:'linear-gradient(90deg,#33dd66,#ffe000)',transition:'none'});
-    barTrack.appendChild(barFill);uiLayer.appendChild(barTrack);
+    const barFill=makeDiv('',{height:'100%',width:'0%',borderRadius:'100px',background:'linear-gradient(90deg,#33dd66,#ffe000)'});
+    barTrack.appendChild(barFill); uiLayer.appendChild(barTrack);
 
-    const hint=makeDiv('',{position:'absolute',bottom:'30px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='Maintiens ESPACE/CLIC pour charger, lâche pour sauter';
-    uiLayer.appendChild(hint);
-
-    function startCharge(){if(!released&&!done&&state.active) charging=true;}
+    function startCharge(){ if(!released && !done && state.active) charging=true; }
     function release(){
-      if(!charging||released||done) return;
+      if(!charging || released || done) return;
       charging=false; released=true;
-      jumpDist=power;
+      jumpDist = power;
       animateJump();
     }
 
+    // Inputs
     const clickArea=makeDiv('',{position:'absolute',inset:'0',cursor:'pointer',pointerEvents:'all'});
     gameArea.appendChild(clickArea);
     clickArea.addEventListener('mousedown',startCharge);
     clickArea.addEventListener('mouseup',release);
-    document.addEventListener('keydown',function kd(e){if(e.code==='Space'){e.preventDefault();startCharge();}});
-    document.addEventListener('keyup',function ku(e){if(e.code==='Space'){release();}});
+    const kd=(e)=>{if(e.code==='Space'){e.preventDefault();startCharge();}};
+    const ku=(e)=>{if(e.code==='Space')release();};
+    document.addEventListener('keydown',kd); document.addEventListener('keyup',ku);
 
     function animateJump(){
-      const targetX=50+jumpDist*W;
       let t=0;
       const duration=0.8;
-      let raf2;
-      function jumpLoop(ts){
-        t+=0.016;
-        const progress=Math.min(1,t/duration);
-        const cx=50+jumpDist*W*progress;
-        const arcH=Math.sin(progress*Math.PI)*80;
-        playerEl.setAttribute('x',cx);
-        playerEl.setAttribute('y',GAME_H-56-arcH);
-        if(progress<1){raf2=requestAnimationFrame(jumpLoop);}
-        else{
-          const ok=jumpDist>=targetMin&&jumpDist<=targetMax;
-          target.setAttribute('fill',ok?'rgba(0,245,212,0.7)':'rgba(255,60,172,0.4)');
-          setTimeout(()=>{done=true;endMiniGame(ok);},300);
+      const startX = 50 - pSize/2;
+      const startY = floorY - pSize;
+      const totalJumpX = jumpDist * W;
+
+      function jumpLoop(){
+        t += 0.016;
+        const progress = Math.min(1, t/duration);
+        const curX = startX + totalJumpX * progress;
+        const arcH = Math.sin(progress * Math.PI) * 100;
+        const curY = startY - arcH;
+
+        playerEl.setAttribute('x', curX);
+        playerEl.setAttribute('y', curY);
+
+        if(progress < 1){
+          requestAnimationFrame(jumpLoop);
+        } else {
+          // --- LOGIQUE DE VICTOIRE SIMPLIFIÉE ---
+          // On vérifie juste si la position X finale est sur la coque
+          const ok = (jumpDist >= targetMin && jumpDist <= targetMax);
+          
+          if(ok){
+            boatEl.style.filter = 'drop-shadow(0 0 15px #00f5d4)';
+            playerEl.setAttribute('y', floorY - pSize + 10); // Pose le perso sur le pont
+          } else {
+            // Chute dans l'eau
+            playerEl.style.transition = 'transform 0.6s ease-in, opacity 0.3s';
+            playerEl.style.transform = 'translateY(200px) rotate(90deg)';
+            playerEl.style.opacity = '0';
+          }
+
+          setTimeout(() => { done=true; endMiniGame(ok); }, 500);
         }
       }
       requestAnimationFrame(jumpLoop);
     }
 
-    let lastTs,raf;
+    // Loop pour la barre
+    let lastTs, raf;
     function loop(ts){
-      if(!state.active||done||released) return;
-      const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
-      if(charging) power=Math.min(1,power+dt*0.6);
-      barFill.style.width=(power*100)+'%';
-      barFill.style.background=power>0.85?'linear-gradient(90deg,#ff6b35,#ff3cac)':'linear-gradient(90deg,#33dd66,#ffe000)';
-      if(power>=1){release();}
-      raf=requestAnimationFrame(loop);
+      if(!state.active || done || released) return;
+      const dt = lastTs ? (ts-lastTs)/1000 : 0.016; lastTs=ts;
+      if(charging) power = Math.min(1, power + dt * 0.8);
+      barFill.style.width = (power*100)+'%';
+      barFill.style.background = power > targetMax ? '#ff3cac' : '#33dd66';
+      if(power >= 1) release();
+      raf = requestAnimationFrame(loop);
     }
-    raf=requestAnimationFrame(loop);
-    return{cleanup(){cancelAnimationFrame(raf);if(clickArea.parentNode)clickArea.remove();}};
+    raf = requestAnimationFrame(loop);
+
+    return {
+      cleanup(){
+        cancelAnimationFrame(raf);
+        if(clickArea.parentNode) clickArea.remove();
+        document.removeEventListener('keydown',kd);
+        document.removeEventListener('keyup',ku);
+      }
+    };
   }
 });
 
@@ -8052,14 +8113,23 @@ MINIGAMES.push({
 
       const x=40+Math.random()*(W-80);
       const y=60+Math.random()*(GAME_H-100);
+      
+      // On crée le conteneur du voleur
       thief=makeDiv('',{
-        position:'absolute',fontSize:'40px',
-        left:px(x-20),top:px(y-20),
+        position:'absolute',
+        width:'50px', height:'50px',
+        left:px(x-25),top:px(y-25),
         cursor:'pointer',pointerEvents:'all',
-        lineHeight:'1',transition:'opacity 0.15s',
+        transition:'opacity 0.15s',
         animation:'thiefWobble 0.4s ease-in-out infinite alternate'
       });
-      thief.textContent='🥷';
+
+      // On crée et on ajoute l'image du voleur
+      const img = document.createElement('img');
+      img.src = 'img/voleur.png';
+      img.style.cssText = 'width:150%;height:150%;display:block;pointer-events:none;image-rendering:pixelated;';
+      thief.appendChild(img);
+      
       uiLayer.appendChild(thief);
 
       const style2=document.createElement('style');
@@ -8075,7 +8145,7 @@ MINIGAMES.push({
       thief.addEventListener('click',()=>{
         if(done||!state.active) return;
         clearTimeout(disappear);
-        thief.style.transform='scale(2)';thief.style.opacity='0';
+        thief.style.transform='scale(1.5)';thief.style.opacity='0';
         setTimeout(()=>thief&&thief.remove(),200);
         caught++;scoreEl.textContent=`${caught}/${needed}`;
         if(caught>=needed){done=true;endMiniGame(true);return;}
@@ -9202,7 +9272,6 @@ MINIGAMES.push({
 });
 
 // ── MG_106. CHASSE AUX FANTÔMES ──────────────────────────
-// Des fantômes clignotants à attraper avant qu'ils disparaissent
 MINIGAMES.push({
   instruction: 'CHASSE LES FANTÔMES !',
   color: '#a259ff',
@@ -9223,32 +9292,49 @@ MINIGAMES.push({
 
     function spawnGhost() {
       if (done || !state.active) return;
-      const x = 40 + Math.random() * (W - 80);
-      const y = 50 + Math.random() * (GAME_H - 120);
+      const x = 60 + Math.random() * (W - 120);
+      const y = 60 + Math.random() * (GAME_H - 140);
+      
+      // TAILLE 150% (75px)
+      const size = 75; 
+
       const el = makeDiv('', {
-        position: 'absolute', fontSize: '44px',
-        left: px(x - 22), top: px(y - 22),
-        cursor: 'pointer', pointerEvents: 'all', lineHeight: '1',
-        zIndex: '10', transition: 'opacity 0.15s, transform 0.15s',
+        position: 'absolute',
+        width: px(size), height: px(size),
+        left: px(x - size/2), top: px(y - size/2),
+        cursor: 'pointer', pointerEvents: 'all',
+        zIndex: '10', 
+        transition: 'opacity 0.15s, transform 0.15s',
+        // ON REMET L'ANIMATION ICI
         animation: 'ghostFloat 1s ease-in-out infinite alternate'
       });
-      el.textContent = '👻';
+
+      const img = document.createElement('img');
+      img.src = 'img/fantome.png';
+      img.style.cssText = 'width:100%;height:100%;display:block;pointer-events:none;image-rendering:pixelated;';
+      el.appendChild(img);
+
       gameArea.appendChild(el);
       const ghost = { el, alive: true };
       active.push(ghost);
 
-      const style2 = document.getElementById('ghostStyle');
-      if (!style2) {
+      // On s'assure que le style de l'animation existe
+      if (!document.getElementById('ghostStyle')) {
         const s = document.createElement('style');
         s.id = 'ghostStyle';
-        s.textContent = '@keyframes ghostFloat{from{transform:translateY(0)}to{transform:translateY(-12px)}}';
+        s.textContent = '@keyframes ghostFloat{from{transform:translateY(0)}to{transform:translateY(-15px)}}';
         document.head.appendChild(s);
       }
 
       el.addEventListener('click', () => {
         if (done || !ghost.alive) return;
         ghost.alive = false;
-        el.style.transform = 'scale(2)'; el.style.opacity = '0';
+        
+        // On stoppe l'animation de flottement pour jouer l'effet de disparition proprement
+        el.style.animation = 'none';
+        el.style.transform = 'scale(1.3)'; 
+        el.style.opacity = '0';
+        
         setTimeout(() => el.remove(), 150);
         active = active.filter(g => g !== ghost);
         score++;
