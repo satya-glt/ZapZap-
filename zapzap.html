@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MICROGAMES!</title>
+<title>ZAPZAP!</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Boogaloo&family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap');
 
@@ -474,7 +474,7 @@
 
   <!-- Title screen -->
   <div class="screen" id="screen-title">
-    <div class="screen-title-text">MICROGAMES!</div>
+    <div class="screen-title-text">ZAPZAP!</div>
     <div class="screen-sub">Des mini-jeux de 4 secondes.<br>Réagis vite. Réfléchis plus vite.</div>
     <button class="btn" onclick="showUsernameScreen()">JOUER !</button>
     <button class="btn" id="btn-leaderboard-title" onclick="showLobbyLeaderboard()" style="
@@ -820,10 +820,8 @@ const GAME_META = [
   { icon:'🌀',  name:'Gyroscope',            ctrl:'Souris / WASD' },
   { icon:'⚡',  name:"Attrape l'Éclair",     ctrl:'Clic' },
   { icon:'🔗',  name:'Connecte les Points',  ctrl:'Drag' },
-  { icon:'🥁',  name:'Tape le Rythme',       ctrl:'Espace / Clic' },
   { icon:'💡',  name:'Éteins les Lumières',  ctrl:'Clic' },
   { icon:'🐍',  name:'Snake Micro',          ctrl:'WASD / Flèches' },
-  { icon:'🪙',  name:'Pile ou Face',         ctrl:'Clic' },
   { icon:'🪞',  name:'Dessin Miroir',        ctrl:'Clic' },
   { icon:'🎯',  name:'Whack-a-Color',        ctrl:'Clic' },
   { icon:'⬅️',  name:'Réflexe Direction',    ctrl:'Flèches / WASD' },
@@ -831,7 +829,6 @@ const GAME_META = [
   { icon:'2️⃣',  name:'Double Clic Exact',   ctrl:'Clic ×2' },
   { icon:'📐',  name:'Trajectoire',          ctrl:'Clic' },
   { icon:'🏓',  name:'Pong Solo',            ctrl:'Souris / A-D' },
-  { icon:'📡',  name:'Morse',               ctrl:'Clic' },
   { icon:'🏃',  name:'Saute !',             ctrl:'Espace / Clic' },
   { icon:'🕵️', name:"Trouve l'Imposteur",  ctrl:'Clic' },
   { icon:'⛵',  name:'Direction du Vent',    ctrl:'Clic' },
@@ -846,7 +843,6 @@ const GAME_META = [
   { icon:'🏅',  name:'Saut en Longueur',    ctrl:'Espace / Clic' },
   { icon:'🥷',  name:'Attrape le Voleur',   ctrl:'Clic' },
   { icon:'🐇',  name:'Le Plus Rapide',      ctrl:'Clic' },
-  { icon:'🎣',  name:'Pêche',              ctrl:'Espace / Clic' },
   { icon:'🤹',  name:'Jonglage',            ctrl:'Clic' },
   { icon:'🏭',  name:'Tapis Roulant',       ctrl:'Clic / ← →' },
   { icon:'💰',  name:'Duel de Prix',        ctrl:'Clic' },
@@ -1190,7 +1186,11 @@ async function renderLobbyLeaderboard() {
       container.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:13px;text-align:center;padding:20px;">Aucun score encore — sois le premier !</div>';
       return;
     }
-    const medals = ['🥇','🥈','🥉'];
+    const medals = [
+  '<img src="img/medaille_1.png" style="width:22px;height:auto;image-rendering:pixelated;vertical-align:middle;">',
+  '<img src="img/medaille_2.png" style="width:22px;height:auto;image-rendering:pixelated;vertical-align:middle;">',
+  '<img src="img/medaille_3.png" style="width:22px;height:auto;image-rendering:pixelated;vertical-align:middle;">'
+];
     container.innerHTML = scores.map((s, i) => {
       const rank = i < 3 ? medals[i] : `#${i+1}`;
       const isTop3 = i < 3;
@@ -1264,7 +1264,11 @@ async function renderLeaderboard(highlightName) {
     return;
   }
 
-  const medals = ['🥇','🥈','🥉'];
+  const medals = [
+  '<img src="img/medaille_1.png" style="width:22px;height:auto;image-rendering:pixelated;vertical-align:middle;">',
+  '<img src="img/medaille_2.png" style="width:22px;height:auto;image-rendering:pixelated;vertical-align:middle;">',
+  '<img src="img/medaille_3.png" style="width:22px;height:auto;image-rendering:pixelated;vertical-align:middle;">'
+];
   let html = scores.map((s, i) => {
     const isMe = s.username.toLowerCase() === (highlightName || '').toLowerCase();
     const rank = i < 3 ? medals[i] : `#${i+1}`;
@@ -1418,13 +1422,9 @@ const PREGAME_EXPLANATIONS = [
   { desc: '', controls: [] },
   // Index 37 — RELIE LES PAIRES
   { desc: '', controls: [] },
-  // Index 38 — TAPE LE RYTHME
-  { desc: '', controls: [] },
   // Index 39 — ÉTEINS LES LUMIÈRES
   { desc: '', controls: [] },
   // Index 40 — SNAKE MICRO
-  { desc: '', controls: [] },
-  // Index 41 — PILE OU FACE
   { desc: '', controls: [] },
   // Index 42 — DESSIN MIROIR
   { desc: '', controls: [] },
@@ -1439,8 +1439,6 @@ const PREGAME_EXPLANATIONS = [
   // Index 47 — TRAJECTOIRE
   { desc: '', controls: [] },
   // Index 48 — PONG SOLO
-  { desc: '', controls: [] },
-  // Index 49 — MORSE
   { desc: '', controls: [] },
   // Index 50 — SAUTE
   { desc: '', controls: [] },
@@ -1469,8 +1467,6 @@ const PREGAME_EXPLANATIONS = [
   // Index 62 — ATTRAPE LE VOLEUR
   { desc: '', controls: [] },
   // Index 63 — LE PLUS RAPIDE
-  { desc: '', controls: [] },
-  // Index 64 — PÊCHE
   { desc: '', controls: [] },
   // Index 65 — JONGLAGE
   { desc: '', controls: [] },
@@ -5838,146 +5834,8 @@ MINIGAMES.push({
   }
 });
 
-// ── MG_C. TAPE LE RYTHME ──────────────────────────────────
-// Un rythme s'affiche visuellement, le reproduire avec ESPACE
-MINIGAMES.push({
-  instruction: 'TAPE LE RYTHME !',
-  color: '#ff6b35',
-  duration: 999,
-  init() {
-    let done = false;
-    const beatCount = Math.min(3 + Math.round(state.speed), 6);
-    const BPM = 120 * state.speed;
-    const beatDuration = 60000 / BPM;
-    const pattern = Array.from({length: beatCount}, () => Math.random() > 0.35 ? 1 : 0);
-    // S'assurer qu'il y a au moins 2 beats
-    if (pattern.filter(b=>b).length < 2) { pattern[0] = 1; pattern[2] = 1; }
-
-    const beats = [];
-    const container = makeDiv('', {
-      position:'absolute', left:'50%', top:'40%',
-      transform:'translate(-50%,-50%)',
-      display:'flex', gap:'12px', alignItems:'center'
-    });
-    uiLayer.appendChild(container);
-
-    pattern.forEach((b, i) => {
-      const beat = makeDiv('', {
-        width:'44px', height:'44px', borderRadius:'50%',
-        background: b ? 'rgba(255,107,53,0.2)' : 'rgba(255,255,255,0.04)',
-        border: b ? '3px solid #ff6b35' : '3px solid rgba(255,255,255,0.1)',
-        transition:'background 0.08s, box-shadow 0.08s'
-      });
-      container.appendChild(beat);
-      beats.push({el: beat, active: b});
-    });
-
-    const statusLabel = makeDiv('', {
-      position:'absolute', top:'20px', left:'50%', transform:'translateX(-50%)',
-      fontFamily:"'Fredoka One',cursive", fontSize:'20px',
-      color:'rgba(255,255,255,0.6)', pointerEvents:'none', whiteSpace:'nowrap'
-    });
-    statusLabel.textContent = '👂 Écoute...';
-    uiLayer.appendChild(statusLabel);
-
-    const hint = makeDiv('', {
-      position:'absolute', bottom:'16px', left:'50%', transform:'translateX(-50%)',
-      fontSize:'12px', color:'rgba(255,255,255,0.3)', pointerEvents:'none', whiteSpace:'nowrap'
-    });
-    hint.textContent = 'ESPACE ou clic pour taper';
-    uiLayer.appendChild(hint);
-
-    // Indicateur de tap
-    const tapIndicator = makeDiv('', {
-      position:'absolute', left:'50%', top:'70%', transform:'translate(-50%,-50%)',
-      width:'80px', height:'80px', borderRadius:'50%',
-      background:'rgba(255,107,53,0.1)', border:'3px solid rgba(255,107,53,0.3)',
-      display:'flex', alignItems:'center', justifyContent:'center',
-      fontSize:'32px', cursor:'pointer', pointerEvents:'all',
-      transition:'background 0.06s, transform 0.06s'
-    });
-    tapIndicator.textContent = '🥁';
-    uiLayer.appendChild(tapIndicator);
-
-    let phase = 'watch'; // watch → play
-    let playIdx = 0;
-    let playerTaps = [];
-    let lastTapTime = 0;
-
-    // Phase 1 : montrer le rythme
-    async function showPattern() {
-      await sleep(300);
-      for (let i = 0; i < pattern.length; i++) {
-        if (!state.active) return;
-        if (pattern[i]) {
-          beats[i].style.background = '#ff6b35';
-          beats[i].style.boxShadow = '0 0 20px rgba(255,107,53,0.8)';
-          await sleep(beatDuration * 0.5);
-          beats[i].style.background = 'rgba(255,107,53,0.2)';
-          beats[i].style.boxShadow = 'none';
-          await sleep(beatDuration * 0.5);
-        } else {
-          await sleep(beatDuration);
-        }
-      }
-      await sleep(300);
-      phase = 'play';
-      playerTaps = Array(pattern.length).fill(0);
-      playIdx = 0;
-      statusLabel.textContent = '🎵 À toi !';
-      // Marquer les positions à taper
-      beats.forEach((b,i) => {
-        b.el.style.background = 'rgba(255,255,255,0.04)';
-        b.el.style.border = '3px solid rgba(255,255,255,0.1)';
-      });
-      stopTimer();
-      startTimer(Math.max(3, pattern.length * beatDuration / 1000 * 1.5), () => {
-        if (state.active && !done) endMiniGame(false);
-      });
-    }
-
-    showPattern();
-
-    function doTap() {
-      if (phase !== 'play' || done || !state.active) return;
-      const now = Date.now();
-      tapIndicator.style.background = 'rgba(255,107,53,0.5)';
-      tapIndicator.style.transform = 'translate(-50%,-50%) scale(0.88)';
-      setTimeout(() => {
-        tapIndicator.style.background = 'rgba(255,107,53,0.1)';
-        tapIndicator.style.transform = 'translate(-50%,-50%) scale(1)';
-      }, 80);
-
-      if (playIdx < pattern.length) {
-        const expected = pattern[playIdx];
-        if (expected) {
-          beats[playIdx].style.background = '#00f5d4';
-          beats[playIdx].style.boxShadow = '0 0 16px rgba(0,245,212,0.7)';
-          playerTaps[playIdx] = 1;
-        } else {
-          // Tap sur un silence = raté
-          done = true; endMiniGame(false); return;
-        }
-        playIdx++;
-        if (playIdx >= pattern.length) {
-          const correct = pattern.every((b,i) => b === playerTaps[i]);
-          done = true; endMiniGame(correct);
-        }
-      }
-    }
-
-    tapIndicator.addEventListener('click', doTap);
-    document.addEventListener('keydown', function kd(e) {
-      if (e.code === 'Space') { e.preventDefault(); doTap(); }
-    });
-
-    return { cleanup() {} };
-  }
-});
 
 // ── MG_D. ÉTEINS LES LUMIÈRES ─────────────────────────────
-// Une grille de cases allumées, cliquer pour tout éteindre
-// (chaque clic inverse la case + ses voisines)
 MINIGAMES.push({
   instruction: 'ÉTEINS TOUT !',
   color: '#ffe000',
@@ -5985,14 +5843,13 @@ MINIGAMES.push({
   init() {
     let done = false;
     const SIZE = 4;
-    const CELL = 72;
-    const GAP = 8;
+    const CELL = 75;
+const GAP = 20;
     const OX = (W - (SIZE*CELL + (SIZE-1)*GAP)) / 2;
     const OY = (GAME_H - (SIZE*CELL + (SIZE-1)*GAP)) / 2 - 20;
 
     // Générer grille aléatoire avec solution garantie
     let grid = Array.from({length:SIZE}, () => Array(SIZE).fill(0));
-    // Appliquer des clics aléatoires pour créer un puzzle résolvable
     for (let k = 0; k < 3 + Math.round(state.speed * 2); k++) {
       const r = Math.floor(Math.random()*SIZE), c = Math.floor(Math.random()*SIZE);
       [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc]) => {
@@ -6000,23 +5857,15 @@ MINIGAMES.push({
         if (nr>=0&&nr<SIZE&&nc>=0&&nc<SIZE) grid[nr][nc] ^= 1;
       });
     }
-    // S'assurer qu'il y a au moins une case allumée
     if (grid.every(row => row.every(c => c===0))) grid[0][0] = 1;
 
     const cellEls = [];
 
     grid.forEach((row, r) => {
       row.forEach((val, c) => {
-        const el = makeDiv('', {
-          position:'absolute',
-          width: px(CELL), height: px(CELL),
-          left: px(OX + c*(CELL+GAP)), top: px(OY + r*(CELL+GAP)),
-          borderRadius:'12px', cursor:'pointer', pointerEvents:'all',
-          transition:'background 0.12s, box-shadow 0.12s',
-          background: val ? '#ffe000' : 'rgba(255,255,255,0.05)',
-          boxShadow: val ? '0 0 20px rgba(255,224,0,0.7)' : 'none',
-          border: '2px solid rgba(255,255,255,0.08)'
-        });
+        const el = document.createElement('img');
+        el.src = val ? 'img/ampoule_allumee.png' : 'img/ampoule_eteinte.png';
+        el.style.cssText = `position:absolute;width:${CELL}px;height:auto;image-rendering:pixelated;cursor:pointer;pointer-events:all;left:${OX + c*(CELL+GAP)}px;top:${OY + r*(CELL+GAP)}px;transition:transform 0.1s;`;
         uiLayer.appendChild(el);
         cellEls.push(el);
 
@@ -6027,11 +5876,15 @@ MINIGAMES.push({
             if (nr>=0&&nr<SIZE&&nc>=0&&nc<SIZE) {
               grid[nr][nc] ^= 1;
               const idx = nr*SIZE+nc;
-              cellEls[idx].style.background = grid[nr][nc] ? '#ffe000' : 'rgba(255,255,255,0.05)';
-              cellEls[idx].style.boxShadow  = grid[nr][nc] ? '0 0 20px rgba(255,224,0,0.7)' : 'none';
+              cellEls[idx].src = grid[nr][nc] ? 'img/ampoule_allumee.png' : 'img/ampoule_eteinte.png';
             }
           });
-          if (grid.every(row => row.every(c => c===0))) { done=true; endMiniGame(true); }
+          if (grid.every(row => row.every(c => c===0))) {
+            done=true;
+            state.score += Math.round(350 * state.speed);
+            updateHUD();
+            endMiniGame(true);
+          }
         });
       });
     });
@@ -6048,7 +5901,6 @@ MINIGAMES.push({
 });
 
 // ── MG_E. SNAKE MICRO ─────────────────────────────────────
-// Un serpent minuscule, manger 3 pommes sans se mordre
 MINIGAMES.push({
   instruction: 'MANGE LES POMMES !',
   color: '#33dd66',
@@ -6078,9 +5930,12 @@ MINIGAMES.push({
       }
     }
 
-    const snakeEls = [];
-    const appleEl = makeSVGEl('text',{y:'1em','text-anchor':'middle','font-size':'22',dy:'0.1em'});
-    appleEl.textContent='🍎';
+    // Pomme
+    const appleEl = document.createElementNS('http://www.w3.org/2000/svg','image');
+    appleEl.setAttribute('width', CELL);
+    appleEl.setAttribute('height', CELL);
+    appleEl.setAttribute('href', 'img/pomme.png');
+    appleEl.style.imageRendering = 'pixelated';
     svg.appendChild(appleEl);
 
     const scoreEl = makeDiv('',{
@@ -6096,28 +5951,72 @@ MINIGAMES.push({
     hint.textContent='Flèches ou WASD';
     uiLayer.appendChild(hint);
 
+    // Pool d'éléments SVG pour le serpent
+    const snakeEls = [];
+
+    function getRotation(dx, dy) {
+      // La tête regarde vers le haut par défaut (sprite orienté ↑)
+      if (dx === 1  && dy === 0)  return 90;   // droite
+      if (dx === -1 && dy === 0)  return -90;  // gauche
+      if (dx === 0  && dy === 1)  return 180;  // bas
+      return 0;                                 // haut (défaut)
+    }
+
+    function getCorpsRotation(seg, prev, next) {
+      // Orientation du segment de corps basée sur le segment précédent
+      const dx = seg.x - prev.x;
+      const dy = seg.y - prev.y;
+      if (dx === 1  && dy === 0)  return 90;
+      if (dx === -1 && dy === 0)  return -90;
+      if (dx === 0  && dy === 1)  return 180;
+      return 0;
+    }
+
     function spawnApple() {
-      let ax,ay;
-      do{ax=Math.floor(Math.random()*COLS);ay=Math.floor(Math.random()*ROWS);}
+      let ax, ay;
+      do { ax=Math.floor(Math.random()*COLS); ay=Math.floor(Math.random()*ROWS); }
       while(snake.some(s=>s.x===ax&&s.y===ay));
       apple={x:ax,y:ay};
-      appleEl.setAttribute('x',OX+ax*CELL+CELL/2);
-      appleEl.setAttribute('y',OY+ay*CELL+CELL*0.8);
+      appleEl.setAttribute('x', OX+ax*CELL);
+      appleEl.setAttribute('y', OY+ay*CELL);
     }
     spawnApple();
 
     function render() {
-      snakeEls.forEach(e=>e.remove());
-      snakeEls.length=0;
-      snake.forEach((seg,i)=>{
-        const el=makeSVGEl('rect',{
-          x:OX+seg.x*CELL+2,y:OY+seg.y*CELL+2,
-          width:CELL-4,height:CELL-4,rx:6,
-          fill: i===0?'#33dd66':'rgba(51,221,102,0.6)',
-          filter:i===0?'drop-shadow(0 0 6px rgba(51,221,102,0.8))':''
-        });
-        svg.insertBefore(el,appleEl);
-        snakeEls.push(el);
+      // Supprimer les anciens éléments
+      snakeEls.forEach(e => e.remove());
+      snakeEls.length = 0;
+
+      snake.forEach((seg, i) => {
+        const cx = OX + seg.x * CELL + CELL/2;
+        const cy = OY + seg.y * CELL + CELL/2;
+
+        const imgEl = document.createElementNS('http://www.w3.org/2000/svg','image');
+        imgEl.setAttribute('width', CELL);
+        imgEl.setAttribute('height', CELL);
+        imgEl.style.imageRendering = 'pixelated';
+
+        let rotation = 0;
+
+        if (i === 0) {
+          // Tête : orientée selon la direction de déplacement
+          imgEl.setAttribute('href', 'img/snake_head.png');
+          rotation = getRotation(dir.x, dir.y);
+        } else {
+          // Corps : orienté selon la direction du segment précédent vers ce segment
+          imgEl.setAttribute('href', 'img/snake_corps.png');
+          rotation = getCorpsRotation(seg, snake[i-1], snake[i+1]);
+        }
+
+        // Appliquer rotation autour du centre du segment
+        imgEl.setAttribute('x', OX + seg.x * CELL);
+        imgEl.setAttribute('y', OY + seg.y * CELL);
+        imgEl.setAttribute('transform',
+          `rotate(${rotation}, ${cx}, ${cy})`
+        );
+
+        svg.insertBefore(imgEl, appleEl);
+        snakeEls.push(imgEl);
       });
     }
 
@@ -6136,7 +6035,7 @@ MINIGAMES.push({
       if(head.x===apple.x&&head.y===apple.y){
         score++;
         scoreEl.textContent=`${score}/${needed}`;
-        if(score>=needed){done=true;endMiniGame(true);return;}
+        if(score>=needed){render();done=true;endMiniGame(true);return;}
         spawnApple();
       } else {
         snake.pop();
@@ -6148,259 +6047,532 @@ MINIGAMES.push({
     interval = setInterval(step, moveInterval);
 
     document.addEventListener('keydown', function kd(e) {
-      const map={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0},
-                 KeyW:{x:0,y:-1},KeyS:{x:0,y:1},KeyA:{x:-1,y:0},KeyD:{x:1,y:0}};
+      const map={
+        ArrowUp:{x:0,y:-1}, ArrowDown:{x:0,y:1},
+        ArrowLeft:{x:-1,y:0}, ArrowRight:{x:1,y:0},
+        KeyW:{x:0,y:-1}, KeyS:{x:0,y:1},
+        KeyA:{x:-1,y:0}, KeyD:{x:1,y:0}
+      };
       const d=map[e.code];
-      if(d&&!(d.x===-dir.x&&d.y===-dir.y)) nextDir=d;
+      // Empêcher demi-tour
+      if(d && !(d.x===-dir.x && d.y===-dir.y)) nextDir=d;
     });
 
-    return { cleanup(){clearInterval(interval);} };
+    return { cleanup(){ clearInterval(interval); snakeEls.forEach(e=>e.remove()); } };
   }
 });
 
-// ── MG_F. PILE OU FACE ────────────────────────────────────
-// Une pièce tourne et s'arrête, deviner pile ou face avant
-MINIGAMES.push({
-  instruction: 'PILE OU FACE ?',
-  color: '#ffe000',
-  duration: 5,
-  init() {
-    let done = false;
-    const result = Math.random() > 0.5 ? 'pile' : 'face';
-
-    const coin = makeDiv('', {
-      position:'absolute', left:'50%', top:'40%', transform:'translate(-50%,-50%)',
-      width:'100px', height:'100px', borderRadius:'50%',
-      background:'radial-gradient(circle at 35% 35%, #ffd700, #b8860b)',
-      boxShadow:'0 0 30px rgba(255,215,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3)',
-      display:'flex', alignItems:'center', justifyContent:'center',
-      fontSize:'48px', animation:'coinSpin 0.15s linear infinite'
-    });
-    coin.textContent = '🪙';
-    gameArea.appendChild(coin);
-
-    const style = document.createElement('style');
-    style.textContent = `@keyframes coinSpin { 0%{transform:translate(-50%,-50%) scaleX(1)} 50%{transform:translate(-50%,-50%) scaleX(0.1)} 100%{transform:translate(-50%,-50%) scaleX(1)} }`;
-    document.head.appendChild(style);
-
-    const spinTime = Math.max(800, 2000/state.speed);
-
-    // Boutons de choix
-    const btnPile = makeDiv('click-btn', {
-      width:'120px', height:'70px',
-      background:'linear-gradient(135deg,#ffe000,#ff6b35)',
-      left:'80px', top:'65%', fontSize:'18px'
-    });
-    btnPile.textContent = '🌟 PILE';
-    btnPile.style.pointerEvents = 'all';
-
-    const btnFace = makeDiv('click-btn', {
-      width:'120px', height:'70px',
-      background:'linear-gradient(135deg,#a259ff,#ff3cac)',
-      right:'80px', left:'auto', top:'65%', fontSize:'18px'
-    });
-    btnFace.textContent = '👑 FACE';
-    btnFace.style.pointerEvents = 'all';
-
-    uiLayer.appendChild(btnPile);
-    uiLayer.appendChild(btnFace);
-
-    function choose(choice) {
-      if (done || !state.active) return;
-      done = true;
-      coin.style.animation = 'none';
-      coin.textContent = result === 'pile' ? '🌟' : '👑';
-      coin.style.transform = 'translate(-50%,-50%) scaleX(1)';
-      setTimeout(() => endMiniGame(choice === result), 300);
-    }
-
-    btnPile.addEventListener('click', () => choose('pile'));
-    btnFace.addEventListener('click', () => choose('face'));
-
-    // La pièce s'arrête après spinTime mais le joueur peut choisir avant
-    setTimeout(() => {
-      if (!done && state.active) {
-        coin.style.animation = 'none';
-        coin.textContent = result === 'pile' ? '🌟' : '👑';
-      }
-    }, spinTime);
-
-    return { cleanup() { if(style.parentNode) style.remove(); } };
-  }
-});
 
 // ── MG_G. DESSIN MIROIR ───────────────────────────────────
-// Compléter un dessin symétrique en cliquant les bonnes cases
 MINIGAMES.push({
   instruction: 'COMPLÈTE LE MIROIR !',
   color: '#00f5d4',
-  duration: 7,
+  duration: 12,
   init() {
     let done = false;
-    const COLS = 8, ROWS = 6, CELL = 52;
-    const OX = (W - COLS*CELL)/2, OY = (GAME_H - ROWS*CELL)/2 - 10;
-    const half = COLS/2;
+    const MARGIN = 20;
+    const LINE = W / 2; // ligne miroir au centre
+    const DRAW_W = LINE - MARGIN * 2;
+    const DRAW_H = GAME_H - 80;
+    const LEFT_X = MARGIN;
+    const RIGHT_X = LINE + MARGIN;
+    const TOP_Y = 20;
 
-    // Générer motif aléatoire pour la moitié gauche
-    const pattern = Array.from({length:ROWS}, () =>
-      Array.from({length:half}, () => Math.random() > 0.45 ? 1 : 0)
-    );
+    // ── Formes disponibles (points relatifs 0..1 dans la zone gauche) ──
+    const SHAPES = [
+      { name: 'triangle', pts: [[0.2,0.8],[0.5,0.1],[0.8,0.8],[0.2,0.8]] },
+      { name: 'L',        pts: [[0.25,0.15],[0.25,0.85],[0.75,0.85]] },
+      { name: 'zigzag',   pts: [[0.1,0.2],[0.4,0.8],[0.6,0.2],[0.9,0.8]] },
+      { name: 'escalier', pts: [[0.15,0.8],[0.15,0.5],[0.45,0.5],[0.45,0.25],[0.8,0.25]] },
+      { name: 'fleche',   pts: [[0.1,0.5],[0.6,0.5],[0.6,0.2],[0.9,0.5],[0.6,0.8],[0.6,0.5]] },
+      { name: 'U',        pts: [[0.2,0.15],[0.2,0.75],[0.5,0.9],[0.8,0.75],[0.8,0.15]] },
+      { name: 'N',        pts: [[0.2,0.8],[0.2,0.15],[0.7,0.8],[0.7,0.15]] },
+      { name: 'croix',    pts: [[0.5,0.1],[0.5,0.9],[0.5,0.5],[0.1,0.5],[0.9,0.5]] },
+    ];
 
-    // État de la moitié droite (à remplir par le joueur)
-    const playerRight = Array.from({length:ROWS}, () => Array(half).fill(0));
-    let errors = 0;
-    let correct = 0;
-    const totalCorrect = pattern.flat().filter(Boolean).length;
+    const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
 
-    // Dessiner la grille
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        const isLeft = c < half;
-        const lc = isLeft ? c : COLS-1-c;
-        const filled = isLeft ? pattern[r][c] : 0;
+    // Convertir points relatifs → coordonnées SVG côté gauche
+    function toLeftSVG(px, py) {
+      return {
+        x: LEFT_X + px * DRAW_W,
+        y: TOP_Y  + py * DRAW_H
+      };
+    }
 
-        const el = makeDiv('', {
-          position:'absolute',
-          width:px(CELL-4), height:px(CELL-4),
-          left:px(OX+c*CELL+2), top:px(OY+r*CELL+2),
-          borderRadius:'8px',
-          background: filled ? '#00f5d4' : 'rgba(255,255,255,0.04)',
-          border: `2px solid ${isLeft ? 'rgba(0,245,212,0.3)' : 'rgba(255,255,255,0.08)'}`,
-          cursor: isLeft ? 'default' : 'pointer',
-          pointerEvents: isLeft ? 'none' : 'all',
-          transition:'background 0.1s',
-          boxShadow: filled ? '0 0 10px rgba(0,245,212,0.5)' : 'none'
-        });
+    // Convertir points relatifs → coordonnées miroir côté droit (x flippé)
+    function toRightSVG(px, py) {
+      return {
+        x: RIGHT_X + (1 - px) * DRAW_W,
+        y: TOP_Y   + py * DRAW_H
+      };
+    }
 
-        if (!isLeft) {
-          el.dataset.r = r; el.dataset.lc = lc;
-          el.addEventListener('click', () => {
-            if (done || !state.active) return;
-            const pr = parseInt(el.dataset.r), plc = parseInt(el.dataset.lc);
-            const expected = pattern[pr][plc];
-            if (playerRight[pr][COLS-1-parseInt(el.dataset.lc)] === 1) return;
-            playerRight[pr][COLS-1-parseInt(el.dataset.lc)] = 1;
+    // ── Canvas pour le dessin libre du joueur ──────────────
+    const canvas = document.createElement('canvas');
+    canvas.width  = W;
+    canvas.height = GAME_H;
+    canvas.style.cssText = `position:absolute;top:0;left:0;cursor:crosshair;`;
+    gameArea.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
 
-            if (expected) {
-              el.style.background = '#00f5d4';
-              el.style.boxShadow = '0 0 10px rgba(0,245,212,0.5)';
-              correct++;
-              if (correct >= totalCorrect) { done = true; endMiniGame(true); }
-            } else {
-              el.style.background = 'rgba(255,60,172,0.4)';
-              errors++;
-              if (errors >= 3) { done = true; endMiniGame(false); }
-            }
-            el.style.pointerEvents = 'none';
-          });
-        }
-        uiLayer.appendChild(el);
+    // ── SVG pour la forme de référence + UI ───────────────
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', GAME_H);
+    svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
+    gameArea.appendChild(svg);
+
+    // Fond zones
+    const leftBg  = makeSVGEl('rect', { x: LEFT_X-2,  y: TOP_Y-2, width: DRAW_W+4, height: DRAW_H+4, fill: 'rgba(0,245,212,0.04)', rx: 8, stroke: 'rgba(0,245,212,0.15)', 'stroke-width': '1' });
+    const rightBg = makeSVGEl('rect', { x: RIGHT_X-2, y: TOP_Y-2, width: DRAW_W+4, height: DRAW_H+4, fill: 'rgba(255,255,255,0.03)', rx: 8, stroke: 'rgba(255,255,255,0.1)',  'stroke-width': '1' });
+    svg.appendChild(leftBg);
+    svg.appendChild(rightBg);
+
+    // Ligne miroir
+    const mirrorLine = makeSVGEl('line', {
+      x1: LINE, y1: 0, x2: LINE, y2: GAME_H,
+      stroke: 'rgba(255,255,255,0.25)', 'stroke-width': '2', 'stroke-dasharray': '6,5'
+    });
+    svg.appendChild(mirrorLine);
+
+    // Labels
+    const lblLeft  = makeSVGEl('text', { x: LINE/2,       y: TOP_Y - 6, 'text-anchor': 'middle', fill: 'rgba(0,245,212,0.5)',   'font-size': '12', 'font-family': 'Fredoka One, cursive' });
+    const lblRight = makeSVGEl('text', { x: LINE + LINE/2, y: TOP_Y - 6, 'text-anchor': 'middle', fill: 'rgba(255,255,255,0.3)', 'font-size': '12', 'font-family': 'Fredoka One, cursive' });
+    lblLeft.textContent  = 'MODÈLE';
+    lblRight.textContent = 'TON DESSIN';
+    svg.appendChild(lblLeft);
+    svg.appendChild(lblRight);
+
+    // Dessiner la forme de référence côté gauche
+    const leftPts  = shape.pts.map(([px,py]) => toLeftSVG(px,py));
+    const leftD    = leftPts.map((p,i) => `${i===0?'M':'L'} ${p.x} ${p.y}`).join(' ');
+    const refPath  = makeSVGEl('path', {
+      d: leftD, fill: 'none',
+      stroke: '#00f5d4', 'stroke-width': '4',
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+      filter: 'drop-shadow(0 0 6px rgba(0,245,212,0.7))'
+    });
+    svg.appendChild(refPath);
+
+    // Points de repère sur la forme
+    leftPts.forEach(p => {
+      const dot = makeSVGEl('circle', { cx: p.x, cy: p.y, r: 5, fill: '#00f5d4', opacity: '0.7' });
+      svg.appendChild(dot);
+    });
+
+    // Calculer les points miroir attendus (pour validation)
+    const rightExpected = shape.pts.map(([px,py]) => toRightSVG(px,py));
+
+    // ── Dessin libre sur le canvas ─────────────────────────
+    let isDrawing = false;
+    let drawnPoints = []; // tous les points tracés par le joueur
+
+    // Afficher le guide fantôme miroir (très discret)
+    function drawGhost() {
+      ctx.clearRect(LINE, 0, W - LINE, GAME_H);
+      // On ne dessine PAS le guide fantôme pour garder le challenge
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    // Dessiner la forme de référence dans le canvas aussi (côté gauche fixe)
+    function drawReference() {
+      ctx.clearRect(0, 0, W, GAME_H);
+      // Retracer tous les traits du joueur
+      if (drawnPoints.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(drawnPoints[0].x, drawnPoints[0].y);
+        drawnPoints.forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.strokeStyle = '#ff6b35';
+        ctx.lineWidth   = 4;
+        ctx.lineCap     = 'round';
+        ctx.lineJoin    = 'round';
+        ctx.stroke();
       }
     }
 
-    // Ligne miroir
-    const mirrorLine = makeDiv('', {
-      position:'absolute',
-      left:px(OX + half*CELL), top:px(OY),
-      width:'3px', height:px(ROWS*CELL),
-      background:'linear-gradient(180deg,transparent,rgba(255,255,255,0.3),transparent)',
-      pointerEvents:'none'
+    canvas.addEventListener('mousedown', e => {
+      if (done) return;
+      const pos = getPos(e);
+      if (pos.x < LINE) return; // bloquer côté gauche
+      isDrawing = true;
+      drawnPoints = [pos];
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
     });
-    uiLayer.appendChild(mirrorLine);
+
+    canvas.addEventListener('mousemove', e => {
+      if (!isDrawing || done) return;
+      const pos = getPos(e);
+      if (pos.x < LINE) return;
+      drawnPoints.push(pos);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.strokeStyle = '#ff6b35';
+      ctx.lineWidth   = 4;
+      ctx.lineCap     = 'round';
+      ctx.lineJoin    = 'round';
+      ctx.stroke();
+    });
+
+    canvas.addEventListener('mouseup',    () => { isDrawing = false; });
+    canvas.addEventListener('mouseleave', () => { isDrawing = false; });
+
+    // ── Bouton reset ──────────────────────────────────────
+    const resetBtn = makeDiv('', {
+      position: 'absolute', left: '20px', bottom: '20px',
+      fontFamily: "'Fredoka One',cursive", fontSize: '14px',
+      color: 'rgba(255,255,255,0.4)',
+      background: 'rgba(255,255,255,0.07)',
+      border: '1px solid rgba(255,255,255,0.15)',
+      borderRadius: '100px', padding: '7px 18px',
+      cursor: 'pointer', pointerEvents: 'all'
+    });
+    resetBtn.textContent = '↺ Effacer';
+    resetBtn.addEventListener('click', () => {
+      if (done) return;
+      drawnPoints = [];
+      ctx.clearRect(LINE, 0, W - LINE, GAME_H);
+    });
+    uiLayer.appendChild(resetBtn);
+
+    // ── Bouton valider ────────────────────────────────────
+    const validateBtn = makeDiv('timing-press-btn', {
+      width: '150px', height: '58px',
+      background: 'linear-gradient(135deg,#00f5d4,#a259ff)',
+      position: 'absolute',
+      right: '20px', bottom: '20px', left: 'auto', top: 'auto',
+      transform: 'none',
+      fontSize: '18px', borderRadius: '14px',
+      fontFamily: "'Fredoka One',cursive", color: 'white',
+      pointerEvents: 'all', cursor: 'pointer', border: 'none',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      boxShadow: '0 5px 0 rgba(0,0,0,0.35)'
+    });
+    validateBtn.textContent = '✅ Valider !';
+    uiLayer.appendChild(validateBtn);
+
+    // ── Validation pixel par pixel ────────────────────────
+    function validate() {
+      if (done) return;
+      if (drawnPoints.length < 5) {
+        // Pas assez de dessin
+        validateBtn.textContent = '✏️ Dessine !';
+        setTimeout(() => { validateBtn.textContent = '✅ Valider !'; }, 800);
+        return;
+      }
+
+      // Créer un canvas offscreen pour comparer
+      const REF_W = Math.floor(DRAW_W), REF_H = Math.floor(DRAW_H);
+      const TOLERANCE = Math.max(18, 28 / state.speed); // pixels de tolérance
+
+      // Canvas du joueur (côté droit uniquement, normalisé)
+      const playerCanvas = document.createElement('canvas');
+      playerCanvas.width  = REF_W;
+      playerCanvas.height = REF_H;
+      const pCtx = playerCanvas.getContext('2d');
+      pCtx.strokeStyle = 'white';
+      pCtx.lineWidth   = TOLERANCE;
+      pCtx.lineCap     = 'round';
+      pCtx.lineJoin    = 'round';
+      if (drawnPoints.length > 1) {
+        pCtx.beginPath();
+        pCtx.moveTo(drawnPoints[0].x - RIGHT_X, drawnPoints[0].y - TOP_Y);
+        drawnPoints.forEach(p => pCtx.lineTo(p.x - RIGHT_X, p.y - TOP_Y));
+        pCtx.stroke();
+      }
+
+      // Canvas attendu (miroir de la forme, côté droit normalisé)
+      const expectedCanvas = document.createElement('canvas');
+      expectedCanvas.width  = REF_W;
+      expectedCanvas.height = REF_H;
+      const eCtx = expectedCanvas.getContext('2d');
+      eCtx.strokeStyle = 'white';
+      eCtx.lineWidth   = TOLERANCE;
+      eCtx.lineCap     = 'round';
+      eCtx.lineJoin    = 'round';
+      const ePts = rightExpected.map(p => ({ x: p.x - RIGHT_X, y: p.y - TOP_Y }));
+      if (ePts.length > 1) {
+        eCtx.beginPath();
+        eCtx.moveTo(ePts[0].x, ePts[0].y);
+        ePts.forEach(p => eCtx.lineTo(p.x, p.y));
+        eCtx.stroke();
+      }
+
+      // Comparer les pixels
+      const pData = pCtx.getImageData(0, 0, REF_W, REF_H).data;
+      const eData = eCtx.getImageData(0, 0, REF_W, REF_H).data;
+
+      let coveredExpected = 0; // pixels attendus couverts par le joueur
+      let totalExpected   = 0; // total pixels attendus
+      let extraPlayer     = 0; // pixels joueur hors zone attendue
+      let totalPlayer     = 0; // total pixels joueur
+
+      for (let i = 0; i < pData.length; i += 4) {
+        const pAlpha = pData[i+3] > 128;
+        const eAlpha = eData[i+3] > 128;
+        if (eAlpha) totalExpected++;
+        if (pAlpha) totalPlayer++;
+        if (eAlpha && pAlpha)  coveredExpected++;
+        if (pAlpha && !eAlpha) extraPlayer++;
+      }
+
+      const coverage  = totalExpected > 0 ? coveredExpected / totalExpected : 0;
+      const precision = totalPlayer   > 0 ? 1 - (extraPlayer / totalPlayer) : 0;
+      const score     = coverage * 0.6 + precision * 0.4;
+
+      const THRESHOLD = 0.45; // seuil de réussite
+
+      done = true;
+
+      // Révéler le miroir attendu
+      const revealPath = makeSVGEl('path', {
+        d: rightExpected.map((p,i) => `${i===0?'M':'L'} ${p.x} ${p.y}`).join(' '),
+        fill: 'none',
+        stroke: score >= THRESHOLD ? '#00f5d4' : '#ff3cac',
+        'stroke-width': '3',
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        opacity: '0.7', 'stroke-dasharray': '6,4'
+      });
+      svg.appendChild(revealPath);
+
+      setTimeout(() => endMiniGame(score >= THRESHOLD), 400);
+    }
+
+    validateBtn.addEventListener('click', validate);
+    document.addEventListener('keydown', function kd(e) {
+      if (e.code === 'Space') { validate(); document.removeEventListener('keydown', kd); }
+    });
+
+    // ── carre_cyan.png comme décorations sur les points miroir ──
+    // On place une petite image sur chaque point clé du côté droit
+    rightExpected.forEach(p => {
+      const img = document.createElementNS('http://www.w3.org/2000/svg','image');
+      img.setAttribute('href',   'img/carre_cyan.png');
+      img.setAttribute('width',  '14');
+      img.setAttribute('height', '14');
+      img.setAttribute('x', p.x - 7);
+      img.setAttribute('y', p.y - 7);
+      img.style.imageRendering = 'pixelated';
+      img.style.opacity = '0.35'; // discret pour ne pas trop aider
+      svg.appendChild(img);
+    });
 
     const hint = makeDiv('', {
-      position:'absolute', bottom:'16px', left:'50%', transform:'translateX(-50%)',
-      fontSize:'12px', color:'rgba(255,255,255,0.3)', pointerEvents:'none', whiteSpace:'nowrap'
+      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
+      fontSize: '11px', color: 'rgba(255,255,255,0.25)', pointerEvents: 'none', whiteSpace: 'nowrap'
     });
-    hint.textContent = `Complète le côté droit (3 erreurs max)`;
+    hint.textContent = 'Dessine le miroir côté droit · ESPACE ou bouton pour valider';
     uiLayer.appendChild(hint);
 
-    return { cleanup() {} };
+    return {
+      cleanup() {
+        if (canvas.parentNode) canvas.remove();
+      }
+    };
   }
 });
 
 // ── MG_H. WHACK-A-COLOR ───────────────────────────────────
-// Comme tape-taupe mais avec une couleur cible qui change
 MINIGAMES.push({
-  instruction: 'TAPE LA BONNE COULEUR !',
+  instruction: 'CLIQUE DANS L\'ORDRE !',
   color: '#ff3cac',
-  duration: 6,
+  duration: 5,
   init() {
     let done = false;
-    let score = 0;
-    const needed = Math.max(3, Math.round(4 * state.speed));
-    const colors = ['#ff3cac','#00f5d4','#ffe000','#33dd66','#a259ff','#ff6b35'];
-    let targetColor = colors[Math.floor(Math.random()*colors.length)];
-    const positions = [{x:100,y:100},{x:290,y:90},{x:460,y:110},{x:150,y:250},{x:320,y:240},{x:490,y:260},{x:200,y:360},{x:400,y:350}];
-    const activeItems = new Set();
+    const colorDefs = [
+      { name: 'ROUGE',  hex: '#ff3333', img: 'bullet_rouge.png'  },
+      { name: 'BLEU',   hex: '#3388ff', img: 'bullet_bleu.png'   },
+      { name: 'VERT',   hex: '#33dd66', img: 'bullet_vert.png'   },
+      { name: 'JAUNE',  hex: '#ffe000', img: 'bullet_jaune.png'  },
+      { name: 'VIOLET', hex: '#a259ff', img: 'bullet_violet.png' },
+      { name: 'ORANGE', hex: '#ff6b35', img: 'bullet_orange.png' },
+    ];
 
-    const targetLabel = makeDiv('', {
-      position:'absolute', top:'16px', left:'50%', transform:'translateX(-50%)',
-      display:'flex', alignItems:'center', gap:'10px',
-      fontFamily:"'Fredoka One',cursive", fontSize:'16px', color:'white',
-      pointerEvents:'none'
-    });
-    const colorDot = makeDiv('', {
-      width:'28px', height:'28px', borderRadius:'50%',
-      background: targetColor, boxShadow:`0 0 12px ${targetColor}`
-    });
-    const scoreSpan = makeDiv('', { fontSize:'16px', color:'rgba(255,255,255,0.6)' });
-    scoreSpan.textContent = `0/${needed}`;
-    targetLabel.appendChild(colorDot);
-    targetLabel.appendChild(scoreSpan);
-    uiLayer.appendChild(targetLabel);
+    const seqLen = Math.min(3 + Math.round(state.speed), 5);
+    const shuffled = [...colorDefs].sort(() => Math.random() - 0.5);
+    const sequence = shuffled.slice(0, seqLen);
+    let currentIdx = 0;
 
-    function spawnItem(posIdx) {
-      if (!state.active || done || activeItems.has(posIdx)) return;
-      const h = positions[posIdx];
-      const color = colors[Math.floor(Math.random()*colors.length)];
-      const el = makeDiv('', {
-        position:'absolute',
-        width:'50px', height:'50px', borderRadius:'50%',
-        background: color,
-        boxShadow:`0 0 16px ${color}88`,
-        left:px(h.x-25), top:px(h.y-25),
-        cursor:'pointer', pointerEvents:'all',
-        transition:'transform 0.15s, opacity 0.15s'
+    // ── Indicateur de séquence en haut ────────────────────
+    const seqContainer = makeDiv('', {
+      position: 'absolute', top: '16px', left: '50%',
+      transform: 'translateX(-50%)',
+      display: 'flex', gap: '10px', alignItems: 'center',
+      pointerEvents: 'none'
+    });
+    uiLayer.appendChild(seqContainer);
+
+    const seqDots = sequence.map((c, i) => {
+      const wrap = makeDiv('', {
+        width: '36px', height: '36px',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        transition: 'transform 0.15s, opacity 0.15s',
+        opacity: i === 0 ? '1' : '0.3',
+        transform: i === 0 ? 'scale(1.25)' : 'scale(1)',
+        filter: i === 0 ? `drop-shadow(0 0 8px ${c.hex})` : 'none'
       });
-      el.dataset.color = color;
-      uiLayer.appendChild(el);
-      activeItems.add(posIdx);
+      const img = document.createElement('img');
+      img.src = `img/${c.img}`;
+      img.style.cssText = 'width:36px;height:36px;image-rendering:pixelated;display:block;pointer-events:none;';
+      wrap.appendChild(img);
+      seqContainer.appendChild(wrap);
+      return wrap;
+    });
 
-      const timeout = setTimeout(() => {
-        if (el.parentNode) { el.remove(); activeItems.delete(posIdx); }
-        setTimeout(() => spawnItem(posIdx), Math.random()*600);
-      }, Math.max(600, 1200/state.speed));
+    // Flèches entre les dots
+    sequence.forEach((_, i) => {
+      if (i < sequence.length - 1) {
+        const arrow = makeDiv('', {
+          fontSize: '14px', color: 'rgba(255,255,255,0.25)',
+          lineHeight: '36px', pointerEvents: 'none'
+        });
+        arrow.textContent = '→';
+        seqContainer.insertBefore(arrow, seqDots[i + 1]);
+      }
+    });
+
+    // ── Label couleur suivante ─────────────────────────────
+    const nextLabel = makeDiv('', {
+      position: 'absolute', top: '64px', left: '50%',
+      transform: 'translateX(-50%)',
+      fontFamily: "'Fredoka One',cursive", fontSize: '20px',
+      color: sequence[0].hex,
+      textShadow: `0 0 12px ${sequence[0].hex}88`,
+      pointerEvents: 'none', whiteSpace: 'nowrap',
+      transition: 'color 0.15s'
+    });
+    nextLabel.textContent = `→ ${sequence[0].name}`;
+    uiLayer.appendChild(nextLabel);
+
+    // ── Générer les cercles ────────────────────────────────
+    const allColors = [...sequence];
+    const distractors = colorDefs.filter(c => !sequence.includes(c));
+    const totalCircles = Math.min(6 + Math.round(state.speed), colorDefs.length);
+    while (allColors.length < totalCircles && distractors.length > 0) {
+      const d = distractors.splice(Math.floor(Math.random() * distractors.length), 1)[0];
+      allColors.push(d);
+    }
+    allColors.sort(() => Math.random() - 0.5);
+
+    const placed = [];
+    const circleSize = 64;
+    const circles = [];
+
+    allColors.forEach(color => {
+      let x, y, tries = 0;
+      do {
+        x = circleSize + Math.random() * (W - circleSize * 2);
+        y = 100 + Math.random() * (GAME_H - 180);
+        tries++;
+      } while (tries < 50 && placed.some(p => Math.hypot(p.x - x, p.y - y) < circleSize + 10));
+      placed.push({ x, y });
+
+      const el = makeDiv('', {
+        position: 'absolute',
+        width: px(circleSize), height: px(circleSize),
+        left: px(x - circleSize / 2), top: px(y - circleSize / 2),
+        cursor: 'pointer', pointerEvents: 'all',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'none', border: 'none'
+      });
+
+      const bulletImg = document.createElement('img');
+      bulletImg.src = `img/${color.img}`;
+      bulletImg.style.cssText = `width:${circleSize}px;height:${circleSize}px;image-rendering:pixelated;display:block;pointer-events:none;filter:drop-shadow(0 0 10px ${color.hex}88);transition:filter 0.1s;`;
+      el.appendChild(bulletImg);
+
+      // Animation flottante
+      let floatRaf;
+      let t = Math.random() * Math.PI * 2;
+      function floatAnim() {
+        if (done) return;
+        t += 0.03;
+        el.style.transform = `translateY(${Math.sin(t) * 5}px)`;
+        floatRaf = requestAnimationFrame(floatAnim);
+      }
+      floatRaf = requestAnimationFrame(floatAnim);
+      el._stopFloat = () => cancelAnimationFrame(floatRaf);
+
+      el.addEventListener('mouseenter', () => {
+        if (!done) bulletImg.style.filter = `drop-shadow(0 0 18px ${color.hex}) brightness(1.2)`;
+      });
+      el.addEventListener('mouseleave', () => {
+        if (!done) bulletImg.style.filter = `drop-shadow(0 0 10px ${color.hex}88)`;
+      });
 
       el.addEventListener('click', () => {
         if (done || !state.active) return;
-        clearTimeout(timeout);
-        el.remove(); activeItems.delete(posIdx);
-        if (color === targetColor) {
-          score++;
-          scoreSpan.textContent = `${score}/${needed}`;
-          if (score >= needed) { done=true; endMiniGame(true); return; }
-          // Changer la couleur cible
-          targetColor = colors[Math.floor(Math.random()*colors.length)];
-          colorDot.style.background = targetColor;
-          colorDot.style.boxShadow = `0 0 12px ${targetColor}`;
-        } else {
-          done=true; endMiniGame(false);
-        }
-        setTimeout(() => spawnItem(posIdx), Math.random()*400);
-      });
-    }
 
-    positions.forEach((_, i) => {
-      setTimeout(() => spawnItem(i), Math.random()*800);
+        if (color === sequence[currentIdx]) {
+          // ✅ Bonne couleur
+          el._stopFloat();
+          el.style.transition = 'transform 0.2s, opacity 0.2s';
+          el.style.transform = 'scale(1.5)';
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          setTimeout(() => el.remove(), 200);
+
+          // Valider le dot
+          seqDots[currentIdx].style.opacity = '0.2';
+          seqDots[currentIdx].style.transform = 'scale(0.75)';
+          seqDots[currentIdx].style.filter = 'grayscale(1)';
+
+          currentIdx++;
+
+          if (currentIdx >= sequence.length) {
+            done = true;
+            endMiniGame(true);
+            return;
+          }
+
+          // Highlight suivant
+          seqDots[currentIdx].style.opacity = '1';
+          seqDots[currentIdx].style.transform = 'scale(1.25)';
+          seqDots[currentIdx].style.filter = `drop-shadow(0 0 10px ${sequence[currentIdx].hex})`;
+
+          nextLabel.textContent = `→ ${sequence[currentIdx].name}`;
+          nextLabel.style.color = sequence[currentIdx].hex;
+          nextLabel.style.textShadow = `0 0 12px ${sequence[currentIdx].hex}88`;
+
+        } else {
+          // ❌ Mauvaise couleur
+          bulletImg.style.filter = 'brightness(0.3) saturate(0)';
+          el.style.transition = 'transform 0.15s';
+          el.style.transform = 'scale(0.8)';
+          setTimeout(() => {
+            el.style.transform = '';
+            bulletImg.style.filter = `drop-shadow(0 0 10px ${color.hex}88)`;
+          }, 200);
+          done = true;
+          endMiniGame(false);
+        }
+      });
+
+      uiLayer.appendChild(el);
+      circles.push(el);
     });
 
-    return { cleanup() {} };
+    const hint = makeDiv('', {
+      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
+      fontSize: '12px', color: 'rgba(255,255,255,0.3)',
+      pointerEvents: 'none', whiteSpace: 'nowrap'
+    });
+    hint.textContent = 'Clique les couleurs dans le bon ordre';
+    uiLayer.appendChild(hint);
+
+    return {
+      cleanup() {
+        circles.forEach(el => { if (el._stopFloat) el._stopFloat(); });
+      }
+    };
   }
 });
 
 // ── MG_I. RÉFLEXE GAUCHE/DROITE ───────────────────────────
-// Une flèche apparaît, appuyer sur la bonne touche directionnelle
 MINIGAMES.push({
   instruction: 'BONNE DIRECTION !',
   color: '#a259ff',
@@ -6409,58 +6581,93 @@ MINIGAMES.push({
     let done = false;
     const rounds = Math.max(2, Math.round(state.speed * 1.5));
     let current = 0;
-    const dirs = ['←','→','↑','↓'];
-    const codes = [['ArrowLeft','KeyA'],['ArrowRight','KeyD'],['ArrowUp','KeyW'],['ArrowDown','KeyS']];
-    let currentDir = 0;
 
-    const arrow = makeDiv('', {
-      position:'absolute', left:'50%', top:'45%',
-      transform:'translate(-50%,-50%)',
-      fontSize:'120px', lineHeight:'1',
-      pointerEvents:'none',
-      transition:'transform 0.1s, opacity 0.1s'
+    const dirs = [
+      { label: '←', code: ['ArrowLeft',  'KeyA'], rotation: 180 },
+      { label: '→', code: ['ArrowRight', 'KeyD'], rotation: 0   },
+      { label: '↑', code: ['ArrowUp',    'KeyW'], rotation: -90 },
+      { label: '↓', code: ['ArrowDown',  'KeyS'], rotation: 90  },
+    ];
+
+    // Taille réelle : 65x25 → on scale x3 = 195x75
+    const ARROW_W = 195, ARROW_H = 75;
+
+    let currentDir = null;
+
+    // ── Flèche image ──────────────────────────────────────
+    const arrowWrap = makeDiv('', {
+      position: 'absolute', left: '50%', top: '44%',
+      width: px(ARROW_W), height: px(ARROW_H),
+      marginLeft: px(-ARROW_W / 2), marginTop: px(-ARROW_H / 2),
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      pointerEvents: 'none',
+      transformOrigin: 'center center'
     });
-    uiLayer.appendChild(arrow);
+    const arrowImg = document.createElement('img');
+    arrowImg.src = 'img/flechedirectionnelle.png';
+    arrowImg.style.cssText = `width:${ARROW_W}px;height:${ARROW_H}px;image-rendering:pixelated;display:block;pointer-events:none;`;
+    arrowWrap.appendChild(arrowImg);
+    uiLayer.appendChild(arrowWrap);
 
+    // ── Score ─────────────────────────────────────────────
     const scoreEl = makeDiv('', {
-      position:'absolute', top:'20px', left:'50%', transform:'translateX(-50%)',
-      fontFamily:"'Fredoka One',cursive", fontSize:'22px',
-      color:'#a259ff', textShadow:'0 0 12px rgba(162,89,255,0.6)',
-      pointerEvents:'none'
+      position: 'absolute', top: '20px', left: '50%', transform: 'translateX(-50%)',
+      fontFamily: "'Fredoka One',cursive", fontSize: '22px',
+      color: '#a259ff', textShadow: '0 0 12px rgba(162,89,255,0.6)',
+      pointerEvents: 'none'
     });
     scoreEl.textContent = `0/${rounds}`;
     uiLayer.appendChild(scoreEl);
 
     const hint = makeDiv('', {
-      position:'absolute', bottom:'16px', left:'50%', transform:'translateX(-50%)',
-      fontSize:'12px', color:'rgba(255,255,255,0.3)', pointerEvents:'none', whiteSpace:'nowrap'
+      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
+      fontSize: '12px', color: 'rgba(255,255,255,0.3)',
+      pointerEvents: 'none', whiteSpace: 'nowrap'
     });
     hint.textContent = 'Flèches ou WASD';
     uiLayer.appendChild(hint);
 
     function showNext() {
       if (!state.active || done) return;
-      currentDir = Math.floor(Math.random()*4);
-      arrow.textContent = dirs[currentDir];
-      arrow.style.opacity = '1';
-      arrow.style.transform = 'translate(-50%,-50%) scale(1)';
+      currentDir = dirs[Math.floor(Math.random() * dirs.length)];
+      arrowWrap.style.opacity = '1';
+      arrowWrap.style.transform = `rotate(${currentDir.rotation}deg)`;
+      arrowImg.style.filter = 'drop-shadow(0 0 10px rgba(162,89,255,0.8))';
     }
 
     showNext();
 
     function onKey(e) {
-      if (done || !state.active) return;
-      const isCorrect = codes[currentDir].includes(e.code);
-      if (!codes.flat().includes(e.code)) return;
-      arrow.style.transform = 'translate(-50%,-50%) scale(1.4)';
-      arrow.style.opacity = '0';
+      if (done || !state.active || !currentDir) return;
+      const allCodes = dirs.flatMap(d => d.code);
+      if (!allCodes.includes(e.code)) return;
+
+      const isCorrect = currentDir.code.includes(e.code);
+
+      arrowImg.style.filter = isCorrect
+        ? 'drop-shadow(0 0 16px rgba(0,245,212,1)) brightness(1.4)'
+        : 'drop-shadow(0 0 16px rgba(255,60,172,1)) brightness(0.4)';
+
       setTimeout(() => {
-        if (!isCorrect) { done=true; endMiniGame(false); return; }
+        if (!isCorrect) { done = true; endMiniGame(false); return; }
         current++;
         scoreEl.textContent = `${current}/${rounds}`;
-        if (current >= rounds) { done=true; endMiniGame(true); return; }
-        showNext();
-      }, 120);
+        if (current >= rounds) { done = true; endMiniGame(true); return; }
+
+        arrowWrap.style.transition = 'opacity 0.1s, transform 0.1s';
+        arrowWrap.style.opacity = '0';
+        arrowWrap.style.transform = `rotate(${currentDir.rotation}deg) scale(1.3)`;
+
+        setTimeout(() => {
+          arrowWrap.style.transition = 'none';
+          arrowWrap.style.transform = `rotate(0deg) scale(0.6)`;
+          arrowWrap.style.opacity = '0';
+          requestAnimationFrame(() => {
+            arrowWrap.style.transition = 'transform 0.15s cubic-bezier(0.34,1.56,0.64,1), opacity 0.1s';
+            showNext();
+          });
+        }, 130);
+      }, 100);
     }
 
     document.addEventListener('keydown', onKey);
@@ -6469,7 +6676,6 @@ MINIGAMES.push({
 });
 
 // ── MG_J. ÉPONGE ──────────────────────────────────────────
-// Cliquer rapidement pour effacer une tache qui réapparaît
 MINIGAMES.push({
   instruction: 'EFFACE LA TACHE !',
   color: '#33dd66',
@@ -6478,36 +6684,36 @@ MINIGAMES.push({
     let done = false;
     let health = 100;
     const damagePerClick = Math.max(8, 20 / state.speed);
-    const regenRate = 12 * state.speed; // par seconde
+    const regenRate = 12 * state.speed;
 
     const blob = makeDiv('', {
-      position:'absolute', left:'50%', top:'44%',
-      transform:'translate(-50%,-50%)',
-      width:'160px', height:'130px', borderRadius:'40% 60% 55% 45% / 50% 45% 55% 50%',
-      background:'radial-gradient(ellipse, #cc6600, #884400)',
-      boxShadow:'0 0 30px rgba(200,100,0,0.5)',
-      cursor:'pointer', pointerEvents:'all',
-      transition:'transform 0.05s'
+      position: 'absolute', left: '50%', top: '44%',
+      transform: 'translate(-50%,-50%)',
+      cursor: 'pointer', pointerEvents: 'all',
+      transition: 'transform 0.05s'
     });
-    blob.textContent = '';
+    const blobImg = document.createElement('img');
+    blobImg.src = 'img/eponge.png';
+    blobImg.style.cssText = 'width:160px;height:auto;image-rendering:pixelated;display:block;pointer-events:none;';
+    blob.appendChild(blobImg);
     gameArea.appendChild(blob);
 
     const track = makeDiv('', {
-      position:'absolute', left:'80px', right:'80px', bottom:'50px',
-      height:'16px', background:'rgba(255,255,255,0.06)', borderRadius:'100px'
+      position: 'absolute', left: '80px', right: '80px', bottom: '50px',
+      height: '16px', background: 'rgba(255,255,255,0.06)', borderRadius: '100px'
     });
     const fill = makeDiv('', {
-      height:'100%', width:'100%', borderRadius:'100px',
-      background:'linear-gradient(90deg,#33dd66,#ffe000)',
-      transition:'width 0.1s'
+      height: '100%', width: '100%', borderRadius: '100px',
+      background: 'linear-gradient(90deg,#33dd66,#ffe000)',
+      transition: 'width 0.1s'
     });
     track.appendChild(fill);
     uiLayer.appendChild(track);
 
     const pctLabel = makeDiv('', {
-      position:'absolute', bottom:'72px', left:'50%', transform:'translateX(-50%)',
-      fontFamily:"'Fredoka One',cursive", fontSize:'18px',
-      color:'rgba(255,255,255,0.5)', pointerEvents:'none'
+      position: 'absolute', bottom: '72px', left: '50%', transform: 'translateX(-50%)',
+      fontFamily: "'Fredoka One',cursive", fontSize: '18px',
+      color: 'rgba(255,255,255,0.5)', pointerEvents: 'none'
     });
     uiLayer.appendChild(pctLabel);
 
@@ -6516,21 +6722,25 @@ MINIGAMES.push({
       health = Math.max(0, health - damagePerClick);
       blob.style.transform = 'translate(-50%,-50%) scale(0.92)';
       setTimeout(() => blob.style.transform = 'translate(-50%,-50%) scale(1)', 60);
-      if (health <= 0) { done=true; endMiniGame(true); }
+      if (health <= 0) { done = true; endMiniGame(true); }
     });
 
     let lastTs, raf;
     function loop(ts) {
-      if (!state.active||done) return;
-      const dt = lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
-      health = Math.min(100, health + regenRate*dt);
-      const pct = health/100;
-      fill.style.width = (pct*100)+'%';
-      fill.style.background = pct>0.5 ? 'linear-gradient(90deg,#33dd66,#ffe000)' : 'linear-gradient(90deg,#ff6b35,#ff3cac)';
-      pctLabel.textContent = Math.round(health)+'%';
-      blob.style.opacity = (0.4 + pct*0.6).toString();
-      const scale = 0.6 + pct*0.6;
-      if (!blob.style.transform.includes('0.9')) blob.style.transform = `translate(-50%,-50%) scale(${scale})`;
+      if (!state.active || done) return;
+      const dt = lastTs ? (ts - lastTs) / 1000 : 0.016; lastTs = ts;
+      health = Math.min(100, health + regenRate * dt);
+      const pct = health / 100;
+      fill.style.width = (pct * 100) + '%';
+      fill.style.background = pct > 0.5
+        ? 'linear-gradient(90deg,#33dd66,#ffe000)'
+        : 'linear-gradient(90deg,#ff6b35,#ff3cac)';
+      pctLabel.textContent = Math.round(health) + '%';
+      blobImg.style.opacity = (0.4 + pct * 0.6).toString();
+      const scale = 0.6 + pct * 0.6;
+      if (!blob.style.transform.includes('0.9')) {
+        blob.style.transform = `translate(-50%,-50%) scale(${scale})`;
+      }
       raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
@@ -6540,7 +6750,6 @@ MINIGAMES.push({
 });
 
 // ── MG_K. DOUBLE CLIC ─────────────────────────────────────
-// Cliquer une cible exactement 2 fois, ni plus ni moins
 MINIGAMES.push({
   instruction: 'DOUBLE CLIC EXACTEMENT !',
   color: '#ff6b35',
@@ -6551,30 +6760,30 @@ MINIGAMES.push({
     const WINDOW_MS = Math.max(300, 600/state.speed);
 
     const target = makeDiv('', {
-      position:'absolute', left:'50%', top:'45%',
-      transform:'translate(-50%,-50%)',
-      width:'130px', height:'130px', borderRadius:'50%',
-      background:'radial-gradient(circle at 35% 35%, #ffaa44, #ff6b35)',
-      boxShadow:'0 0 30px rgba(255,107,53,0.6)',
-      cursor:'pointer', pointerEvents:'all',
-      display:'flex', alignItems:'center', justifyContent:'center',
-      fontSize:'48px'
+      position: 'absolute', left: '50%', top: '45%',
+      transform: 'translate(-50%,-50%)',
+      cursor: 'pointer', pointerEvents: 'all',
+      background: 'none', border: 'none'
     });
-    target.textContent = '2️⃣';
+    const targetImg = document.createElement('img');
+    targetImg.src = 'img/rond_2.png';
+    targetImg.style.cssText = 'width:130px;height:130px;image-rendering:pixelated;display:block;pointer-events:none;filter:drop-shadow(0 0 16px rgba(255,107,53,0.7));transition:transform 0.08s,filter 0.08s;';
+    target.appendChild(targetImg);
     uiLayer.appendChild(target);
 
     const counter = makeDiv('', {
-      position:'absolute', top:'24px', left:'50%', transform:'translateX(-50%)',
-      fontFamily:"'Fredoka One',cursive", fontSize:'36px',
-      color:'#ff6b35', textShadow:'0 0 16px rgba(255,107,53,0.6)',
-      pointerEvents:'none'
+      position: 'absolute', top: '50px', left: '50%', transform: 'translateX(-50%)',
+      fontFamily: "'Fredoka One',cursive", fontSize: '36px',
+      color: '#ff6b35', textShadow: '0 0 16px rgba(255,107,53,0.6)',
+      pointerEvents: 'none'
     });
     counter.textContent = '0 clics';
     uiLayer.appendChild(counter);
 
     const hint = makeDiv('', {
-      position:'absolute', bottom:'16px', left:'50%', transform:'translateX(-50%)',
-      fontSize:'12px', color:'rgba(255,255,255,0.3)', pointerEvents:'none', whiteSpace:'nowrap'
+      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
+      fontSize: '12px', color: 'rgba(255,255,255,0.3)',
+      pointerEvents: 'none', whiteSpace: 'nowrap'
     });
     hint.textContent = 'Exactement 2 fois — ni plus ni moins';
     uiLayer.appendChild(hint);
@@ -6584,24 +6793,26 @@ MINIGAMES.push({
     target.addEventListener('click', () => {
       if (done || lockout) return;
       clicks++;
-      counter.textContent = `${clicks} clic${clicks>1?'s':''}`;
-      target.style.transform = 'translate(-50%,-50%) scale(0.88)';
-      setTimeout(() => target.style.transform = 'translate(-50%,-50%) scale(1)', 80);
+      counter.textContent = `${clicks} clic${clicks > 1 ? 's' : ''}`;
+      targetImg.style.transform = 'scale(0.88)';
+      targetImg.style.filter = 'drop-shadow(0 0 24px rgba(255,107,53,1)) brightness(1.3)';
+      setTimeout(() => {
+        targetImg.style.transform = 'scale(1)';
+        targetImg.style.filter = 'drop-shadow(0 0 16px rgba(255,107,53,0.7))';
+      }, 80);
 
       if (clicks === 1) {
-        // Attendre pour voir si un 2ème clic vient
         setTimeout(() => {
           if (done) return;
-          if (clicks === 1) { done=true; endMiniGame(false); } // trop lent
+          if (clicks === 1) { done = true; endMiniGame(false); }
         }, WINDOW_MS * 2);
       } else if (clicks === 2) {
         lockout = true;
-        // Attendre pour voir si un 3ème clic parasite arrive
         setTimeout(() => {
-          if (!done) { done=true; endMiniGame(true); }
+          if (!done) { done = true; endMiniGame(true); }
         }, WINDOW_MS);
       } else if (clicks > 2) {
-        done=true; endMiniGame(false);
+        done = true; endMiniGame(false);
       }
     });
 
@@ -6610,7 +6821,6 @@ MINIGAMES.push({
 });
 
 // ── MG_L. TRAJECTOIRE ─────────────────────────────────────
-// Prédire où atterrit une balle hors-écran, cliquer le bon endroit
 MINIGAMES.push({
   instruction: 'OÙ VA-T-ELLE ATTERRIR ?',
   color: '#ffe000',
@@ -6618,16 +6828,12 @@ MINIGAMES.push({
   init() {
     let done = false;
 
-    // Trajectoire parabolique
     const startX = 30 + Math.random()*100;
     const startY = GAME_H - 60;
     const vx = 80 + Math.random()*80;
     const vy = -(200 + Math.random()*120);
     const gravity = 300;
 
-    // Calculer point d'atterrissage réel
-    // y = startY + vy*t + 0.5*gravity*t² = GAME_H → trouver t
-    // 0.5*gravity*t² + vy*t + (startY-GAME_H) = 0
     const a = 0.5*gravity, b2 = vy, c2 = startY-GAME_H;
     const disc = b2*b2 - 4*a*c2;
     const t = (-b2 + Math.sqrt(disc))/(2*a);
@@ -6638,56 +6844,70 @@ MINIGAMES.push({
     svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    const ballEl = makeSVGEl('circle',{r:12,fill:'radial-gradient',cx:startX,cy:startY});
-    // Gradient dans defs
-    const defs=makeSVGEl('defs',{});
-    const grad=makeSVGEl('radialGradient',{id:'ballGY',cx:'35%',cy:'35%',r:'60%'});
-    const s1=makeSVGEl('stop',{offset:'0%','stop-color':'#fff'});
-    const s2=makeSVGEl('stop',{offset:'100%','stop-color':'#ffe000'});
-    grad.appendChild(s1);grad.appendChild(s2);defs.appendChild(grad);
-    ballEl.setAttribute('fill','url(#ballGY)');
-    ballEl.setAttribute('filter','drop-shadow(0 0 6px rgba(255,224,0,0.8))');
-    svg.appendChild(defs);svg.appendChild(ballEl);
+    // ── Objet lancé : chockbar.png ────────────────────────
+    const ITEM_W = 72, ITEM_H = 72;
+    const ballEl = document.createElementNS('http://www.w3.org/2000/svg','image');
+    ballEl.setAttribute('href', 'img/chockbar.png');
+    ballEl.setAttribute('width',  ITEM_W);
+    ballEl.setAttribute('height', ITEM_H);
+    ballEl.setAttribute('x', startX - ITEM_W/2);
+    ballEl.setAttribute('y', startY - ITEM_H/2);
+    ballEl.style.imageRendering = 'pixelated';
+    ballEl.style.filter = 'drop-shadow(0 0 6px rgba(255,224,0,0.8))';
+    svg.appendChild(ballEl);
 
-    // Marqueur de prédiction
-    const markerEl = makeSVGEl('line',{stroke:'rgba(255,255,255,0.4)','stroke-width':'2','stroke-dasharray':'6,4',x1:0,y1:0,x2:0,y2:0,opacity:'0'});
-    svg.appendChild(markerEl);
+    // ── Objet révélé à l'atterrissage : happy.png ─────────
+    const HAPPY_W = 64, HAPPY_H = 64;
+    const happyEl = document.createElementNS('http://www.w3.org/2000/svg','image');
+    happyEl.setAttribute('href', 'img/happy.png');
+    happyEl.setAttribute('width',  HAPPY_W);
+    happyEl.setAttribute('height', HAPPY_H);
+    happyEl.setAttribute('x', landX - HAPPY_W/2);
+    happyEl.setAttribute('y', GAME_H - 20 - HAPPY_H);
+    happyEl.style.imageRendering = 'pixelated';
+    happyEl.setAttribute('opacity', '0');
+    svg.appendChild(happyEl);
 
     // Zone de clic (bas de l'écran)
     const clickZone = makeDiv('', {
-      position:'absolute', left:'0', right:'0', bottom:'0', height:'60px',
-      cursor:'crosshair', pointerEvents:'all',
-      background:'rgba(255,255,255,0.02)',
-      borderTop:'1px solid rgba(255,255,255,0.06)'
+      position: 'absolute', left: '0', right: '0', bottom: '0', height: '60px',
+      cursor: 'crosshair', pointerEvents: 'none',
+      background: 'rgba(255,255,255,0.02)',
+      borderTop: '1px solid rgba(255,255,255,0.06)'
     });
     gameArea.appendChild(clickZone);
 
     const hint = makeDiv('', {
-      position:'absolute', bottom:'16px', left:'50%', transform:'translateX(-50%)',
-      fontSize:'12px', color:'rgba(255,255,255,0.35)', pointerEvents:'none', whiteSpace:'nowrap'
+      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
+      fontSize: '12px', color: 'rgba(255,255,255,0.35)',
+      pointerEvents: 'none', whiteSpace: 'nowrap'
     });
-    hint.textContent = 'Clique où la balle va toucher le sol';
+    hint.textContent = 'Clique où la chockbar va toucher le sol';
     uiLayer.appendChild(hint);
 
-    // Animer la balle (disparaît à mi-chemin)
     let elapsed = 0, raf, lastTs;
-    const hideAt = t * 0.55; // cacher à 55% de la trajectoire
+    const hideAt = t * 0.55;
     let hidden = false;
 
     function loop(ts) {
-      if (!state.active||done) return;
-      const dt = lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
+      if (!state.active || done) return;
+      const dt = lastTs ? (ts-lastTs)/1000 : 0.016; lastTs = ts;
       elapsed += dt;
+
       const bx = startX + vx*elapsed;
       const by = startY + vy*elapsed + 0.5*gravity*elapsed*elapsed;
-      ballEl.setAttribute('cx', bx); ballEl.setAttribute('cy', by);
+
+      const angle = Math.atan2(vy + gravity*elapsed, vx) * (180/Math.PI);
+      ballEl.setAttribute('transform', `rotate(${angle}, ${bx}, ${by})`);
+      ballEl.setAttribute('x', bx - ITEM_W/2);
+      ballEl.setAttribute('y', by - ITEM_H/2);
 
       if (!hidden && elapsed >= hideAt) {
         hidden = true;
-        ballEl.setAttribute('opacity','0');
-        markerEl.setAttribute('opacity','0');
+        ballEl.setAttribute('opacity', '0');
         clickZone.style.pointerEvents = 'all';
       }
+
       raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
@@ -6696,16 +6916,26 @@ MINIGAMES.push({
       if (done || !state.active) return;
       done = true;
       cancelAnimationFrame(raf);
+
       const rect = clickZone.getBoundingClientRect();
       const clickX = e.clientX - rect.left;
       const tolerance = Math.max(30, 60/state.speed);
       const ok = Math.abs(clickX - landX) < tolerance;
 
-      // Montrer le bon endroit
-      const marker = makeSVGEl('line',{x1:landX,y1:GAME_H-60,x2:landX,y2:GAME_H,stroke:ok?'#00f5d4':'#ff3cac','stroke-width':'4','stroke-linecap':'round'});
+      // Révéler happy.png
+      happyEl.setAttribute('opacity', '1');
+      happyEl.style.filter = ok
+        ? 'drop-shadow(0 0 12px rgba(0,245,212,1))'
+        : 'drop-shadow(0 0 12px rgba(255,60,172,1))';
+
+      // Petit trait de 20px seulement
+      const marker = makeSVGEl('line', {
+        x1: landX, y1: GAME_H - 10,
+        x2: landX, y2: GAME_H - 30,
+        stroke: ok ? '#00f5d4' : '#ff3cac',
+        'stroke-width': '3', 'stroke-linecap': 'round'
+      });
       svg.appendChild(marker);
-      ballEl.setAttribute('cx',landX); ballEl.setAttribute('cy',GAME_H-10);
-      ballEl.setAttribute('opacity','0.8');
 
       setTimeout(() => endMiniGame(ok), 400);
     });
@@ -6715,7 +6945,6 @@ MINIGAMES.push({
 });
 
 // ── MG_M. PONG SOLO ───────────────────────────────────────
-// Rebondir une balle contre le mur du fond sans la rater
 MINIGAMES.push({
   instruction: 'NE RATE PAS !',
   color: '#00f5d4',
@@ -6736,9 +6965,19 @@ MINIGAMES.push({
     gameArea.appendChild(svg);
 
     const wallEl = makeSVGEl('rect',{x:0,y:0,width:W,height:10,fill:'rgba(0,245,212,0.3)',rx:0});
-    const padEl = makeSVGEl('rect',{width:PAD_W,height:PAD_H,rx:6,fill:'#a259ff',filter:'drop-shadow(0 0 8px rgba(162,89,255,0.7))'});
-    const ballEl = makeSVGEl('circle',{r:BALL_R,fill:'#00f5d4',filter:'drop-shadow(0 0 8px rgba(0,245,212,0.8))'});
-    svg.appendChild(wallEl); svg.appendChild(padEl); svg.appendChild(ballEl);
+    const padEl  = makeSVGEl('rect',{width:PAD_W,height:PAD_H,rx:6,fill:'#a259ff',filter:'drop-shadow(0 0 8px rgba(162,89,255,0.7))'});
+    svg.appendChild(wallEl);
+    svg.appendChild(padEl);
+
+    // balle.png en SVG image
+    const BALL_SIZE = 24;
+    const ballEl = document.createElementNS('http://www.w3.org/2000/svg','image');
+    ballEl.setAttribute('href',   'img/balle.png');
+    ballEl.setAttribute('width',  BALL_SIZE);
+    ballEl.setAttribute('height', BALL_SIZE);
+    ballEl.style.imageRendering = 'pixelated';
+    ballEl.style.filter = 'drop-shadow(0 0 8px rgba(0,245,212,0.8))';
+    svg.appendChild(ballEl);
 
     const scoreEl = makeDiv('',{
       position:'absolute',top:'20px',left:'50%',transform:'translateX(-50%)',
@@ -6765,7 +7004,11 @@ MINIGAMES.push({
       bx+=vx*dt; by+=vy*dt;
       if(bx<BALL_R){bx=BALL_R;vx=Math.abs(vx);}
       if(bx>W-BALL_R){bx=W-BALL_R;vx=-Math.abs(vx);}
-      if(by<BALL_R+10){by=BALL_R+10;vy=Math.abs(vy); wallEl.setAttribute('fill','rgba(0,245,212,0.8)'); setTimeout(()=>wallEl.setAttribute('fill','rgba(0,245,212,0.3)'),80);}
+      if(by<BALL_R+10){
+        by=BALL_R+10; vy=Math.abs(vy);
+        wallEl.setAttribute('fill','rgba(0,245,212,0.8)');
+        setTimeout(()=>wallEl.setAttribute('fill','rgba(0,245,212,0.3)'),80);
+      }
 
       const padY=GAME_H-50;
       if(by>padY-BALL_R&&by<padY+PAD_H&&bx>padX-PAD_W/2&&bx<padX+PAD_W/2){
@@ -6778,7 +7021,10 @@ MINIGAMES.push({
       if(by>GAME_H+20){done=true;endMiniGame(false);return;}
 
       padEl.setAttribute('x',padX-PAD_W/2); padEl.setAttribute('y',GAME_H-50);
-      ballEl.setAttribute('cx',bx); ballEl.setAttribute('cy',by);
+      // centrer l'image sur bx/by
+      ballEl.setAttribute('x', bx - BALL_SIZE/2);
+      ballEl.setAttribute('y', by - BALL_SIZE/2);
+
       raf=requestAnimationFrame(loop);
     }
     raf=requestAnimationFrame(loop);
@@ -6786,60 +7032,7 @@ MINIGAMES.push({
   }
 });
 
-// ── MG_N. MORSE ───────────────────────────────────────────
-// Reconnaître une lettre morse (3-4 lettres simples)
-MINIGAMES.push({
-  instruction: 'DÉCODE LE MORSE !',
-  color: '#ffe000',
-  duration: 999,
-  init() {
-    let done = false;
-    const morseMap = {'A':'·−','E':'·','I':'··','O':'−−−','S':'···','T':'−','M':'−−','N':'−·'};
-    const letters = Object.keys(morseMap);
-    const correct = letters[Math.floor(Math.random()*letters.length)];
-    const choices = [correct];
-    const used = new Set([correct]);
-    while(choices.length<4){ const r=letters[Math.floor(Math.random()*letters.length)]; if(!used.has(r)){used.add(r);choices.push(r);} }
-    for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
-
-    const morseDisplay = makeDiv('',{
-      position:'absolute',left:'50%',top:'35%',transform:'translate(-50%,-50%)',
-      fontFamily:"'Fredoka One',cursive",fontSize:'52px',
-      color:'#ffe000',textShadow:'0 0 20px rgba(255,224,0,0.7)',
-      letterSpacing:'8px',pointerEvents:'none'
-    });
-    morseDisplay.textContent = morseMap[correct];
-    uiLayer.appendChild(morseDisplay);
-
-    const hint=makeDiv('',{position:'absolute',bottom:'16px',left:'50%',transform:'translateX(-50%)',fontSize:'11px',color:'rgba(255,255,255,0.25)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='· = point  − = tiret';
-    uiLayer.appendChild(hint);
-
-    choices.forEach((ch,i)=>{
-      const btn=makeDiv('num-btn',{
-        width:'90px',height:'70px',
-        left:px(50+i*120),top:'55%',
-        transform:'translateY(-50%)',
-        fontSize:'36px',fontFamily:"'Fredoka One',cursive"
-      });
-      btn.textContent=ch;
-      uiLayer.appendChild(btn);
-      btn.addEventListener('click',()=>{
-        if(done||!state.active) return;
-        done=true;
-        endMiniGame(ch===correct);
-      });
-    });
-
-    stopTimer();
-    startTimer(Math.max(3,5/state.speed),()=>{if(state.active&&!done)endMiniGame(false);});
-
-    return{cleanup(){}};
-  }
-});
-
 // ── MG_O. SAUTE PAR-DESSUS ────────────────────────────────
-// Runner latéral, sauter par-dessus les obstacles
 MINIGAMES.push({
   instruction: 'SAUTE !',
   color: '#33dd66',
@@ -6847,33 +7040,40 @@ MINIGAMES.push({
   init() {
     let done = false;
     const GROUND = GAME_H - 80;
-    const PLAYER_W = 32, PLAYER_H = 36;
+    const PLAYER_W = 60, PLAYER_H = 60;
+    const OBS_W = 36, OBS_H = 40;
     let py = GROUND - PLAYER_H;
     let vy2 = 0;
     const gravity = 700;
     const jumpPower = -320;
     let grounded = true;
-    let survived = false;
 
     const obstacles = [];
     let lastSpawn = 0;
     const spawnInterval = Math.max(900, 1500/state.speed);
 
+    // Sol
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('width',W); svg.setAttribute('height',GAME_H);
     svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    // Sol
     const ground = makeSVGEl('rect',{x:0,y:GROUND,width:W,height:4,fill:'rgba(51,221,102,0.3)',rx:2});
     svg.appendChild(ground);
 
-    // Joueur
-    const playerEl = makeSVGEl('rect',{width:PLAYER_W,height:PLAYER_H,rx:6,fill:'#33dd66',filter:'drop-shadow(0 0 8px rgba(51,221,102,0.7))',x:80,y:py});
-    svg.appendChild(playerEl);
+    // Joueur — chockbar.png
+    const playerImg = document.createElement('img');
+    playerImg.src = 'img/chockbar.png';
+    playerImg.style.cssText = `position:absolute;width:${PLAYER_W}px;height:${PLAYER_H}px;image-rendering:pixelated;pointer-events:none;left:${px(80)};top:${px(py)};`;
+    gameArea.appendChild(playerImg);
 
-    const hint=makeDiv('',{position:'absolute',bottom:'16px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='ESPACE ou CLIC pour sauter';
+    const hint = makeDiv('', {
+      position:'absolute', bottom:'16px', left:'50%',
+      transform:'translateX(-50%)',
+      fontSize:'12px', color:'rgba(255,255,255,0.3)',
+      pointerEvents:'none', whiteSpace:'nowrap'
+    });
+    hint.textContent = 'ESPACE ou CLIC pour sauter';
     uiLayer.appendChild(hint);
 
     function jump() {
@@ -6882,93 +7082,113 @@ MINIGAMES.push({
     }
 
     gameArea.addEventListener('click', jump);
-    document.addEventListener('keydown', function kd(e){
-      if(e.code==='Space'){jump();}
+    document.addEventListener('keydown', function kd(e) {
+      if (e.code === 'Space') jump();
     });
 
-    setTimeout(()=>{ if(!done&&state.active){survived=true;done=true;endMiniGame(true);} }, 5500/state.speed);
+    setTimeout(() => {
+      if (!done && state.active) { done=true; endMiniGame(true); }
+    }, 5500/state.speed);
 
-    let lastTs,raf;
-    function loop(ts){
-      if(!state.active||done) return;
-      const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
+    let lastTs, raf;
+    function loop(ts) {
+      if (!state.active || done) return;
+      const dt = lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
 
-      vy2+=gravity*dt;
-      py+=vy2*dt;
-      if(py>=GROUND-PLAYER_H){py=GROUND-PLAYER_H;vy2=0;grounded=true;}
-      playerEl.setAttribute('y',py);
+      vy2 += gravity * dt;
+      py  += vy2 * dt;
+      if (py >= GROUND - PLAYER_H) { py = GROUND - PLAYER_H; vy2 = 0; grounded = true; }
+      playerImg.style.top = px(py);
 
-      // Spawn obstacle
-      if(ts-lastSpawn>spawnInterval){
-        lastSpawn=ts;
-        const h=20+Math.random()*40;
-        const obs=makeSVGEl('rect',{x:W,y:GROUND-h,width:20,height:h,rx:4,fill:'rgba(255,60,172,0.8)',filter:'drop-shadow(0 0 6px rgba(255,60,172,0.5))'});
-        svg.appendChild(obs);
-        obstacles.push({el:obs,x:W,h});
+      // Spawn obstacle pic.png
+      if (ts - lastSpawn > spawnInterval) {
+        lastSpawn = ts;
+        const obsImg = document.createElement('img');
+        obsImg.src = 'img/pic.png';
+        obsImg.style.cssText = `position:absolute;width:${OBS_W}px;height:${OBS_H}px;image-rendering:pixelated;pointer-events:none;left:${px(W)};top:${px(GROUND - OBS_H)};`;
+        gameArea.appendChild(obsImg);
+        obstacles.push({ el: obsImg, x: W });
       }
 
-      // Move obstacles + collision
-      const obsSpeed=220*state.speed;
-      for(let i=obstacles.length-1;i>=0;i--){
-        const o=obstacles[i];
-        o.x-=obsSpeed*dt;
-        o.el.setAttribute('x',o.x);
-        if(o.x<-30){o.el.remove();obstacles.splice(i,1);continue;}
-        if(o.x<80+PLAYER_W&&o.x+20>80&&py+PLAYER_H>GROUND-o.h){
-          done=true;endMiniGame(false);return;
+      // Déplacer obstacles + collision
+      const obsSpeed = 220 * state.speed;
+      for (let i = obstacles.length-1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.x -= obsSpeed * dt;
+        o.el.style.left = px(o.x);
+
+        if (o.x < -OBS_W) { o.el.remove(); obstacles.splice(i,1); continue; }
+
+        // Collision
+        if (o.x < 80 + PLAYER_W - 6 && o.x + OBS_W > 80 + 6 && py + PLAYER_H > GROUND - OBS_H + 6) {
+          done = true; endMiniGame(false); return;
         }
       }
-      raf=requestAnimationFrame(loop);
+
+      raf = requestAnimationFrame(loop);
     }
-    raf=requestAnimationFrame(loop);
-    return{cleanup(){cancelAnimationFrame(raf);gameArea.removeEventListener('click',jump);obstacles.forEach(o=>o.el.remove());}};
+    raf = requestAnimationFrame(loop);
+
+    return { cleanup() {
+      cancelAnimationFrame(raf);
+      gameArea.removeEventListener('click', jump);
+      obstacles.forEach(o => o.el.remove());
+    }};
   }
 });
 
 // ── MG_P. TROUVE L'IMPOSTEUR ──────────────────────────────
-// Parmi des émojis identiques, un seul est légèrement différent
 MINIGAMES.push({
   instruction: 'TROUVE L\'IMPOSTEUR !',
   color: '#ff3cac',
   duration: 4,
   init() {
     let done = false;
-    const groups = [['😀','😃'],['🐱','🐈'],['⭐','🌟'],['🍎','🍏'],['🔵','🔷'],['❤️','🧡'],['🌙','⭐'],['🎮','🕹️']];
-    const group = groups[Math.floor(Math.random()*groups.length)];
-    const mainEmoji = group[0];
-    const oddEmoji  = group[1];
+    const groups = [
+      { main:'img/bullet_bleu.png', odd:'img/bullet_cyan.png' },
+      { main:'img/heart.png',       odd:'img/heart_orange.png' },
+      { main:'img/pomme.png',       odd:'img/pomme_verte.png' },
+    ];
+    const group = groups[Math.floor(Math.random() * groups.length)];
 
     const gridSize = Math.min(3 + Math.round(state.speed * 0.5), 5);
     const total = gridSize * gridSize;
-    const oddIdx = Math.floor(Math.random()*total);
-    const CELL = Math.min(70, Math.floor((W-40) / gridSize));
-    const OX = (W - gridSize*CELL)/2;
-    const OY = (GAME_H - gridSize*CELL)/2 - 10;
+    const oddIdx = Math.floor(Math.random() * total);
+    const CELL = Math.min(70, Math.floor((W - 40) / gridSize));
+    const OX = (W - gridSize * CELL) / 2;
+    const OY = (GAME_H - gridSize * CELL) / 2 - 10;
 
-    for(let i=0;i<total;i++){
-      const c=i%gridSize, r=Math.floor(i/gridSize);
-      const isOdd = i===oddIdx;
-      const btn = makeDiv('',{
+    for (let i = 0; i < total; i++) {
+      const c = i % gridSize, r = Math.floor(i / gridSize);
+      const isOdd = i === oddIdx;
+
+      const btn = makeDiv('', {
         position:'absolute',
-        width:px(CELL-6),height:px(CELL-6),
-        left:px(OX+c*CELL+3),top:px(OY+r*CELL+3),
+        width: px(CELL - 6), height: px(CELL - 6),
+        left: px(OX + c * CELL + 3), top: px(OY + r * CELL + 3),
         background:'rgba(255,255,255,0.04)',
         border:'1px solid rgba(255,255,255,0.08)',
         borderRadius:'10px',
-        display:'flex',alignItems:'center',justifyContent:'center',
-        fontSize:px(CELL*0.45),
-        cursor:'pointer',pointerEvents:'all',
+        display:'flex', alignItems:'center', justifyContent:'center',
+        cursor:'pointer', pointerEvents:'all',
         transition:'transform 0.1s, background 0.1s'
       });
-      btn.textContent = isOdd ? oddEmoji : mainEmoji;
-      btn.addEventListener('click',()=>{
-        if(done||!state.active) return;
-        done=true; endMiniGame(isOdd);
+
+      const img = document.createElement('img');
+      img.src = isOdd ? group.odd : group.main;
+      img.style.cssText = `width:${CELL * 0.6}px;height:${CELL * 0.6}px;image-rendering:pixelated;pointer-events:none;`;
+      btn.appendChild(img);
+
+      btn.addEventListener('mouseover', () => btn.style.background = 'rgba(255,255,255,0.1)');
+      btn.addEventListener('mouseout',  () => btn.style.background = 'rgba(255,255,255,0.04)');
+      btn.addEventListener('click', () => {
+        if (done || !state.active) return;
+        done = true; endMiniGame(isOdd);
       });
       uiLayer.appendChild(btn);
     }
 
-    return{cleanup(){}};
+    return { cleanup(){} };
   }
 });
 
@@ -7077,14 +7297,14 @@ MINIGAMES.push({
     const clicked=[];
 
     // Afficher le mot cible
-    const wordLabel=makeDiv('',{
-      position:'absolute',top:'16px',left:'50%',transform:'translateX(-50%)',
-      fontFamily:"'Fredoka One',cursive",fontSize:'18px',
-      color:'#a259ff',textShadow:'0 0 12px rgba(162,89,255,0.6)',
-      letterSpacing:'4px',pointerEvents:'none'
-    });
-    wordLabel.textContent=`→ ${word}`;
-    uiLayer.appendChild(wordLabel);
+    const wordLabel = makeDiv('', {
+  position:'absolute', bottom:'20px', left:'50%', transform:'translateX(-50%)',
+  fontFamily:"'Fredoka One',cursive", fontSize:'18px',
+  color:'#a259ff', textShadow:'0 0 12px rgba(162,89,255,0.6)',
+  letterSpacing:'4px', pointerEvents:'none'
+});
+wordLabel.textContent = `→ ${word}`;
+uiLayer.appendChild(wordLabel);
 
     for(let r=0;r<GRID_SIZE;r++) for(let c=0;c<GRID_SIZE;c++){
       const letter=grid[r][c];
@@ -7147,7 +7367,7 @@ MINIGAMES.push({
       transition:'transform 0.12s',
       transform:'rotate(0deg)'
     });
-    arrow.textContent='🔑';
+    arrow.innerHTML = '<img src="img/key.png" style="width:80px;height:auto;image-rendering:pixelated;">';
     container.appendChild(arrow);
     uiLayer.appendChild(container);
 
@@ -7160,7 +7380,7 @@ MINIGAMES.push({
       fontSize:'48px',lineHeight:'1',
       transform:`rotate(${target}deg)`
     });
-    targetArrow.textContent='🔑';
+    targetArrow.innerHTML = '<img src="img/key.png" style="width:48px;height:auto;image-rendering:pixelated;">';
     const targetLabel=makeDiv('',{
       fontFamily:"'Fredoka One',cursive",fontSize:'11px',
       color:'rgba(255,255,255,0.35)'
@@ -7361,35 +7581,52 @@ MINIGAMES.push({
     svg.style.cssText='position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    // Zone cible
-    const goalEl=makeSVGEl('circle',{cx:goalX,cy:goalY,r:goalR,fill:'rgba(255,60,172,0.15)',stroke:'#ff3cac','stroke-width':'2','stroke-dasharray':'6,4'});
+    // Zone cible (receptacle_pink.png)
+    const goalEl = document.createElementNS('http://www.w3.org/2000/svg','image');
+    goalEl.setAttribute('href','img/receptacle_pink.png');
+    goalEl.setAttribute('width', goalR*2);
+    goalEl.setAttribute('height', goalR*2);
+    goalEl.setAttribute('x', goalX - goalR);
+    goalEl.setAttribute('y', goalY - goalR);
+    goalEl.style.imageRendering = 'pixelated';
     svg.appendChild(goalEl);
-    const goalTxt=makeSVGEl('text',{x:goalX,y:goalY+6,'text-anchor':'middle',fill:'rgba(255,60,172,0.8)','font-size':'20'});
-    goalTxt.textContent='🎯';
-    svg.appendChild(goalTxt);
 
-    // Curseur magnétique
-    let mx=W/2,my=GAME_H/2;
-    const cursorEl=makeSVGEl('circle',{r:20,fill:'rgba(255,255,255,0.1)',stroke:'rgba(255,255,255,0.4)','stroke-width':'2',filter:'drop-shadow(0 0 8px white)'});
-    const cursorTxt=makeSVGEl('text',{x:0,y:6,'text-anchor':'middle',fill:'white','font-size':'16'});
-    cursorTxt.textContent='🧲';
-    svg.appendChild(cursorEl);svg.appendChild(cursorTxt);
+    // Curseur magnétique (aimant.png)
+    const cursorEl = document.createElementNS('http://www.w3.org/2000/svg','image');
+    cursorEl.setAttribute('href','img/aimant.png');
+    cursorEl.setAttribute('width','44');
+    cursorEl.setAttribute('height','44');
+    cursorEl.style.imageRendering = 'pixelated';
+    cursorEl.style.filter = 'drop-shadow(0 0 8px white)';
+    svg.appendChild(cursorEl);
 
+    // Boules (bullet_pink.png)
     for(let i=0;i<count;i++){
-      balls.push({x:60+Math.random()*120,y:80+Math.random()*(GAME_H-160),vx:0,vy:0,inGoal:false,locked:false,
-        el:makeSVGEl('circle',{r:12,fill:'url(#ballMag)',filter:'drop-shadow(0 0 6px rgba(255,60,172,0.6))'})});
+      const imgEl = document.createElementNS('http://www.w3.org/2000/svg','image');
+      imgEl.setAttribute('href','img/bullet_pink.png');
+      imgEl.setAttribute('width','24');
+      imgEl.setAttribute('height','24');
+      imgEl.style.imageRendering = 'pixelated';
+      imgEl.style.filter = 'drop-shadow(0 0 6px rgba(255,60,172,0.6))';
+      svg.insertBefore(imgEl, cursorEl);
+      balls.push({
+        x: 60+Math.random()*120,
+        y: 80+Math.random()*(GAME_H-160),
+        vx: 0, vy: 0,
+        inGoal: false, locked: false,
+        el: imgEl
+      });
     }
-    const defs=makeSVGEl('defs',{});
-    const grad=makeSVGEl('radialGradient',{id:'ballMag',cx:'35%',cy:'35%',r:'60%'});
-    const s1=makeSVGEl('stop',{offset:'0%','stop-color':'#ffaacc'});
-    const s2=makeSVGEl('stop',{offset:'100%','stop-color':'#ff3cac'});
-    grad.appendChild(s1);grad.appendChild(s2);defs.appendChild(grad);
-    svg.insertBefore(defs,goalEl);
-    balls.forEach(b=>svg.appendChild(b.el));
 
     const scoreEl=makeDiv('',{position:'absolute',top:'20px',left:'50%',transform:'translateX(-50%)',fontFamily:"'Fredoka One',cursive",fontSize:'20px',color:'#ff3cac',pointerEvents:'none'});
     scoreEl.textContent=`0/${count}`;
     uiLayer.appendChild(scoreEl);
+
+    const hint=makeDiv('',{position:'absolute',bottom:'16px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
+    hint.textContent='Déplace la souris pour guider les billes vers la cible';
+    uiLayer.appendChild(hint);
+
+    let mx=W/2, my=GAME_H/2;
 
     function onMouseMove(e){
       const rect=gameArea.getBoundingClientRect();
@@ -7402,8 +7639,9 @@ MINIGAMES.push({
       if(!state.active||done) return;
       const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
 
-      cursorEl.setAttribute('cx',mx); cursorEl.setAttribute('cy',my);
-      cursorTxt.setAttribute('x',mx); cursorTxt.setAttribute('y',my+6);
+      // Déplacer le curseur aimant
+      cursorEl.setAttribute('x', mx - 22);
+      cursorEl.setAttribute('y', my - 22);
 
       inGoalCount=0;
       balls.forEach(b=>{
@@ -7414,21 +7652,25 @@ MINIGAMES.push({
           b.x = goalX; b.y = goalY;
           inGoalCount++;
         } else {
-          // Hors zone : aimant fort
+          // Aimant fort
           const dx=mx-b.x,dy=my-b.y;
           const dist=Math.max(1,Math.hypot(dx,dy));
-          const force=Math.min(8000,120000/(dist*dist));
+          const force=Math.min(20000,600000/(dist*dist));
           b.vx+=dx/dist*force*dt; b.vy+=dy/dist*force*dt;
           b.vx*=0.94; b.vy*=0.94;
           b.x+=b.vx*dt; b.y+=b.vy*dt;
           b.x=Math.max(12,Math.min(W-12,b.x));
           b.y=Math.max(12,Math.min(GAME_H-12,b.y));
         }
-        b.el.setAttribute('cx',b.x); b.el.setAttribute('cy',b.y);
+        b.el.setAttribute('x', b.x - 12);
+        b.el.setAttribute('y', b.y - 12);
       });
 
       scoreEl.textContent=`${inGoalCount}/${count}`;
-      goalEl.setAttribute('fill',inGoalCount===count?'rgba(255,60,172,0.4)':'rgba(255,60,172,0.15)');
+      goalEl.style.filter = inGoalCount===count
+        ? 'drop-shadow(0 0 12px rgba(255,60,172,0.9)) brightness(1.3)'
+        : 'none';
+
       if(inGoalCount>=count){done=true;endMiniGame(true);return;}
       raf=requestAnimationFrame(loop);
     }
@@ -7898,106 +8140,6 @@ MINIGAMES.push({
   }
 });
 
-// ── MG_CC. PÊCHE ──────────────────────────────────────────
-// Un hameçon descend/monte, attraper les poissons pas les bombes
-MINIGAMES.push({
-  instruction: 'PÊCHE LES POISSONS !',
-  color: '#3388ff',
-  duration: 6,
-  init() {
-    let done=false;
-    let score=0;
-    const needed=Math.max(2,Math.round(state.speed*1.5));
-    let hookY=60;
-    let hookVY=100;
-    let retracting=false;
-
-    const fish=[];
-    const FISH_W=40;
-
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('width',W);svg.setAttribute('height',GAME_H);
-    svg.style.cssText='position:absolute;top:0;left:0;pointer-events:none;';
-    gameArea.appendChild(svg);
-
-    // Eau
-    const water=makeSVGEl('rect',{x:0,y:GAME_H*0.45,width:W,height:GAME_H,fill:'rgba(0,100,200,0.15)'});
-    svg.appendChild(water);
-
-    // Canne et fil
-    const rodEl=makeSVGEl('line',{x1:W/2,y1:20,x2:W/2,y2:hookY,stroke:'rgba(255,255,255,0.4)','stroke-width':'2'});
-    const hookEl=makeSVGEl('text',{x:W/2,y:hookY,'font-size':'20','text-anchor':'middle'});
-    hookEl.textContent='🎣';
-    svg.appendChild(rodEl);svg.appendChild(hookEl);
-
-    // Score
-    const scoreEl=makeDiv('',{position:'absolute',top:'16px',left:'50%',transform:'translateX(-50%)',fontFamily:"'Fredoka One',cursive",fontSize:'22px',color:'#3388ff',textShadow:'0 0 12px rgba(51,136,255,0.6)',pointerEvents:'none'});
-    scoreEl.textContent=`0/${needed}`;
-    uiLayer.appendChild(scoreEl);
-
-    const hint=makeDiv('',{position:'absolute',bottom:'16px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='ESPACE ou CLIC pour remonter l\'hameçon';
-    uiLayer.appendChild(hint);
-
-    // Spawn poissons/bombes
-    function spawnFish(){
-      if(done||!state.active) return;
-      const isBomb=Math.random()<0.3;
-      const y=GAME_H*0.5+Math.random()*(GAME_H*0.4);
-      const dir=Math.random()>0.5?1:-1;
-      const spd=40+Math.random()*60*state.speed;
-      const el=makeSVGEl('text',{'font-size':'28','text-anchor':'middle',y:y});
-      el.textContent=isBomb?'💣':'🐟';
-      svg.insertBefore(el,hookEl);
-      fish.push({el,x:dir>0?-30:W+30,y,vx:dir*spd,isBomb});
-    }
-
-    let spawnTimer=0;
-    let lastTs,raf;
-    function loop(ts){
-      if(!state.active||done) return;
-      const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
-
-      // Hameçon
-      if(!retracting){
-        hookVY=80*state.speed;
-        hookY+=hookVY*dt;
-        if(hookY>GAME_H-40){retracting=true;}
-      } else {
-        hookY-=200*dt;
-        if(hookY<60){hookY=60;retracting=false;}
-      }
-      rodEl.setAttribute('y2',hookY); hookEl.setAttribute('y',hookY);
-
-      // Hameçon manuel
-      if(keys['Space']||keys['ArrowUp']||keys['KeyW']) {hookY=Math.max(60,hookY-300*dt);}
-
-      // Poissons
-      spawnTimer+=dt;
-      if(spawnTimer>Math.max(0.8,1.5/state.speed)){spawnTimer=0;spawnFish();}
-
-      for(let i=fish.length-1;i>=0;i--){
-        const f=fish[i];
-        f.x+=f.vx*dt;
-        f.el.setAttribute('x',f.x);
-        if(f.x<-50||f.x>W+50){f.el.remove();fish.splice(i,1);continue;}
-        if(Math.hypot(f.x-W/2,f.y-hookY)<25){
-          f.el.remove();fish.splice(i,1);
-          if(f.isBomb){done=true;endMiniGame(false);return;}
-          score++;scoreEl.textContent=`${score}/${needed}`;
-          if(score>=needed){done=true;endMiniGame(true);return;}
-          retracting=true;
-        }
-      }
-      raf=requestAnimationFrame(loop);
-    }
-    raf=requestAnimationFrame(loop);
-
-    gameArea.addEventListener('click',()=>{if(!done&&state.active)retracting=true;});
-
-    return{cleanup(){cancelAnimationFrame(raf);fish.forEach(f=>{if(f.el.parentNode)f.el.remove();});}};
-  }
-});
 
 // ── MG_95. JONGLAGE ──────────────────────────────────────
 // Garder 3 balles en l'air en les cliquant avant qu'elles tombent
@@ -8023,34 +8165,21 @@ MINIGAMES.push({
     scoreEl.textContent = `Prépare-toi...`;
     uiLayer.appendChild(scoreEl);
 
-    const COLORS2 = ['#ff3cac','#00f5d4','#ffe000','#a259ff','#33dd66'];
     const GRAVITY2 = 180 * state.speed;
 
     function spawnBall(i) {
       const x = 80 + (i / (ballCount - 1 || 1)) * (W - 160) + (Math.random() - 0.5) * 40;
 
-      const el = makeDiv('', {
-        position: 'absolute',
-        width: '44px',
-        height: '44px',
-        borderRadius: '50%',
-        background: `radial-gradient(circle at 35% 35%, white 0%, ${COLORS2[i % COLORS2.length]} 60%)`,
-        boxShadow: `0 0 16px ${COLORS2[i % COLORS2.length]}88`,
-        left: px(x - 22),
-        top: px(60),
-        cursor: 'pointer',
-        pointerEvents: 'all',
-        zIndex: '10',
-        transition: 'transform 0.06s'
-      });
-
+      const el = document.createElement('img');
+      el.src = i % 2 === 0 ? 'img/bullet_pink.png' : 'img/bullet_cyan.png';
+      el.style.cssText = `position:absolute;width:44px;height:44px;image-rendering:pixelated;cursor:pointer;pointer-events:all;left:${px(x-22)};top:${px(150)};filter:drop-shadow(0 0 8px rgba(255,60,172,0.6));transition:transform 0.06s;z-index:10;`;
       gameArea.appendChild(el);
 
       const ball = {
         el,
         x,
         y: 150,
-        vy: 0, // immobile au début
+        vy: 0,
         alive: true,
         idx: i,
         clickedOnce: false
@@ -8074,12 +8203,9 @@ MINIGAMES.push({
 
             if (clickedStart >= ballCount) {
               started = true;
-
-              // Lancer les balles
               balls.forEach(b => {
                 b.vy = -(200 + Math.random() * 80);
               });
-
               survivalTime = 0;
               scoreEl.textContent = `0.0 / ${REQUIRED_TIME}s`;
             }
@@ -8089,7 +8215,6 @@ MINIGAMES.push({
 
         // PHASE DE JEU
         ball.vy = -(200 + Math.random() * 80);
-
         el.style.transform = 'scale(1.25)';
         setTimeout(() => {
           if (el.parentNode) el.style.transform = 'scale(1)';
@@ -8143,16 +8268,11 @@ MINIGAMES.push({
     raf = requestAnimationFrame(loop);
 
     const hint = makeDiv('', {
-      position: 'absolute',
-      bottom: '16px',
-      left: '50%',
+      position: 'absolute', bottom: '16px', left: '50%',
       transform: 'translateX(-50%)',
-      fontSize: '12px',
-      color: 'rgba(255,255,255,0.3)',
-      pointerEvents: 'none',
-      whiteSpace: 'nowrap'
+      fontSize: '12px', color: 'rgba(255,255,255,0.3)',
+      pointerEvents: 'none', whiteSpace: 'nowrap'
     });
-
     hint.textContent = 'Clique chaque balle pour démarrer, puis empêche-les de tomber pendant 5 secondes';
     uiLayer.appendChild(hint);
 
