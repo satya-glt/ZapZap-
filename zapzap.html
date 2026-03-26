@@ -847,7 +847,6 @@ const GAME_META = [
   { icon:'🏭',  name:'Tapis Roulant',       ctrl:'Clic / ← →' },
   { icon:'💰',  name:'Duel de Prix',        ctrl:'Clic' },
   { icon:'⌨️',  name:'Typage Rapide',       ctrl:'Clavier' },
-  { icon:'💦',  name:'Plongeon',            ctrl:'← → + Espace' },
   { icon:'🔍',  name:'Photo Floue',         ctrl:'Clic' },
   { icon:'🔄',  name:'Contrôles Inversés',        ctrl:'Espace / Clic' },
   { icon:'🧙',  name:'Sorcier',            ctrl:'Clic' },
@@ -856,7 +855,6 @@ const GAME_META = [
   { icon:'👻',  name:'Chasse aux Fantômes', ctrl:'Clic' },
   { icon:'🔣',  name:'Équation',            ctrl:'Clic' },
   { icon:'〰️',  name:'Résonance',           ctrl:'Espace / Clic' },
-  { icon:'🪜',  name:'Escalier',            ctrl:'Clic' },
   { icon:'🕐',  name:'Montre l\'Heure',     ctrl:'Clic' },
   { icon:'🧱',  name:'Empile',              ctrl:'Espace / Clic' },
   { icon:'⚖️',  name:'Balance Cosmique',    ctrl:'Clic' },
@@ -1476,8 +1474,6 @@ const PREGAME_EXPLANATIONS = [
   { desc: 'Clique sur le plus cher', controls: ['souris'] },
   // Index 68 — TYPAGE RAPIDE
   { desc: 'Tape les caractères aussi rapidement que possible !', controls: ['clavier'] },
-  // Index 69 — PLONGEON
-  { desc: 'BUG', controls: [] },
   // Index 70 — PHOTO FLOUE
   { desc: 'Trouve l\'objet flouté !', controls: ['souris'] },
   // Index 71 — CONTROLES INVERSES
@@ -1494,8 +1490,6 @@ const PREGAME_EXPLANATIONS = [
   { desc: 'Résous l\'équation !', controls: ["clavier"] },
   // Index 77 — RÉSONANCE
   { desc: 'Appuie quand les deux balles sont synchronisées', controls: ['souris'] },
-  // Index 78 — ESCALIER
-  { desc: 'Clique le bon nombre de fois pour chaque étage', controls: ['souris'] },
   // Index 79 — MONTRE L'HEURE
   { desc: 'Indique l\'heure sur l\'horloge!', controls: ['souris'] },
   // Index 80 — EMPILE
@@ -8166,25 +8160,43 @@ MINIGAMES.push({
   duration: 4,
   init() {
     let done=false;
-    const emojis=['🐢','🐇','🐌','🐆','🦊','🐎'];
-    const a=Math.floor(Math.random()*emojis.length);
-    let b; do{b=Math.floor(Math.random()*emojis.length);}while(b===a);
+    const animals=[
+      'img/escargot.png',
+      'img/cheval.png',
+      'img/tortue.png',
+      'img/renard.png',
+      'img/lapin.png'
+    ];
+    const a=Math.floor(Math.random()*animals.length);
+    let b; do{b=Math.floor(Math.random()*animals.length);}while(b===a);
 
     const speedA=30+Math.random()*120;
     const speedB=30+Math.random()*120;
     const faster=speedA>speedB?'A':'B';
-
     let xA=50,xB=50,yA=GAME_H/3,yB=2*GAME_H/3;
 
-    const elA=makeDiv('',{position:'absolute',fontSize:'48px',left:px(xA),top:px(yA-24),pointerEvents:'all',cursor:'pointer',lineHeight:'1'});
-    elA.textContent=emojis[a];
-    const elB=makeDiv('',{position:'absolute',fontSize:'48px',left:px(xB),top:px(yB-24),pointerEvents:'all',cursor:'pointer',lineHeight:'1'});
-    elB.textContent=emojis[b];
-    gameArea.appendChild(elA);gameArea.appendChild(elB);
+    function makeAnimalEl(src, x, y) {
+      const el=makeDiv('',{
+        position:'absolute',
+        width:'64px', height:'64px',
+        left:px(x), top:px(y-32),
+        pointerEvents:'all', cursor:'pointer'
+      });
+      const img=document.createElement('img');
+      img.src=src;
+      img.style.cssText='width:64px;height:64px;image-rendering:pixelated;display:block;pointer-events:none;';
+      el.appendChild(img);
+      return el;
+    }
+
+    const elA=makeAnimalEl(animals[a], xA, yA);
+    const elB=makeAnimalEl(animals[b], xB, yB);
+    gameArea.appendChild(elA);
+    gameArea.appendChild(elB);
 
     // Pistes
     for(let i=0;i<2;i++){
-      const track=makeDiv('',{position:'absolute',left:'0',right:'0',height:'4px',top:px((i===0?yA:yB)+20),background:'rgba(255,255,255,0.05)',borderRadius:'100px'});
+      const track=makeDiv('',{position:'absolute',left:'0',right:'0',height:'4px',top:px((i===0?yA:yB)+32),background:'rgba(255,255,255,0.05)',borderRadius:'100px'});
       gameArea.appendChild(track);
     }
 
@@ -8196,7 +8208,7 @@ MINIGAMES.push({
       if(!state.active||done) return;
       const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
       xA+=speedA*dt; xB+=speedB*dt;
-      xA=xA%(W+50); xB=xB%(W+50);
+      xA=xA%(W+64); xB=xB%(W+64);
       elA.style.left=px(xA); elB.style.left=px(xB);
       raf=requestAnimationFrame(loop);
     }
@@ -8605,131 +8617,6 @@ MINIGAMES.push({
   }
 });
 
-// ── MG_100. PLONGEON ─────────────────────────────────────
-// Calculer l'angle parfait pour un plongeon
-MINIGAMES.push({
-  instruction: 'PLONGE PARFAITEMENT !',
-  color: '#3388ff',
-  duration: 5,
-  init() {
-    let done = false;
-    let angle = 90;
-    const TARGET_ANGLE = 88; // quasi-vertical
-    const tolerance = Math.max(6, 14 / state.speed);
-    let diving = false;
-
-    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('width',W); svg.setAttribute('height',GAME_H);
-    svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
-    gameArea.appendChild(svg);
-
-    // Piscine
-    const pool = makeSVGEl('rect',{x:0,y:GAME_H-80,width:W,height:80,fill:'rgba(0,100,200,0.35)',rx:0});
-    const poolSurface = makeSVGEl('rect',{x:0,y:GAME_H-82,width:W,height:8,fill:'rgba(100,200,255,0.5)',rx:2});
-    svg.appendChild(pool); svg.appendChild(poolSurface);
-
-    // Plongeoir
-    const boardEl = makeSVGEl('rect',{x:W/2-60,y:60,width:80,height:10,fill:'#c8860a',rx:5});
-    svg.appendChild(boardEl);
-
-    // Plongeur
-    const diverEl = makeSVGEl('text',{x:W/2+20,y:55,'font-size':'28','text-anchor':'middle',style:'transform-origin: center; transition: transform 0.05s;'});
-    diverEl.textContent = '🤸';
-    svg.appendChild(diverEl);
-
-    const angleLabel = makeDiv('', {
-      position: 'absolute', top: '20px', left: '50%', transform: 'translateX(-50%)',
-      fontFamily: "'Fredoka One',cursive", fontSize: '22px',
-      color: 'rgba(255,255,255,0.6)', pointerEvents: 'none'
-    });
-    angleLabel.textContent = `Angle : ${angle}°`;
-    uiLayer.appendChild(angleLabel);
-
-    const hint = makeDiv('', {
-      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
-      fontSize: '12px', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none', whiteSpace: 'nowrap'
-    });
-    hint.textContent = '← → ou A/D pour ajuster, ESPACE pour plonger';
-    uiLayer.appendChild(hint);
-
-    // Zone verte sur la jauge
-    const gauge = makeDiv('', {
-      position: 'absolute', left: '50px', right: '50px', bottom: '48px',
-      height: '14px', background: 'rgba(255,255,255,0.06)', borderRadius: '100px', overflow: 'visible'
-    });
-    const goodZone = makeDiv('', {
-      position: 'absolute', height: '100%', borderRadius: '100px',
-      background: 'rgba(0,245,212,0.3)', border: '1px solid rgba(0,245,212,0.5)'
-    });
-    const needle = makeDiv('', {
-      position: 'absolute', top: '-3px', width: '6px', height: '20px',
-      background: 'white', borderRadius: '3px', transform: 'translateX(-50%)',
-      boxShadow: '0 0 8px white'
-    });
-    gauge.appendChild(goodZone); gauge.appendChild(needle);
-    uiLayer.appendChild(gauge);
-
-    const minA = TARGET_ANGLE - tolerance, maxA = TARGET_ANGLE + tolerance;
-    const gaugeW = W - 100;
-    goodZone.style.left = px((minA / 180) * gaugeW);
-    goodZone.style.width = px((maxA - minA) / 180 * gaugeW);
-
-    function update() {
-      angleLabel.textContent = `Angle : ${angle}°`;
-      diverEl.setAttribute('transform', `rotate(${90 - angle}, ${W/2+20}, 55)`);
-      needle.style.left = px((angle / 180) * gaugeW);
-    }
-    update();
-
-    document.addEventListener('keydown', function kd(e) {
-      if (diving || done) return;
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { angle = Math.max(10, angle - 5); update(); }
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') { angle = Math.min(170, angle + 5); update(); }
-      if (e.code === 'Space') {
-        diving = true; document.removeEventListener('keydown', kd);
-        const ok = Math.abs(angle - TARGET_ANGLE) <= tolerance;
-        // Animater le plongeon
-        let t = 0, raf2;
-        function animDive() {
-          t += 0.035;
-          const y = 55 + t * t * 600;
-          const rot = (90 - angle) + t * 120;
-          diverEl.setAttribute('y', Math.min(GAME_H - 60, y));
-          diverEl.setAttribute('transform', `rotate(${rot}, ${W/2+20}, ${55 + t * t * 600})`);
-          if (y < GAME_H - 60) raf2 = requestAnimationFrame(animDive);
-          else { done = true; setTimeout(() => endMiniGame(ok), 300); }
-        }
-        raf2 = requestAnimationFrame(animDive);
-      }
-    });
-
-    const fireBtn = makeDiv('click-btn', {
-      width: '140px', height: '60px',
-      background: 'linear-gradient(135deg,#3388ff,#00f5d4)',
-      left: '50%', bottom: '80px', top: 'auto', transform: 'translateX(-50%)', fontSize: '18px'
-    });
-    fireBtn.textContent = '💦 PLONGE !';
-    fireBtn.style.pointerEvents = 'all';
-    uiLayer.appendChild(fireBtn);
-    fireBtn.addEventListener('click', () => {
-      if (!diving && !done && state.active) {
-        const ev = new KeyboardEvent('keydown', { code: 'Space' });
-        document.dispatchEvent(ev);
-      }
-    });
-
-    const upBtn2 = makeDiv('click-btn',{width:'70px',height:'52px',background:'rgba(255,255,255,0.1)',left:'80px',bottom:'80px',top:'auto',transform:'none',fontSize:'20px'});
-    upBtn2.textContent='◀'; upBtn2.style.pointerEvents='all';
-    const dnBtn2 = makeDiv('click-btn',{width:'70px',height:'52px',background:'rgba(255,255,255,0.1)',right:'80px',left:'auto',bottom:'80px',top:'auto',transform:'none',fontSize:'20px'});
-    dnBtn2.textContent='▶'; dnBtn2.style.pointerEvents='all';
-    upBtn2.addEventListener('click',()=>{if(!diving&&!done){angle=Math.max(10,angle-5);update();}});
-    dnBtn2.addEventListener('click',()=>{if(!diving&&!done){angle=Math.min(170,angle+5);update();}});
-    uiLayer.appendChild(upBtn2); uiLayer.appendChild(dnBtn2);
-
-    return { cleanup() {} };
-  }
-});
-
 // ── MG_101. PHOTO FLOUE ──────────────────────────────────
 // Un emoji est progressivement révélé, deviner le plus vite possible
 MINIGAMES.push({
@@ -8821,11 +8708,8 @@ MINIGAMES.push({
     let px2 = W / 2, py2 = GAME_H / 2;
     const centerX = W / 2;
     const centerY = GAME_H / 2;
-
-    const MIN_DIST = Math.min(W, GAME_H) * 0.35; // ajuste (0.3 → moyen, 0.4 → difficile)
-
+    const MIN_DIST = Math.min(W, GAME_H) * 0.35;
     let goalX, goalY, dist;
-
     do {
       goalX = 60 + Math.random() * (W - 120);
       goalY = 60 + Math.random() * (GAME_H - 120);
@@ -8837,13 +8721,27 @@ MINIGAMES.push({
     svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    const goalEl = makeSVGEl('circle', { cx: goalX, cy: goalY, r: 22, fill: 'rgba(162,89,255,0.25)', stroke: '#a259ff', 'stroke-width': '3' });
-    const goalTxt = makeSVGEl('text', { x: goalX, y: goalY + 8, 'text-anchor': 'middle', 'font-size': '22' });
-    goalTxt.textContent = '🎯';
-    const playerEl3 = makeSVGEl('text', { x: px2, y: py2 + 8, 'text-anchor': 'middle', 'font-size': '28' });
-    playerEl3.textContent = '🤡';
+    // Fromage (cible)
+    const goalImg = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+    goalImg.setAttribute('href', 'img/fromage.png');
+    goalImg.setAttribute('width', '44');
+    goalImg.setAttribute('height', '44');
+    goalImg.setAttribute('x', goalX - 22);
+    goalImg.setAttribute('y', goalY - 22);
+    goalImg.style.imageRendering = 'pixelated';
+    goalImg.style.filter = 'drop-shadow(0 0 8px rgba(255,224,0,0.8))';
+    svg.appendChild(goalImg);
 
-    svg.appendChild(goalEl); svg.appendChild(goalTxt); svg.appendChild(playerEl3);
+    // Souris (joueur)
+    const playerImg = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+    playerImg.setAttribute('href', 'img/souris.png');
+    playerImg.setAttribute('width', '40');
+    playerImg.setAttribute('height', '40');
+    playerImg.setAttribute('x', px2 - 20);
+    playerImg.setAttribute('y', py2 - 20);
+    playerImg.style.imageRendering = 'pixelated';
+    playerImg.style.filter = 'drop-shadow(0 0 8px rgba(162,89,255,0.7))';
+    svg.appendChild(playerImg);
 
     const hint = makeDiv('', {
       position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
@@ -8857,14 +8755,14 @@ MINIGAMES.push({
       if (!state.active || done) return;
       const dt = lastTs ? (ts - lastTs) / 1000 : 0.016; lastTs = ts;
       const spd = 180;
-
       // Inversé !
-      if (keys['ArrowLeft']  || keys['KeyA']) px2 = Math.min(W - 14, px2 + spd * dt);
-      if (keys['ArrowRight'] || keys['KeyD']) px2 = Math.max(14, px2 - spd * dt);
-      if (keys['ArrowUp']    || keys['KeyW']) py2 = Math.min(GAME_H - 14, py2 + spd * dt);
-      if (keys['ArrowDown']  || keys['KeyS']) py2 = Math.max(14, py2 - spd * dt);
+      if (keys['ArrowLeft']  || keys['KeyA']) px2 = Math.min(W - 20, px2 + spd * dt);
+      if (keys['ArrowRight'] || keys['KeyD']) px2 = Math.max(20, px2 - spd * dt);
+      if (keys['ArrowUp']    || keys['KeyW']) py2 = Math.min(GAME_H - 20, py2 + spd * dt);
+      if (keys['ArrowDown']  || keys['KeyS']) py2 = Math.max(20, py2 - spd * dt);
 
-      playerEl3.setAttribute('x', px2); playerEl3.setAttribute('y', py2 + 8);
+      playerImg.setAttribute('x', px2 - 20);
+      playerImg.setAttribute('y', py2 - 20);
 
       if (Math.hypot(px2 - goalX, py2 - goalY) < 30) { done = true; endMiniGame(true); }
       raf = requestAnimationFrame(loop);
@@ -8882,7 +8780,13 @@ MINIGAMES.push({
   duration: 999,
   init() {
     let done = false;
-    const shapes = ['⭐','🔥','💧','⚡','🌀'];
+    const shapes = [
+      'img/sort_feu.png',
+      'img/sort_eau.png',
+      'img/sort_spirale.png',
+      'img/star.png',
+      'img/eclair_timingbarre.png'
+    ];
     const spellLen = Math.min(2 + Math.round(state.speed), 5);
     const spell = Array.from({ length: spellLen }, () => shapes[Math.floor(Math.random() * shapes.length)]);
     let phase = 'show';
@@ -8902,22 +8806,35 @@ MINIGAMES.push({
     statusEl.textContent = '🔮 Observe le sort...';
     uiLayer.appendChild(statusEl);
 
+    function makeSpellImg(src, size) {
+      const img = document.createElement('img');
+      img.src = src;
+      img.style.cssText = `width:${size}px;height:${size}px;image-rendering:pixelated;display:block;pointer-events:none;`;
+      return img;
+    }
+
     function renderSpell(highlightIdx) {
       spellDisplay.innerHTML = '';
       spell.forEach((s, i) => {
         const dot = makeDiv('', {
-          width: '44px', height: '44px',
+          width: '52px', height: '52px',
           background: i === highlightIdx ? 'rgba(162,89,255,0.5)' : (i < idx2 ? 'rgba(0,245,212,0.3)' : 'rgba(255,255,255,0.05)'),
           border: `2px solid ${i === highlightIdx ? '#a259ff' : (i < idx2 ? '#00f5d4' : 'rgba(255,255,255,0.1)')}`,
           borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '22px', transition: 'background 0.1s'
+          transition: 'background 0.1s', overflow: 'hidden'
         });
-        dot.textContent = phase === 'show' || i < idx2 ? s : '?';
+        if (phase === 'show' || i < idx2) {
+          dot.appendChild(makeSpellImg(s, 36));
+        } else {
+          dot.style.fontSize = '22px';
+          dot.textContent = '?';
+          dot.style.color = 'rgba(255,255,255,0.4)';
+          dot.style.fontFamily = "'Fredoka One',cursive";
+        }
         spellDisplay.appendChild(dot);
       });
     }
 
-    // Montrer le sort
     async function showSpell() {
       for (let i = 0; i < spell.length; i++) {
         if (!state.active) return;
@@ -8943,10 +8860,11 @@ MINIGAMES.push({
           border: '2px solid rgba(162,89,255,0.3)',
           borderRadius: '50%',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '36px', cursor: 'pointer', pointerEvents: 'all',
-          transition: 'background 0.1s, transform 0.1s'
+          cursor: 'pointer', pointerEvents: 'all',
+          transition: 'background 0.1s, transform 0.1s',
+          overflow: 'hidden'
         });
-        btn.textContent = s;
+        btn.appendChild(makeSpellImg(s, 52));
         btn.addEventListener('click', () => {
           if (done || !state.active || phase !== 'cast') return;
           btn.style.transform = 'translateY(-50%) scale(1.2)';
@@ -8966,125 +8884,141 @@ MINIGAMES.push({
     return { cleanup() {} };
   }
 });
-
 // ── MG_104. MARÉE HAUTE ──────────────────────────────────
-// L'eau monte, grimper sur les plateformes
 MINIGAMES.push({
   instruction: 'GRIMPE !',
   color: '#3388ff',
   duration: 999,
   init() {
     let done = false;
+    let waterStarted = false;
 
-    // ── Physique ──────────────────────────────────────────
-    // py = hauteur monde (positif = vers le haut)
-    // pvy = vitesse verticale (positif = monte, négatif = tombe)
-    let px = W / 2, py = 50, pvy = 0;
+    let px = W / 2, py = 0, pvy = 0;
     const GRAVITY = 900;
     const JUMP_FORCE = 500;
-    let grounded = false;
+    let grounded = true;
 
-    // ── Eau ───────────────────────────────────────────────
-    let waterY = -40;                       // hauteur monde de la surface
-    const WATER_SPEED = 50 * state.speed;   // monte de X px/s
+    let waterY = -GAME_H * 0.3;
+    const WATER_SPEED = 80 * state.speed;
 
-    // ── Caméra ────────────────────────────────────────────
-    // cameraY = hauteur monde affichée en bas de l'écran
     let cameraY = 0;
 
-    // ── Plateformes ───────────────────────────────────────
     const platforms = [];
     let maxGenY = 0;
 
     function genPlatforms(from, to) {
-      let y = from + 60;
+      let y = from + 40;
       while (y < to) {
-        const w = 70 + Math.random() * 80;
+        const gapY = 35 + Math.random() * 45;
+        const w = 90 + Math.random() * 80;
         const x = 20 + Math.random() * (W - 40 - w);
         platforms.push({ x, y, w });
-        y += 55 + Math.random() * 50;
+        y += gapY;
       }
       maxGenY = to;
     }
 
-    // Sol + premières plateformes
-    platforms.push({ x: 0, y: 0, w: W });   // sol
-    genPlatforms(0, GAME_H * 4);
+    platforms.push({ x: 0, y: 0, w: W });
+    genPlatforms(0, GAME_H * 5);
 
-    // ── SVG ───────────────────────────────────────────────
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('width', W);
     svg.setAttribute('height', GAME_H);
-    svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
+    svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;overflow:visible;';
     gameArea.appendChild(svg);
 
-    // Eau (rectangle qui monte depuis le bas)
-    const waterEl = makeSVGEl('rect', {
-      x: 0, y: GAME_H, width: W, height: GAME_H,
-      fill: 'rgba(0,80,220,0.5)'
-    });
-    svg.appendChild(waterEl);
+    // ── DEFS ──
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    const pattern = document.createElementNS('http://www.w3.org/2000/svg', 'pattern');
+    pattern.setAttribute('id', 'waterPattern');
+    pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+    pattern.setAttribute('width', '96');
+    pattern.setAttribute('height', '96');
 
-    // Joueur (au-dessus de l'eau)
-    const playerEl = makeSVGEl('text', {
-      x: px, y: 0, 'font-size': '28', 'text-anchor': 'middle'
+    const patImg = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+    patImg.setAttribute('href', 'img/mer.png');
+    patImg.setAttribute('width', '96');
+    patImg.setAttribute('height', '96');
+    patImg.style.imageRendering = 'pixelated';
+
+    pattern.appendChild(patImg);
+    defs.appendChild(pattern);
+    svg.appendChild(defs);
+
+    // Corps de l'eau
+    const waterBodyEl = makeSVGEl('rect', {
+      x: 0, width: W, fill: 'rgba(0,80,220,0.7)'
     });
-    playerEl.textContent = '🧗';
+    svg.appendChild(waterBodyEl);
+
+    // Surface
+    const waterSurfaceEl = makeSVGEl('rect', {
+      x: 0, width: W, height: 96, fill: 'url(#waterPattern)'
+    });
+    svg.appendChild(waterSurfaceEl);
+
+    // ── JOUEUR ──
+    const PLAYER_W = 52, PLAYER_H = 52;
+    const playerEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+    playerEl.setAttribute('href', 'img/chockbar.png');
+    playerEl.setAttribute('width',  PLAYER_W);
+    playerEl.setAttribute('height', PLAYER_H);
+    playerEl.style.imageRendering = 'pixelated';
+    playerEl.style.filter = 'drop-shadow(0 0 4px rgba(255,224,0,0.6))';
     svg.appendChild(playerEl);
 
-    // Pool d'éléments SVG pour les plateformes visibles
     const platEls = new Map();
+    const PLAT_IMG_H = 16;
 
-    // ── Conversion coordonnées ────────────────────────────
     function toScreenY(worldY) {
-      // cameraY = bas de l'écran en monde
       return GAME_H - (worldY - cameraY);
     }
 
-    // ── Mise à jour des éléments SVG des plateformes ──────
     function syncPlatforms() {
       platforms.forEach((p, i) => {
         const sy = toScreenY(p.y);
-        if (sy < -20 || sy > GAME_H + 20) {
+        if (sy < -30 || sy > GAME_H + 30) {
           if (platEls.has(i)) { platEls.get(i).remove(); platEls.delete(i); }
           return;
         }
         if (!platEls.has(i)) {
-          const el = makeSVGEl('rect', {
-            width: p.w, height: 10,
-            fill: 'rgba(80,200,100,0.75)',
-            rx: 5,
-            stroke: 'rgba(180,255,180,0.4)', 'stroke-width': '1'
-          });
-          svg.insertBefore(el, waterEl);
+          const el = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+          el.setAttribute('href', 'img/plateforme.png');
+          el.setAttribute('height', PLAT_IMG_H);
+          el.style.imageRendering = 'pixelated';
+          svg.insertBefore(el, waterBodyEl);
           platEls.set(i, el);
         }
         const el = platEls.get(i);
         el.setAttribute('x', p.x);
-        el.setAttribute('y', sy - 10);
+        el.setAttribute('y', sy - 4);
+        el.setAttribute('width', p.w);
+        el.setAttribute('height', PLAT_IMG_H);
       });
     }
 
-    // ── HUD ───────────────────────────────────────────────
-    const hint = makeDiv('', {
-      position: 'absolute', bottom: '16px', left: '50%',
+    const waterLabel = makeDiv('', {
+      position: 'absolute', bottom: '36px', left: '50%',
       transform: 'translateX(-50%)',
-      fontSize: '12px', color: 'rgba(255,255,255,0.3)',
-      pointerEvents: 'none', whiteSpace: 'nowrap'
+      fontFamily: "'Fredoka One',cursive", fontSize: '14px',
+      color: 'rgba(100,160,255,0.7)', pointerEvents: 'none', whiteSpace: 'nowrap',
+      transition: 'opacity 0.5s'
     });
-    hint.textContent = '← → pour bouger · ESPACE ou CLIC pour sauter';
-    uiLayer.appendChild(hint);
+    waterLabel.textContent = '💧 Grimpe ! La marée monte !';
+    uiLayer.appendChild(waterLabel);
 
-    // Timer victoire : 5 secondes
-    stopTimer();
-    startTimer(5, () => {
-      if (!done && state.active) { 
-        done = true; 
-        endMiniGame(true); 
+    function startWater() {
+      if (waterStarted) return;
+      waterStarted = true;
+      waterLabel.textContent = '🌊 Vite !';
+      waterLabel.style.color = '#ff6b35';
+      setTimeout(() => { if(waterLabel.parentNode) waterLabel.style.opacity = '0'; }, 1500);
+      stopTimer();
+      startTimer(8 / state.speed, () => {
+        if (!done && state.active) { done = true; endMiniGame(true); }
+      });
     }
-});
 
-    // ── Saut ──────────────────────────────────────────────
     function jump() {
       if (grounded && !done && state.active) {
         pvy = JUMP_FORCE;
@@ -9093,72 +9027,66 @@ MINIGAMES.push({
     }
     gameArea.addEventListener('click', jump);
 
-    // ── Boucle ────────────────────────────────────────────
     let lastTs, raf;
+    let firstPlatformReached = false;
 
     function loop(ts) {
       if (!state.active || done) return;
       const dt = Math.min(lastTs ? (ts - lastTs) / 1000 : 0.016, 0.05);
       lastTs = ts;
 
-      // Mouvement horizontal
       if (keys['ArrowLeft']  || keys['KeyA']) px = Math.max(14, px - 220 * dt);
       if (keys['ArrowRight'] || keys['KeyD']) px = Math.min(W - 14, px + 220 * dt);
-
-      // Saut maintenu
       if (keys['Space'] || keys['ArrowUp'] || keys['KeyW']) jump();
 
-      // Physique verticale
       pvy -= GRAVITY * dt;
       const prevPy = py;
       py += pvy * dt;
 
-      // Eau monte
-      waterY += WATER_SPEED * dt;
+      if (waterStarted) waterY += WATER_SPEED * dt;
 
-      // Génération infinie vers le haut
       if (py + GAME_H * 2 > maxGenY) {
-        genPlatforms(maxGenY, maxGenY + GAME_H * 3);
+        genPlatforms(maxGenY, maxGenY + GAME_H * 4);
       }
 
-      // Collision plateformes (seulement en tombant : pvy < 0)
       grounded = false;
       if (pvy <= 0) {
         for (const p of platforms) {
-          // Le joueur passe au-dessus de la plateforme ce frame
-          if (px > p.x - 10 && px < p.x + p.w + 10 &&
-              prevPy >= p.y && py <= p.y) {
-            py = p.y;
-            pvy = 0;
-            grounded = true;
+          if (px > p.x - 6 && px < p.x + p.w + 6 && prevPy >= p.y && py <= p.y) {
+            py = p.y; pvy = 0; grounded = true;
+            if (!firstPlatformReached && p.y > 0) {
+              firstPlatformReached = true;
+              startWater();
+            }
             break;
           }
         }
       }
 
-      // Mort : rattrapé par l'eau
-      if (py <= waterY + 6) {
+      if (py < waterY - 5) {
         done = true;
         endMiniGame(false);
         return;
       }
 
-      // Caméra : centrée verticalement sur le joueur (35% depuis le bas)
       const targetCam = py - GAME_H * 0.35;
       cameraY += (targetCam - cameraY) * Math.min(1, dt * 8);
-      // La caméra ne descend jamais sous l'eau
-      cameraY = Math.max(cameraY, waterY - 20);
+      cameraY = Math.max(cameraY, waterY - 50);
 
-      // Rendu
       syncPlatforms();
 
-      playerEl.setAttribute('x', px);
-      playerEl.setAttribute('y', toScreenY(py));
+      playerEl.setAttribute('x', px - PLAYER_W / 2);
+      playerEl.setAttribute('y', toScreenY(py) - PLAYER_H);
 
-      // Eau : couvre tout l'écran en dessous du niveau eau
-      const waterScreenY = toScreenY(waterY);
-      waterEl.setAttribute('y', Math.max(0, waterScreenY));
-      waterEl.setAttribute('height', Math.max(0, GAME_H - Math.max(0, waterScreenY) + 20));
+      // ── RENDU DE L'EAU ──
+      const sY = toScreenY(waterY);
+
+      // Surface à cheval sur le niveau eau
+      waterSurfaceEl.setAttribute('y', sY - 48);
+
+      // Corps couvre tout depuis la surface jusqu'en bas + large marge
+      waterBodyEl.setAttribute('y', sY + 48);
+      waterBodyEl.setAttribute('height', GAME_H - sY + 2000);
 
       raf = requestAnimationFrame(loop);
     }
@@ -9169,6 +9097,7 @@ MINIGAMES.push({
       cleanup() {
         cancelAnimationFrame(raf);
         gameArea.removeEventListener('click', jump);
+        if (waterLabel.parentNode) waterLabel.remove();
         platEls.forEach(el => el.remove());
       }
     };
@@ -9183,12 +9112,11 @@ MINIGAMES.push({
   duration: 7,
   init() {
     let done = false;
-    const recipe = ['🍅', '🧅', '🥕'];
-    const bad    = ['💀', '🐛', '🧲', '🪨'];
+    const recipe = ['img/carotte.png', 'img/oignon.png', 'img/pomme.png'];
+    const bad    = ['img/tetedemort.png', 'img/pierre.png'];
     let score = 0;
     const needed = Math.max(3, Math.round(4 * state.speed));
     let lives = 3;
-
     let basketX = W / 2;
     const BASKET_Y = GAME_H - 55;
     const BASKET_W = 80;
@@ -9200,8 +9128,14 @@ MINIGAMES.push({
     svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    const basketEl = makeSVGEl('text', { x: basketX, y: BASKET_Y, 'font-size': '40', 'text-anchor': 'middle' });
-    basketEl.textContent = '🧺';
+    // Panier (image SVG)
+    const basketEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+    basketEl.setAttribute('href', 'img/panier.png');
+    basketEl.setAttribute('width', '64');
+    basketEl.setAttribute('height', '64');
+    basketEl.setAttribute('x', basketX - 32);
+    basketEl.setAttribute('y', BASKET_Y - 32);
+    basketEl.style.imageRendering = 'pixelated';
     svg.appendChild(basketEl);
 
     const scoreEl = makeDiv('', {
@@ -9212,12 +9146,22 @@ MINIGAMES.push({
     scoreEl.textContent = `0/${needed}`;
     uiLayer.appendChild(scoreEl);
 
+    // Vies avec heart.png
     const livesEl = makeDiv('', {
       position: 'absolute', top: '16px', right: '16px',
-      fontFamily: "'Fredoka One',cursive", fontSize: '18px',
-      color: '#ff3cac', pointerEvents: 'none'
+      display: 'flex', gap: '4px', alignItems: 'center',
+      pointerEvents: 'none'
     });
-    livesEl.textContent = '❤️❤️❤️';
+    function updateLives() {
+      livesEl.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const img = document.createElement('img');
+        img.src = 'img/heart.png';
+        img.style.cssText = `width:24px;height:24px;image-rendering:pixelated;opacity:${i < lives ? '1' : '0.2'};`;
+        livesEl.appendChild(img);
+      }
+    }
+    updateLives();
     uiLayer.appendChild(livesEl);
 
     function onMouseMove(e) {
@@ -9238,17 +9182,25 @@ MINIGAMES.push({
         lastSpawn = ts;
         const isGood = Math.random() < 0.6;
         const pool = isGood ? recipe : bad;
-        const emoji = pool[Math.floor(Math.random() * pool.length)];
-        const el = makeSVGEl('text', { x: 30 + Math.random() * (W - 60), y: -10, 'font-size': '32', 'text-anchor': 'middle' });
-        el.textContent = emoji;
-        svg.insertBefore(el, basketEl);
-        items.push({ el, x: parseFloat(el.getAttribute('x')), y: -10, good: isGood, speed: (120 + Math.random() * 80) * state.speed });
+        const src = pool[Math.floor(Math.random() * pool.length)];
+        const x = 30 + Math.random() * (W - 60);
+
+        const imgEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+        imgEl.setAttribute('href', src);
+        imgEl.setAttribute('width', '40');
+        imgEl.setAttribute('height', '40');
+        imgEl.setAttribute('x', x - 20);
+        imgEl.setAttribute('y', '-50');
+        imgEl.style.imageRendering = 'pixelated';
+        svg.insertBefore(imgEl, basketEl);
+
+        items.push({ el: imgEl, x, y: -50, good: isGood, speed: (120 + Math.random() * 80) * state.speed });
       }
 
       for (let i = items.length - 1; i >= 0; i--) {
         const item = items[i];
         item.y += item.speed * dt;
-        item.el.setAttribute('y', item.y);
+        item.el.setAttribute('y', item.y - 20);
 
         if (item.y > BASKET_Y - 10 && item.y < BASKET_Y + 20 && Math.abs(item.x - basketX) < BASKET_W / 2 + 10) {
           item.el.remove(); items.splice(i, 1);
@@ -9258,7 +9210,7 @@ MINIGAMES.push({
             if (score >= needed) { done = true; endMiniGame(true); return; }
           } else {
             lives--;
-            livesEl.textContent = '❤️'.repeat(Math.max(0, lives));
+            updateLives();
             if (lives <= 0) { done = true; endMiniGame(false); return; }
           }
           continue;
@@ -9266,11 +9218,18 @@ MINIGAMES.push({
         if (item.y > GAME_H + 20) { item.el.remove(); items.splice(i, 1); }
       }
 
-      basketEl.setAttribute('x', basketX);
+      // Mettre à jour position panier
+      basketEl.setAttribute('x', basketX - 32);
+
       raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
-    return { cleanup() { cancelAnimationFrame(raf); gameArea.removeEventListener('mousemove', onMouseMove); items.forEach(i => i.el.remove()); } };
+
+    return { cleanup() {
+      cancelAnimationFrame(raf);
+      gameArea.removeEventListener('mousemove', onMouseMove);
+      items.forEach(i => i.el.remove());
+    }};
   }
 });
 
@@ -9520,189 +9479,72 @@ MINIGAMES.push({
   }
 });
 
-// ── MG_109. ESCALIER ─────────────────────────────────────
-// Gravir un escalier en tapant le bon nombre de fois
-MINIGAMES.push({
-  instruction: 'MONTE L\'ESCALIER !',
-  color: '#33dd66',
-  duration: 6,
-  init() {
-    let timer = null;
-    const STEP_TIME = 700; // ms pour compléter une marche
-    let done = false;
-    const STEPS2 = Math.min(4 + Math.round(state.speed), 8);
-    let currentStep = 0;
-    let clicksOnStep = 0; 
-    const stepCost = [1,1,2,1,2,3,1,2]; // clics nécessaires par marche
-
-    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('width',W); svg.setAttribute('height',GAME_H);
-    svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
-    gameArea.appendChild(svg);
-
-    const stepW = (W - 80) / STEPS2;
-    const stepH = (GAME_H - 120) / STEPS2;
-
-    // Dessiner les marches
-    for (let i = 0; i < STEPS2; i++) {
-      const sx = 40 + i * stepW;
-      const sy = GAME_H - 60 - (i + 1) * stepH;
-      const rect = makeSVGEl('rect', {
-        x: sx, y: sy, width: stepW, height: stepH * (STEPS2 - i),
-        fill: `rgba(51,221,102,${0.06 + i * 0.02})`,
-        stroke: 'rgba(51,221,102,0.2)', 'stroke-width': '1', rx: 4
-      });
-      svg.appendChild(rect);
-      // Label du nombre de clics
-      const lbl = makeSVGEl('text', {
-        x: sx + stepW/2, y: sy + 20, 'text-anchor': 'middle',
-        fill: 'rgba(255,255,255,0.3)', 'font-size': '14',
-        'font-family': 'Fredoka One, cursive'
-      });
-      lbl.textContent = `×${stepCost[i] || 1}`;
-      svg.appendChild(lbl);
-    }
-
-    function startStepTimer() {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (!done && state.active) {
-          done = true;
-          endMiniGame(false); // trop lent
-        }
-      }, STEP_TIME);  
-    }
-
-    // Joueur
-    const playerEl3 = makeSVGEl('text', { x: 40 + stepW/2, y: GAME_H - 60, 'font-size': '28', 'text-anchor': 'middle' });
-    playerEl3.textContent = '🧑';
-    svg.appendChild(playerEl3);
-
-    // Drapeau en haut
-    const flag = makeSVGEl('text', { x: 40 + (STEPS2-0.5)*stepW, y: GAME_H - 60 - STEPS2*stepH - 10, 'font-size': '24', 'text-anchor': 'middle' });
-    flag.textContent = '🏁';
-    svg.appendChild(flag);
-
-    const progEl = makeDiv('', {
-      position: 'absolute', top: '18px', left: '50%', transform: 'translateX(-50%)',
-      fontFamily: "'Fredoka One',cursive", fontSize: '18px',
-      color: '#33dd66', pointerEvents: 'none'
-    });
-    progEl.textContent = `Marche 0/${STEPS2}`;
-    uiLayer.appendChild(progEl);
-
-    const hint = makeDiv('', {
-      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
-      fontSize: '12px', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none', whiteSpace: 'nowrap'
-    });
-    hint.textContent = 'Clique le nombre de fois indiqué pour chaque marche';
-    uiLayer.appendChild(hint);
-
-    function updatePlayer() {
-      const sx = 40 + currentStep * stepW + stepW/2;
-      const sy = GAME_H - 60 - currentStep * stepH;
-      playerEl3.setAttribute('x', sx); playerEl3.setAttribute('y', sy);
-    }
-
-    gameArea.addEventListener('click', () => {
-      if (done || !state.active) return;
-
-      const needed2 = stepCost[currentStep] || 1;
-      clicksOnStep++;
-
-      // trop de clics → échec
-      if (clicksOnStep > needed2) {
-        done = true;
-        endMiniGame(false);
-        return;
-      }
-
-      if (clicksOnStep === needed2) {
-        clearTimeout(timer);
-        clicksOnStep = 0;
-        currentStep++;
-
-        progEl.textContent = `Marche ${currentStep}/${STEPS2}`;
-        updatePlayer();
-
-        if (currentStep >= STEPS2) {
-          done = true;
-          endMiniGame(true);
-          return;
-        }
-
-        startStepTimer(); // nouvelle fenêtre de timing
-      }
-      });
-
-    return { cleanup() {} };
-  }
-});
-
 // ── MG_110. MONTRE L'HEURE ───────────────────────────────
-// Lire une heure sur une horloge analogique
 MINIGAMES.push({
   instruction: 'QUELLE HEURE EST-IL ?',
   color: '#00f5d4',
   duration: 4,
   init() {
     let done = false;
-    const h = Math.floor(Math.random() * 12) + 1;
-    const m = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
-    const text = m === 0 ? `${h}h00` : `${h}h${m < 10 ? '0'+m : m}`;
 
-    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('width',W); svg.setAttribute('height',GAME_H);
-    svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
-    gameArea.appendChild(svg);
+    // Toutes les horloges disponibles
+    const clocks = [
+      { file: 'img/heure_0h.png',    text: '0h00'  },
+      { file: 'img/heure_0h15.png',  text: '0h15'  },
+      { file: 'img/heure_3h.png',    text: '3h00'  },
+      { file: 'img/heure_3h45.png',  text: '3h45'  },
+      { file: 'img/heure_3h52.png',  text: '3h52'  },
+      { file: 'img/heure_6h15.png',  text: '6h15'  },
+      { file: 'img/heure_6h30.png',  text: '6h30'  },
+    ];
 
-    const CX = W/2, CY = GAME_H * 0.38, R = 90;
+    // Choisir une horloge au hasard
+    const correct = clocks[Math.floor(Math.random() * clocks.length)];
 
-    // Cadran
-    svg.appendChild(makeSVGEl('circle',{cx:CX,cy:CY,r:R,fill:'rgba(255,255,255,0.04)',stroke:'rgba(0,245,212,0.4)','stroke-width':'3'}));
-    // Chiffres
-    for(let n=1;n<=12;n++){
-      const a=(n/12)*2*Math.PI - Math.PI/2;
-      const tx=CX+Math.cos(a)*(R-18), ty=CY+Math.sin(a)*(R-18);
-      const t=makeSVGEl('text',{x:tx,y:ty+6,'text-anchor':'middle',fill:'rgba(255,255,255,0.5)','font-size':'14','font-family':'Fredoka One,cursive'});
-      t.textContent=n;
-      svg.appendChild(t);
+    // Afficher l'image de l'horloge
+    const clockImg = document.createElement('img');
+    clockImg.src = correct.file;
+    clockImg.style.cssText = 'position:absolute;width:180px;height:auto;image-rendering:pixelated;left:50%;top:30px;transform:translateX(-50%);filter:drop-shadow(0 0 12px rgba(0,245,212,0.5));';
+    gameArea.appendChild(clockImg);
+
+    // Générer 3 mauvaises réponses complètement aléatoires
+    const allTimes = [];
+    for (let h = 0; h < 12; h++) {
+      for (const m of [0, 15, 30, 45]) {
+        const t = m === 0 ? `${h}h00` : `${h}h${m < 10 ? '0'+m : m}`;
+        if (t !== correct.text) allTimes.push(t);
+      }
     }
-    // Aiguille heures
-    const ha = ((h%12)/12 + m/720) * 2*Math.PI - Math.PI/2;
-    svg.appendChild(makeSVGEl('line',{x1:CX,y1:CY,x2:CX+Math.cos(ha)*(R*0.55),y2:CY+Math.sin(ha)*(R*0.55),stroke:'white','stroke-width':'5','stroke-linecap':'round'}));
-    // Aiguille minutes
-    const ma = (m/60)*2*Math.PI - Math.PI/2;
-    svg.appendChild(makeSVGEl('line',{x1:CX,y1:CY,x2:CX+Math.cos(ma)*(R*0.8),y2:CY+Math.sin(ma)*(R*0.8),stroke:'rgba(0,245,212,0.8)','stroke-width':'3','stroke-linecap':'round'}));
-    svg.appendChild(makeSVGEl('circle',{cx:CX,cy:CY,r:5,fill:'#00f5d4'}));
-
-    // Choix d'heures
-    const choices5 = [text];
-    const usedT = new Set([text]);
-    const pool2 = [];
-    for(let hh=1;hh<=12;hh++) for(const mm of [0,15,30,45]){
-      const t2=mm===0?`${hh}h00`:`${hh}h${mm<10?'0'+mm:mm}`;
-      if(!usedT.has(t2)) pool2.push(t2);
+    // Mélanger et prendre 3
+    for (let i = allTimes.length-1; i > 0; i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [allTimes[i],allTimes[j]] = [allTimes[j],allTimes[i]];
     }
-    while(choices5.length<4){const r=pool2.splice(Math.floor(Math.random()*pool2.length),1)[0];usedT.add(r);choices5.push(r);}
-    for(let i=choices5.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices5[i],choices5[j]]=[choices5[j],choices5[i]];}
+    const choices = [correct.text, allTimes[0], allTimes[1], allTimes[2]];
+    // Mélanger les choix
+    for (let i = choices.length-1; i > 0; i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [choices[i],choices[j]] = [choices[j],choices[i]];
+    }
 
-    choices5.forEach((ch,i)=>{
-      const col=i%2,row=Math.floor(i/2);
-      const btn=makeDiv('num-btn',{
-        width:'120px',height:'70px',
-        left:px(130+col*170),top:px(260+row*90),
-        fontSize:'22px',fontFamily:"'Fredoka One',cursive"
+    // Afficher les boutons
+    choices.forEach((ch, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const btn = makeDiv('num-btn', {
+        width: '120px', height: '70px',
+        left: px(130 + col * 170), top: px(260 + row * 90),
+        fontSize: '22px', fontFamily: "'Fredoka One',cursive"
       });
-      btn.textContent=ch;
-      btn.addEventListener('click',()=>{
-        if(done||!state.active) return;
-        done=true;endMiniGame(ch===text);
+      btn.textContent = ch;
+      btn.addEventListener('click', () => {
+        if (done || !state.active) return;
+        done = true;
+        endMiniGame(ch === correct.text);
       });
       uiLayer.appendChild(btn);
     });
 
-    return{cleanup(){}};
+    return { cleanup(){} };
   }
 });
 
@@ -10026,7 +9868,13 @@ MINIGAMES.push({
     let gx = GRID-1, gy = Math.floor(Math.random()*(GRID));
     while(gy===ry) gy=Math.floor(Math.random()*GRID);
 
-    const CMDS = ['→','←','↑','↓'];
+    // → = 0°, ↓ = 90°, ← = 180°, ↑ = -90°
+    const CMDS = [
+      { label: '→', dx:  1, dy:  0, rot:   0 },
+      { label: '←', dx: -1, dy:  0, rot: 180 },
+      { label: '↑', dx:  0, dy: -1, rot: -90 },
+      { label: '↓', dx:  0, dy:  1, rot:  90 },
+    ];
     let program = [];
     const MAX_CMDS = Math.min(3 + Math.round(state.speed), 6);
 
@@ -10043,113 +9891,145 @@ MINIGAMES.push({
       uiLayer.appendChild(el);
     }
 
-    const robotEl=makeDiv('',{position:'absolute',fontSize:'32px',lineHeight:'1',zIndex:'10',pointerEvents:'none',transition:'left 0.15s,top 0.15s'});
-    robotEl.textContent='🤖';
-    const goalEl=makeDiv('',{position:'absolute',fontSize:'28px',lineHeight:'1',zIndex:'5',pointerEvents:'none'});
-    goalEl.textContent='⭐';
-    uiLayer.appendChild(robotEl); uiLayer.appendChild(goalEl);
+    // Lapin (joueur)
+    const robotEl = makeDiv('',{
+      position:'absolute', width:'40px', height:'40px',
+      zIndex:'10', pointerEvents:'none',
+      transition:'left 0.15s, top 0.15s'
+    });
+    const lapinImg = document.createElement('img');
+    lapinImg.src = 'img/lapin.png';
+    lapinImg.style.cssText = 'width:40px;height:40px;image-rendering:pixelated;display:block;';
+    robotEl.appendChild(lapinImg);
+    uiLayer.appendChild(robotEl);
+
+    // Carotte (cible)
+    const goalEl = makeDiv('',{
+      position:'absolute', width:'36px', height:'36px',
+      zIndex:'5', pointerEvents:'none'
+    });
+    const carotteImg = document.createElement('img');
+    carotteImg.src = 'img/carotte.png';
+    carotteImg.style.cssText = 'width:36px;height:36px;image-rendering:pixelated;display:block;';
+    goalEl.appendChild(carotteImg);
+    uiLayer.appendChild(goalEl);
 
     function updatePos(){
-      robotEl.style.left=px(OX3+rx*CELL2+CELL2/2-16);
-      robotEl.style.top=px(OY3+ry*CELL2+CELL2/2-16);
-      goalEl.style.left=px(OX3+gx*CELL2+CELL2/2-14);
-      goalEl.style.top=px(OY3+gy*CELL2+CELL2/2-14);
+      robotEl.style.left = px(OX3 + rx*CELL2 + CELL2/2 - 20);
+      robotEl.style.top  = px(OY3 + ry*CELL2 + CELL2/2 - 20);
+      goalEl.style.left  = px(OX3 + gx*CELL2 + CELL2/2 - 18);
+      goalEl.style.top   = px(OY3 + gy*CELL2 + CELL2/2 - 18);
     }
     updatePos();
 
-    const progDisplay=makeDiv('',{
-      position:'absolute',left:'50%',bottom:'90px',transform:'translateX(-50%)',
-      display:'flex',gap:'8px',alignItems:'center',pointerEvents:'none'
+    const progDisplay = makeDiv('',{
+      position:'absolute', left:'50%', bottom:'90px', transform:'translateX(-50%)',
+      display:'flex', gap:'8px', alignItems:'center', pointerEvents:'none'
     });
     uiLayer.appendChild(progDisplay);
 
     function updateProgDisplay(){
-      progDisplay.innerHTML='';
+      progDisplay.innerHTML = '';
       for(let i=0;i<MAX_CMDS;i++){
-        const slot=makeDiv('',{
-          width:'40px',height:'40px',borderRadius:'8px',
-          background:i<program.length?'rgba(0,245,212,0.3)':'rgba(255,255,255,0.05)',
-          border:`2px solid ${i<program.length?'#00f5d4':'rgba(255,255,255,0.1)'}`,
-          display:'flex',alignItems:'center',justifyContent:'center',
-          fontSize:'20px',color:'white'
+        const slot = makeDiv('',{
+          width:'44px', height:'44px', borderRadius:'8px',
+          background: i<program.length ? 'rgba(0,245,212,0.3)' : 'rgba(255,255,255,0.05)',
+          border: `2px solid ${i<program.length ? '#00f5d4' : 'rgba(255,255,255,0.1)'}`,
+          display:'flex', alignItems:'center', justifyContent:'center',
+          overflow:'hidden'
         });
-        slot.textContent=program[i]||'';
+        if(i < program.length){
+          const cmd = CMDS.find(c => c.label === program[i]);
+          const img = document.createElement('img');
+          img.src = 'img/flechedirectionnelle.png';
+          img.style.cssText = `width:28px;height:28px;object-fit:contain;image-rendering:pixelated;display:block;transform:rotate(${cmd.rot}deg);`;
+          slot.appendChild(img);
+        }
         progDisplay.appendChild(slot);
       }
     }
     updateProgDisplay();
 
-    // Boutons de commande
-    CMDS.forEach((cmd,i)=>{
-      const btn=makeDiv('',{
+    // Boutons de commande avec flechedirectionnelle.png tournée
+    CMDS.forEach((cmd, i) => {
+      const btn = makeDiv('',{
         position:'absolute',
-        width:'52px',height:'52px',
-        left:px(80+i*82),bottom:'20px',
+        width:'52px', height:'52px',
+        left: px(80 + i*82), bottom:'20px',
         background:'rgba(255,255,255,0.08)',
         border:'2px solid rgba(255,255,255,0.15)',
         borderRadius:'10px',
-        display:'flex',alignItems:'center',justifyContent:'center',
-        fontSize:'24px',cursor:'pointer',pointerEvents:'all',
-        transition:'background 0.1s'
+        display:'flex', alignItems:'center', justifyContent:'center',
+        cursor:'pointer', pointerEvents:'all',
+        transition:'background 0.1s',
+        overflow:'hidden'
       });
-      btn.textContent=cmd;
-      btn.addEventListener('click',()=>{
-        if(done||!state.active||program.length>=MAX_CMDS) return;
-        program.push(cmd);
+      const arrowImg = document.createElement('img');
+arrowImg.src = 'img/flechedirectionnelle.png';
+arrowImg.style.cssText = `width:32px;height:32px;object-fit:contain;image-rendering:pixelated;display:block;transform:rotate(${cmd.rot}deg);pointer-events:none;`;
+btn.appendChild(arrowImg);
+
+      btn.addEventListener('mouseenter', () => btn.style.background = 'rgba(255,255,255,0.16)');
+      btn.addEventListener('mouseleave', () => btn.style.background = 'rgba(255,255,255,0.08)');
+      btn.addEventListener('click', () => {
+        if(done || !state.active || program.length >= MAX_CMDS) return;
+        program.push(cmd.label);
         updateProgDisplay();
       });
       uiLayer.appendChild(btn);
     });
 
     // Bouton run
-    const runBtn=makeDiv('timing-press-btn',{
-      width:'80px',height:'52px',
+    const runBtn = makeDiv('timing-press-btn',{
+      width:'80px', height:'52px',
       background:'linear-gradient(135deg,#00f5d4,#3388ff)',
-      right:'20px',bottom:'20px',left:'auto',top:'auto',transform:'none',
-      fontSize:'16px',borderRadius:'10px',
-      fontFamily:"'Fredoka One',cursive",color:'white',
-      pointerEvents:'all',cursor:'pointer',border:'none',
-      display:'flex',alignItems:'center',justifyContent:'center',
+      right:'20px', bottom:'20px', left:'auto', top:'auto', transform:'none',
+      fontSize:'16px', borderRadius:'10px',
+      fontFamily:"'Fredoka One',cursive", color:'white',
+      pointerEvents:'all', cursor:'pointer', border:'none',
+      display:'flex', alignItems:'center', justifyContent:'center',
       boxShadow:'0 3px 0 rgba(0,0,0,0.3)'
     });
-    runBtn.textContent='▶ GO';
+    runBtn.textContent = '▶ GO';
     uiLayer.appendChild(runBtn);
 
     // Bouton reset
-    const resetBtn=makeDiv('timing-press-btn',{
-      width:'52px',height:'52px',
+    const resetBtn = makeDiv('timing-press-btn',{
+      width:'52px', height:'52px',
       background:'rgba(255,60,172,0.2)',
-      right:'108px',bottom:'20px',left:'auto',top:'auto',transform:'none',
-      fontSize:'18px',borderRadius:'10px',
-      fontFamily:"'Fredoka One',cursive",color:'#ff3cac',
-      pointerEvents:'all',cursor:'pointer',border:'2px solid rgba(255,60,172,0.3)',
-      display:'flex',alignItems:'center',justifyContent:'center'
+      right:'108px', bottom:'20px', left:'auto', top:'auto', transform:'none',
+      fontSize:'18px', borderRadius:'10px',
+      fontFamily:"'Fredoka One',cursive", color:'#ff3cac',
+      pointerEvents:'all', cursor:'pointer', border:'2px solid rgba(255,60,172,0.3)',
+      display:'flex', alignItems:'center', justifyContent:'center'
     });
-    resetBtn.textContent='↺';
-    resetBtn.addEventListener('click',()=>{program=[];updateProgDisplay();});
+    resetBtn.textContent = '↺';
+    resetBtn.addEventListener('click', () => { program = []; updateProgDisplay(); });
     uiLayer.appendChild(resetBtn);
 
-    runBtn.addEventListener('click', async ()=>{
-      if(done||!state.active||program.length===0) return;
-      let simX=rx, simY=ry;
-      for(const cmd of program){
+    runBtn.addEventListener('click', async () => {
+      if(done || !state.active || program.length === 0) return;
+      let simX = rx, simY = ry;
+      for(const label of program){
         if(!state.active) return;
-        if(cmd==='→') simX=Math.min(GRID-1,simX+1);
-        else if(cmd==='←') simX=Math.max(0,simX-1);
-        else if(cmd==='↑') simY=Math.max(0,simY-1);
-        else if(cmd==='↓') simY=Math.min(GRID-1,simY+1);
-        rx=simX; ry=simY; updatePos();
+        const cmd = CMDS.find(c => c.label === label);
+        simX = Math.max(0, Math.min(GRID-1, simX + cmd.dx));
+        simY = Math.max(0, Math.min(GRID-1, simY + cmd.dy));
+        rx = simX; ry = simY; updatePos();
         await sleep(200);
       }
-      if(rx===gx&&ry===gy){done=true;endMiniGame(true);}
-      else{program=[];updateProgDisplay();}
+      if(rx === gx && ry === gy){ done = true; endMiniGame(true); }
+      else { program = []; updateProgDisplay(); }
     });
 
-    const hint=makeDiv('',{position:'absolute',top:'18px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent=`Programme ${MAX_CMDS} instructions max, puis GO`;
+    const hint = makeDiv('',{
+      position:'absolute', top:'18px', left:'50%', transform:'translateX(-50%)',
+      fontSize:'12px', color:'rgba(255,255,255,0.3)', pointerEvents:'none', whiteSpace:'nowrap'
+    });
+    hint.textContent = `Programme ${MAX_CMDS} instructions max, puis GO`;
     uiLayer.appendChild(hint);
 
-    return{cleanup(){}};
+    return { cleanup(){} };
   }
 });
 
