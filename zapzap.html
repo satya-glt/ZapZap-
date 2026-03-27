@@ -831,7 +831,6 @@ const GAME_META = [
   { icon:'🏓',  name:'Pong Solo',            ctrl:'Souris / A-D' },
   { icon:'🏃',  name:'Saute !',             ctrl:'Espace / Clic' },
   { icon:'🕵️', name:"Trouve l'Imposteur",  ctrl:'Clic' },
-  { icon:'⛵',  name:'Direction du Vent',    ctrl:'Clic' },
   { icon:'🔤',  name:'Mots Mêlés',          ctrl:'Clic' },
   { icon:'🔑',  name:'Rotation',            ctrl:'Clic + Espace' },
   { icon:'🚀',  name:'Anti-Gravité',        ctrl:'Espace / Clic' },
@@ -844,8 +843,6 @@ const GAME_META = [
   { icon:'🥷',  name:'Attrape le Voleur',   ctrl:'Clic' },
   { icon:'🐇',  name:'Le Plus Rapide',      ctrl:'Clic' },
   { icon:'🤹',  name:'Jonglage',            ctrl:'Clic' },
-  { icon:'🏭',  name:'Tapis Roulant',       ctrl:'Clic / ← →' },
-  { icon:'💰',  name:'Duel de Prix',        ctrl:'Clic' },
   { icon:'⌨️',  name:'Typage Rapide',       ctrl:'Clavier' },
   { icon:'🔍',  name:'Photo Floue',         ctrl:'Clic' },
   { icon:'🔄',  name:'Contrôles Inversés',        ctrl:'Espace / Clic' },
@@ -1442,8 +1439,6 @@ const PREGAME_EXPLANATIONS = [
   { desc: 'Saute !', controls: ['barre d\'espace'] },
   // Index 51 — TROUVE L'IMPOSTEUR
   { desc: 'Trouve l\'imposteur !', controls: ['souris'] },
-  // Index 52 — DIRECTION DU VENT
-  { desc: 'Détermine la direction du vent !', controls: ['souris'] },
   // Index 53 — MOTS MÊLÉS
   { desc: 'Trouve le mot caché !', controls: ['souris'] },
   // Index 54 — ROTATION
@@ -1468,10 +1463,6 @@ const PREGAME_EXPLANATIONS = [
   { desc: 'Clique sur le plus rapide des deux !', controls: ['souris'] },
   // Index 65 — JONGLAGE
   { desc: 'Jongle avec les balles !', controls: ['souris'] },
-  // Index 66 — TAPIS ROULANT
-  { desc: 'BUG', controls: [] },
-  // Index 67 — DUEL DE PRIX
-  { desc: 'Clique sur le plus cher', controls: ['souris'] },
   // Index 68 — TYPAGE RAPIDE
   { desc: 'Tape les caractères aussi rapidement que possible !', controls: ['clavier'] },
   // Index 70 — PHOTO FLOUE
@@ -7186,70 +7177,6 @@ MINIGAMES.push({
   }
 });
 
-// ── MG_Q. DIRECTION DU VENT ───────────────────────────────
-// Des drapeaux/fumées indiquent une direction, orienter le bateau
-MINIGAMES.push({
-  instruction: 'ORIENTE LE BATEAU !',
-  color: '#00f5d4',
-  duration: 5,
-  init() {
-    let done = false;
-    const dirs = ['N','S','E','O','NE','NO','SE','SO'];
-    const arrows = {'N':'↑','S':'↓','E':'→','O':'←','NE':'↗','NO':'↖','SE':'↘','SO':'↙'};
-    const windDir = dirs[Math.floor(Math.random()*dirs.length)];
-
-    // Afficher la fumée/drapeaux indiquant la direction
-    const windIndicator = makeDiv('',{
-      position:'absolute',left:'50%',top:'28%',transform:'translate(-50%,-50%)',
-      fontSize:'60px',lineHeight:'1',pointerEvents:'none',
-      filter:'drop-shadow(0 0 12px rgba(0,245,212,0.5))'
-    });
-    windIndicator.textContent = arrows[windDir]+'💨';
-    gameArea.appendChild(windIndicator);
-
-    const windLabel = makeDiv('',{
-      position:'absolute',left:'50%',top:'calc(28% + 50px)',transform:'translateX(-50%)',
-      fontFamily:"'Fredoka One',cursive",fontSize:'14px',
-      color:'rgba(0,245,212,0.6)',pointerEvents:'none'
-    });
-    windLabel.textContent = `Vent direction : ${windDir}`;
-    uiLayer.appendChild(windLabel);
-
-    // Boutons de direction pour le bateau
-    const btnDirs = dirs.filter(d=>d!==windDir);
-    btnDirs.push(windDir);
-    for(let i=btnDirs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[btnDirs[i],btnDirs[j]]=[btnDirs[j],btnDirs[i]];}
-
-    const count=Math.min(4,btnDirs.length);
-    const selectedDirs=[windDir,...btnDirs.filter(d=>d!==windDir).slice(0,count-1)];
-    for(let i=selectedDirs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[selectedDirs[i],selectedDirs[j]]=[selectedDirs[j],selectedDirs[i]];}
-
-    selectedDirs.forEach((d,i)=>{
-      const col=i%2,row=Math.floor(i/2);
-      const btn=makeDiv('',{
-        position:'absolute',
-        width:'120px',height:'70px',
-        left:px(140+col*170),top:px(220+row*90),
-        background:'rgba(255,255,255,0.06)',
-        border:'2px solid rgba(255,255,255,0.12)',
-        borderRadius:'12px',
-        display:'flex',alignItems:'center',justifyContent:'center',
-        gap:'8px',
-        fontFamily:"'Fredoka One',cursive",fontSize:'22px',color:'white',
-        cursor:'pointer',pointerEvents:'all',
-        transition:'background 0.1s'
-      });
-      btn.innerHTML=`<span style="font-size:28px">${arrows[d]}</span>${d}`;
-      btn.addEventListener('click',()=>{
-        if(done||!state.active) return;
-        done=true; endMiniGame(d===windDir);
-      });
-      uiLayer.appendChild(btn);
-    });
-
-    return{cleanup(){}};
-  }
-});
 
 // ── MG_R. MOTS MÊLÉS MICRO ────────────────────────────────
 // Cliquer les lettres dans l'ordre pour former un mot caché
@@ -7428,48 +7355,59 @@ MINIGAMES.push({
 });
 
 // ── MG_T. ANTI-GRAVITÉ ────────────────────────────────────
-// Maintenir une fusée en vol en cliquant pour contrer la gravité,
-// passer par les portes
 MINIGAMES.push({
   instruction: 'PASSE PAR LES PORTES !',
   color: '#a259ff',
-  duration: 6,
+  duration: 10,
   init() {
     let done=false;
     let ry=GAME_H/2, rvy=0;
-    const GRAVITY=350, THRUST=-280;
-    const ROCKET_W=28,ROCKET_H=28;
+    const GRAVITY=250, THRUST=-220;  // moins fort = plus facile
+    const ROCKET_W=38, ROCKET_H=68;  // moitié de 76x136
     const gates=[];
-    let lastGate=0,gateInterval=Math.max(1000,1600/state.speed);
+    let lastGate=0, gateInterval=Math.max(1400, 2000/state.speed);
     let passed=0;
-    const needed=Math.max(2,Math.round(2*state.speed));
-    const gateW=Math.max(60,100/state.speed);
+    const needed=Math.max(2, Math.round(2*state.speed));
+    const gateW=Math.max(90, 140/state.speed); // portes plus larges
 
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('width',W);svg.setAttribute('height',GAME_H);
+    svg.setAttribute('width',W); svg.setAttribute('height',GAME_H);
     svg.style.cssText='position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    const rocketEl=makeSVGEl('text',{x:80,y:ry,'font-size':'28','text-anchor':'middle'});
-    rocketEl.textContent='🚀';
+    // fusee.png — orientée vers le haut par défaut (76x136 → 38x68)
+    const rocketEl = document.createElementNS('http://www.w3.org/2000/svg','image');
+    rocketEl.setAttribute('href',   'img/fusee.png');
+    rocketEl.setAttribute('width',  ROCKET_W);
+    rocketEl.setAttribute('height', ROCKET_H);
+    rocketEl.setAttribute('x', 80 - ROCKET_W/2);
+    rocketEl.setAttribute('y', ry  - ROCKET_H/2);
+    rocketEl.style.imageRendering = 'pixelated';
+    rocketEl.style.filter = 'drop-shadow(0 0 10px rgba(162,89,255,0.8))';
     svg.appendChild(rocketEl);
 
-    const scoreEl=makeDiv('',{position:'absolute',top:'20px',left:'50%',transform:'translateX(-50%)',fontFamily:"'Fredoka One',cursive",fontSize:'22px',color:'#a259ff',textShadow:'0 0 12px rgba(162,89,255,0.6)',pointerEvents:'none'});
+    const scoreEl=makeDiv('',{
+      position:'absolute', top:'20px', left:'50%', transform:'translateX(-50%)',
+      fontFamily:"'Fredoka One',cursive", fontSize:'22px',
+      color:'#a259ff', textShadow:'0 0 12px rgba(162,89,255,0.6)', pointerEvents:'none'
+    });
     scoreEl.textContent=`0/${needed}`;
     uiLayer.appendChild(scoreEl);
 
-    const hint=makeDiv('',{position:'absolute',bottom:'16px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
+    const hint=makeDiv('',{
+      position:'absolute', bottom:'16px', left:'50%', transform:'translateX(-50%)',
+      fontSize:'12px', color:'rgba(255,255,255,0.3)', pointerEvents:'none', whiteSpace:'nowrap'
+    });
     hint.textContent='Maintiens ESPACE ou clic pour propulser';
     uiLayer.appendChild(hint);
 
-    function thrust(){if(!done&&state.active) rvy=THRUST;}
-
+    function thrust(){ if(!done&&state.active) rvy=THRUST; }
     const thrustArea=makeDiv('',{position:'absolute',inset:'0',cursor:'pointer',pointerEvents:'all'});
     gameArea.appendChild(thrustArea);
-    thrustArea.addEventListener('mousedown',thrust);
-    thrustArea.addEventListener('touchstart',thrust);
+    thrustArea.addEventListener('mousedown', thrust);
+    thrustArea.addEventListener('touchstart', thrust);
 
-    let lastTs,raf;
+    let lastTs, raf;
     function loop(ts){
       if(!state.active||done) return;
       const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
@@ -7478,37 +7416,52 @@ MINIGAMES.push({
       rvy+=GRAVITY*dt;
       ry+=rvy*dt;
 
-      if(ry<ROCKET_H/2){ry=ROCKET_H/2;rvy=0;}
-      if(ry>GAME_H-ROCKET_H/2){done=true;endMiniGame(false);return;}
+      if(ry < ROCKET_H/2)          { ry=ROCKET_H/2; rvy=0; }
+      if(ry > GAME_H-ROCKET_H/2)   { done=true; endMiniGame(false); return; }
 
-      rocketEl.setAttribute('y',ry+10);
+      // Légère inclinaison selon la vitesse verticale
+      const tilt = Math.max(-30, Math.min(30, rvy * 0.08));
+      rocketEl.setAttribute('x', 80 - ROCKET_W/2);
+      rocketEl.setAttribute('y', ry - ROCKET_H/2);
+      rocketEl.setAttribute('transform',
+        `rotate(${tilt}, ${80}, ${ry})`
+      );
 
       // Spawn gate
-      if(ts-lastGate>gateInterval){
+      if(ts-lastGate > gateInterval){
         lastGate=ts;
         const gy=80+Math.random()*(GAME_H-gateW-100);
-        const top=makeSVGEl('rect',{x:W,y:0,width:20,height:gy,fill:'rgba(162,89,255,0.6)',rx:4});
-        const bot=makeSVGEl('rect',{x:W,y:gy+gateW,width:20,height:GAME_H,fill:'rgba(162,89,255,0.6)',rx:4});
+        const top=makeSVGEl('rect',{x:W,y:0,width:22,height:gy,fill:'rgba(162,89,255,0.6)',rx:4});
+        const bot=makeSVGEl('rect',{x:W,y:gy+gateW,width:22,height:GAME_H,fill:'rgba(162,89,255,0.6)',rx:4});
         svg.insertBefore(top,rocketEl); svg.insertBefore(bot,rocketEl);
         gates.push({top,bot,x:W,gy,passed:false});
       }
 
-      const gSpeed=160*state.speed;
+      const gSpeed=130*state.speed; // un peu plus lent
       for(let i=gates.length-1;i>=0;i--){
         const g=gates[i];
         g.x-=gSpeed*dt;
         g.top.setAttribute('x',g.x); g.bot.setAttribute('x',g.x);
 
-        if(g.x<80&&g.x+20>80){
-          if(ry<g.gy||ry>g.gy+gateW){done=true;endMiniGame(false);return;}
-          if(!g.passed&&g.x<80){g.passed=true;passed++;scoreEl.textContent=`${passed}/${needed}`;if(passed>=needed){done=true;endMiniGame(true);return;}}
+        if(g.x < 80+ROCKET_W/2 && g.x+22 > 80-ROCKET_W/2){
+          if(ry < g.gy || ry > g.gy+gateW){ done=true; endMiniGame(false); return; }
+          if(!g.passed && g.x < 80){
+            g.passed=true; passed++;
+            scoreEl.textContent=`${passed}/${needed}`;
+            if(passed>=needed){ done=true; endMiniGame(true); return; }
+          }
         }
-        if(g.x<-30){g.top.remove();g.bot.remove();gates.splice(i,1);}
+        if(g.x < -30){ g.top.remove(); g.bot.remove(); gates.splice(i,1); }
       }
       raf=requestAnimationFrame(loop);
     }
     raf=requestAnimationFrame(loop);
-    return{cleanup(){cancelAnimationFrame(raf);if(thrustArea.parentNode)thrustArea.remove();gates.forEach(g=>{g.top.remove();g.bot.remove();});}};
+
+    return{ cleanup(){
+      cancelAnimationFrame(raf);
+      if(thrustArea.parentNode) thrustArea.remove();
+      gates.forEach(g=>{ g.top.remove(); g.bot.remove(); });
+    }};
   }
 });
 
@@ -7690,111 +7643,217 @@ MINIGAMES.push({
 });
 
 // ── MG_W. PUZZLE GLISSANT ─────────────────────────────────
-// Remettre 4 tuiles dans le bon ordre (taquin 2×2)
 MINIGAMES.push({
   instruction: 'RECONSTITUE L\'IMAGE !',
   color: '#00f5d4',
   duration: 10,
   init() {
-    let done=false;
-    const TILE=100,GAP=4,COLS=2,ROWS=2;
-    const OX=(W-COLS*(TILE+GAP))/2, OY=(GAME_H-ROWS*(TILE+GAP))/2-10;
-    const emojis=['🌟','🔥','💎','⚡'];
+    let done = false;
+    const TILE = 90, GAP = 12, COLS = 4, ROWS = 1;
+    const OX = (W - COLS*(TILE+GAP))/2;
+    const OY = GAME_H / 2 - TILE / 2 + 20;
 
-    // Position initiale : mélanger
-    let order=[0,1,2,3];
-    while(isSolved()) for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
-    function isSolved(){return order.every((v,i)=>v===i);}
+    const pieces = [
+      { file: 'img/eclair_timingbarre.png', label: '⚡' },
+      { file: 'img/diamant.png',            label: '💎' },
+      { file: 'img/star.png',               label: '⭐' },
+      { file: 'img/sort_feu.png',           label: '🔥' },
+    ];
 
-    // Trou = la 4ème position (index 3 dans order = trou)
-    // En fait ici pas de trou, on fait du swap direct par drag
-    const tiles=[];
-    let dragged=null,origPos=null;
+    // Afficher l'ordre cible en haut
+    const orderDisplay = makeDiv('', {
+      position: 'absolute', top: '80px', left: '50%',
+      transform: 'translateX(-50%)',
+      display: 'flex', alignItems: 'center', gap: '10px',
+      pointerEvents: 'none'
+    });
+    const orderLabel = makeDiv('', {
+      fontFamily: "'Fredoka One',cursive", fontSize: '14px',
+      color: 'rgba(255,255,255,0.4)', whiteSpace: 'nowrap',
+      alignSelf: 'center'
+    });
+    orderLabel.textContent = 'Ordre :';
+    orderDisplay.appendChild(orderLabel);
+    pieces.forEach(p => {
+      const wrap = makeDiv('', {
+        width: '48px', height: '48px',
+        background: 'rgba(0,245,212,0.1)',
+        border: '2px solid rgba(0,245,212,0.4)',
+        borderRadius: '10px',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        overflow: 'hidden'
+      });
+      const img = document.createElement('img');
+      img.src = p.file;
+      img.style.cssText = 'width:34px;height:34px;image-rendering:pixelated;display:block;pointer-events:none;';
+      wrap.appendChild(img);
+      orderDisplay.appendChild(wrap);
+    });
+    uiLayer.appendChild(orderDisplay);
 
-    function render(){
-      tiles.forEach((t,i)=>{
-        const col=i%COLS,row=Math.floor(i/COLS);
-        t.style.left=px(OX+col*(TILE+GAP));
-        t.style.top=px(OY+row*(TILE+GAP));
+    // order[i] = quelle valeur est à la position i
+    let order = [0,1,2,3];
+    do {
+      for (let i = order.length-1; i > 0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+    } while (order.every((v,i) => v === i));
+
+    function isSolved() {
+      return order.every((v,i) => v === i);
+    }
+
+    function slotPos(i) {
+      return {
+        x: OX + i * (TILE + GAP),
+        y: OY
+      };
+    }
+
+    const tiles = [];
+    let dragged = null;
+    let dragOffX = 0, dragOffY = 0;
+
+    for (let i = 0; i < 4; i++) {
+      const pos = slotPos(i);
+      const tile = makeDiv('', {
+        position: 'absolute',
+        width: px(TILE), height: px(TILE),
+        borderRadius: '14px',
+        background: 'rgba(0,245,212,0.08)',
+        border: '2px solid rgba(0,245,212,0.3)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        cursor: 'grab', pointerEvents: 'all',
+        left: px(pos.x), top: px(pos.y),
+        transition: 'left 0.15s, top 0.15s',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+        overflow: 'hidden'
+      });
+
+      const img = document.createElement('img');
+      img.src = pieces[order[i]].file;
+      img.style.cssText = 'width:64px;height:64px;image-rendering:pixelated;display:block;pointer-events:none;';
+      tile.appendChild(img);
+
+      tile.dataset.slot = i;
+      uiLayer.appendChild(tile);
+      tiles.push(tile);
+    }
+
+    // Numéros de slot sous chaque case
+    for (let i = 0; i < 4; i++) {
+      const pos = slotPos(i);
+      const num = makeDiv('', {
+        position: 'absolute',
+        left: px(pos.x), top: px(pos.y + TILE + 6),
+        width: px(TILE),
+        textAlign: 'center',
+        fontFamily: "'Fredoka One',cursive", fontSize: '13px',
+        color: 'rgba(255,255,255,0.25)', pointerEvents: 'none'
+      });
+      num.textContent = `${i+1}`;
+      uiLayer.appendChild(num);
+    }
+
+    function snapAll() {
+      tiles.forEach(tile => {
+        const slot = parseInt(tile.dataset.slot);
+        const pos = slotPos(slot);
+        tile.style.transition = 'left 0.15s, top 0.15s';
+        tile.style.left = px(pos.x);
+        tile.style.top  = px(pos.y);
       });
     }
 
-    order.forEach((emoji,i)=>{
-      const tile=makeDiv('',{
-        position:'absolute',
-        width:px(TILE),height:px(TILE),
-        borderRadius:'12px',
-        background:`rgba(0,245,212,0.1)`,
-        border:'2px solid rgba(0,245,212,0.3)',
-        display:'flex',alignItems:'center',justifyContent:'center',
-        fontSize:'48px',cursor:'grab',pointerEvents:'all',
-        transition:'left 0.2s,top 0.2s',
-        boxShadow:'0 4px 12px rgba(0,0,0,0.3)'
+    tiles.forEach(tile => {
+      tile.addEventListener('mousedown', e => {
+        if (done || !state.active) return;
+        e.preventDefault();
+        dragged = tile;
+        const rect = uiLayer.getBoundingClientRect();
+        dragOffX = e.clientX - rect.left - parseInt(tile.style.left);
+        dragOffY = e.clientY - rect.top  - parseInt(tile.style.top);
+        tile.style.transition = 'none';
+        tile.style.zIndex = '100';
+        tile.style.transform = 'scale(1.1)';
+        tile.style.boxShadow = '0 8px 24px rgba(0,245,212,0.4)';
       });
-      tile.textContent=emojis[emoji];
-      tile.dataset.idx=i;
-      uiLayer.appendChild(tile);
-      tiles.push(tile);
     });
-    render();
 
-    tiles.forEach((tile,i)=>{
-      tile.addEventListener('mousedown',()=>{
-        if(done||!state.active) return;
-        dragged=i;
-        tile.style.zIndex='100';tile.style.transform='scale(1.1)';
-      });
-    });
-    document.addEventListener('mouseup',e=>{
-      if(dragged===null||done) return;
-      tiles[dragged].style.zIndex='';tiles[dragged].style.transform='';
-      // Find closest tile
-      let closest=null,closestDist=Infinity;
-      tiles.forEach((t,i)=>{
-        if(i===dragged) return;
-        const tx=OX+(i%COLS)*(TILE+GAP)+TILE/2;
-        const ty=OY+Math.floor(i/COLS)*(TILE+GAP)+TILE/2;
-        const rect=uiLayer.getBoundingClientRect();
-        const dist=Math.hypot(e.clientX-rect.left-tx,e.clientY-rect.top-ty);
-        if(dist<closestDist){closestDist=dist;closest=i;}
-      });
-      if(closest!==null&&closestDist<TILE){
-        [order[dragged],order[closest]]=[order[closest],order[dragged]];
-        [tiles[dragged].textContent,tiles[closest].textContent]=[tiles[closest].textContent,tiles[dragged].textContent];
-        tiles[dragged].style.background='rgba(0,245,212,0.2)';
-        tiles[closest].style.background='rgba(0,245,212,0.2)';
-        setTimeout(()=>{tiles[dragged].style.background='rgba(0,245,212,0.1)';tiles[closest].style.background='rgba(0,245,212,0.1)';},200);
-        if(isSolved()){done=true;endMiniGame(true);}
+    function onMouseMove(e) {
+      if (!dragged || done) return;
+      const rect = uiLayer.getBoundingClientRect();
+      dragged.style.left = px(e.clientX - rect.left - dragOffX);
+      dragged.style.top  = px(e.clientY - rect.top  - dragOffY);
+    }
+
+    function onMouseUp(e) {
+      if (!dragged || done) return;
+      dragged.style.zIndex = '';
+      dragged.style.transform = '';
+      dragged.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+
+      const rect = uiLayer.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+
+      let closestSlot = -1, closestDist = Infinity;
+      for (let i = 0; i < 4; i++) {
+        const pos = slotPos(i);
+        const dist = Math.hypot(cx - (pos.x + TILE/2), cy - (pos.y + TILE/2));
+        if (dist < closestDist) { closestDist = dist; closestSlot = i; }
       }
-      dragged=null;
-    });
-    document.addEventListener('mousemove',e=>{
-      if(dragged===null||done) return;
-      const rect=uiLayer.getBoundingClientRect();
-      tiles[dragged].style.left=px(e.clientX-rect.left-TILE/2);
-      tiles[dragged].style.top=px(e.clientY-rect.top-TILE/2);
-      tiles[dragged].style.transition='none';
-      setTimeout(()=>tiles[dragged]&&(tiles[dragged].style.transition='left 0.2s,top 0.2s'),0);
-    });
 
-    const hint=makeDiv('',{position:'absolute',bottom:'16px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='Glisse les tuiles pour reconstituer l\'ordre 🌟🔥💎⚡';
+      const fromSlot = parseInt(dragged.dataset.slot);
+
+      if (closestSlot !== fromSlot && closestDist < TILE) {
+        const targetTile = tiles.find(t => parseInt(t.dataset.slot) === closestSlot);
+        dragged.dataset.slot    = closestSlot;
+        targetTile.dataset.slot = fromSlot;
+        [order[fromSlot], order[closestSlot]] = [order[closestSlot], order[fromSlot]];
+
+        dragged.style.background    = 'rgba(0,245,212,0.25)';
+        targetTile.style.background = 'rgba(0,245,212,0.25)';
+        setTimeout(() => {
+          if (dragged)     dragged.style.background    = 'rgba(0,245,212,0.08)';
+          targetTile.style.background = 'rgba(0,245,212,0.08)';
+        }, 200);
+      }
+
+      snapAll();
+      dragged = null;
+
+      if (isSolved()) { done = true; endMiniGame(true); }
+    }
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup',   onMouseUp);
+
+    const hint = makeDiv('', {
+      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
+      fontSize: '12px', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none', whiteSpace: 'nowrap'
+    });
+    hint.textContent = 'Glisse les pièces dans le bon ordre';
     uiLayer.appendChild(hint);
 
-    return{cleanup(){}};
+    return { cleanup() {
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup',   onMouseUp);
+    }};
   }
 });
 
 // ── MG_X. SURVIE MAXIMUM ──────────────────────────────────
-// Rester en vie le plus longtemps dans un essaim de particules
 MINIGAMES.push({
   instruction: 'SURVIE !',
   color: '#ff3cac',
-  duration: 5,
+  duration: 10,
   init() {
     let done=false;
     let mx=W/2,my=GAME_H/2;
-    const PLAYER_R=10;
+    const PLAYER_W=36, PLAYER_H=36;
+    const PLAYER_R=16; // rayon de collision
     const enemyCount=Math.min(4+Math.round(state.speed*2),12);
     const enemies=[];
 
@@ -7803,20 +7862,39 @@ MINIGAMES.push({
     svg.style.cssText='position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    const playerEl=makeSVGEl('circle',{r:PLAYER_R,fill:'#00f5d4',filter:'drop-shadow(0 0 10px rgba(0,245,212,0.9))'});
+    // Joueur : chockbar.png
+    const playerEl=document.createElementNS('http://www.w3.org/2000/svg','image');
+    playerEl.setAttribute('href','img/chockbar.png');
+    playerEl.setAttribute('width', PLAYER_W);
+    playerEl.setAttribute('height', PLAYER_H);
+    playerEl.style.imageRendering='pixelated';
+    playerEl.style.filter='drop-shadow(0 0 8px rgba(255,224,0,0.8))';
     svg.appendChild(playerEl);
 
+    // Ennemis : hihihi.png
     for(let i=0;i<enemyCount;i++){
       const angle=Math.random()*Math.PI*2;
       const dist=150+Math.random()*150;
+      const SIZE=64+Math.random()*10;
+
+      const imgEl=document.createElementNS('http://www.w3.org/2000/svg','image');
+      imgEl.setAttribute('href','img/hihihi.png');
+      imgEl.setAttribute('width', SIZE);
+      imgEl.setAttribute('height', SIZE);
+      imgEl.style.imageRendering='pixelated';
+      imgEl.style.filter='drop-shadow(0 0 6px rgba(255,60,172,0.7))';
+      svg.insertBefore(imgEl, playerEl);
+
       enemies.push({
-        x:W/2+Math.cos(angle)*dist, y:GAME_H/2+Math.sin(angle)*dist,
-        vx:(Math.random()-0.5)*60, vy:(Math.random()-0.5)*60,
-        r:8+Math.random()*6,
-        speed:60+Math.random()*80*state.speed,
-        el:makeSVGEl('circle',{r:10,fill:'#ff3cac',filter:'drop-shadow(0 0 6px rgba(255,60,172,0.7))'})
+        x: W/2+Math.cos(angle)*dist,
+        y: GAME_H/2+Math.sin(angle)*dist,
+        vx: (Math.random()-0.5)*60,
+        vy: (Math.random()-0.5)*60,
+        r: SIZE/2,
+        size: SIZE,
+        speed: 60+Math.random()*80*state.speed,
+        el: imgEl
       });
-      svg.insertBefore(enemies[enemies.length-1].el,playerEl);
     }
 
     const hint=makeDiv('',{position:'absolute',bottom:'16px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
@@ -7828,41 +7906,50 @@ MINIGAMES.push({
       mx=e.clientX-rect.left; my=e.clientY-rect.top;
     }
     gameArea.addEventListener('mousemove',onMouseMove);
-
-    let survived=false;
-    setTimeout(()=>{if(!done&&state.active){survived=true;done=true;endMiniGame(true);}},4500/state.speed);
+setTimeout(()=>{if(!done&&state.active){done=true;endMiniGame(true);}}, 9000/state.speed);
 
     let lastTs,raf;
     function loop(ts){
       if(!state.active||done) return;
       const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
 
-      // Keyboard
       const spd=200;
-      if(keys['ArrowLeft']||keys['KeyA'])  mx=Math.max(PLAYER_R,mx-spd*dt);
-      if(keys['ArrowRight']||keys['KeyD']) mx=Math.min(W-PLAYER_R,mx+spd*dt);
-      if(keys['ArrowUp']||keys['KeyW'])    my=Math.max(PLAYER_R,my-spd*dt);
-      if(keys['ArrowDown']||keys['KeyS'])  my=Math.min(GAME_H-PLAYER_R,my+spd*dt);
+      if(keys['ArrowLeft']||keys['KeyA'])  mx=Math.max(PLAYER_W/2,mx-spd*dt);
+      if(keys['ArrowRight']||keys['KeyD']) mx=Math.min(W-PLAYER_W/2,mx+spd*dt);
+      if(keys['ArrowUp']||keys['KeyW'])    my=Math.max(PLAYER_H/2,my-spd*dt);
+      if(keys['ArrowDown']||keys['KeyS'])  my=Math.min(GAME_H-PLAYER_H/2,my+spd*dt);
 
-      playerEl.setAttribute('cx',mx); playerEl.setAttribute('cy',my);
+      // Centrer l'image chockbar sur mx/my
+      playerEl.setAttribute('x', mx - PLAYER_W/2);
+      playerEl.setAttribute('y', my - PLAYER_H/2);
 
       enemies.forEach(e=>{
-        const dx=mx-e.x,dy=my-e.y,dist=Math.max(1,Math.hypot(dx,dy));
+        const dx=mx-e.x, dy=my-e.y, dist=Math.max(1,Math.hypot(dx,dy));
         e.vx+=dx/dist*e.speed*dt; e.vy+=dy/dist*e.speed*dt;
         e.vx*=0.95; e.vy*=0.95;
         e.x+=e.vx*dt; e.y+=e.vy*dt;
         e.x=Math.max(e.r,Math.min(W-e.r,e.x));
         e.y=Math.max(e.r,Math.min(GAME_H-e.r,e.y));
-        e.el.setAttribute('cx',e.x); e.el.setAttribute('cy',e.y);
-        if(Math.hypot(mx-e.x,my-e.y)<PLAYER_R+e.r-4){done=true;endMiniGame(false);return;}
+
+        // Centrer l'image hihihi sur e.x/e.y
+        e.el.setAttribute('x', e.x - e.size/2);
+        e.el.setAttribute('y', e.y - e.size/2);
+
+        if(Math.hypot(mx-e.x,my-e.y)<PLAYER_R+e.r-4){
+          done=true; endMiniGame(false); return;
+        }
       });
+
       raf=requestAnimationFrame(loop);
     }
     raf=requestAnimationFrame(loop);
-    return{cleanup(){cancelAnimationFrame(raf);gameArea.removeEventListener('mousemove',onMouseMove);}};
+
+    return{cleanup(){
+      cancelAnimationFrame(raf);
+      gameArea.removeEventListener('mousemove',onMouseMove);
+    }};
   }
 });
-
 // ── MG_Y. PAIR OU IMPAIR ──────────────────────────────────
 // Un nombre s'affiche, répondre pair ou impair avant le timer
 MINIGAMES.push({
@@ -8367,194 +8454,6 @@ MINIGAMES.push({
   }
 });
 
-// ── MG_97. TAPIS ROULANT ─────────────────────────────────
-// Trier des objets : cliquer gauche (bon) ou droite (poubelle)
-MINIGAMES.push({
-  instruction: 'TRIE LES OBJETS !',
-  color: '#ffe000',
-  duration: 7,
-  init() {
-    let done = false;
-    const categories = [
-      { label: '🍎 Fruits', test: e => ['🍎','🍊','🍋','🍇','🍓','🍉','🥝','🍑'].includes(e) },
-      { label: '🐾 Animaux', test: e => ['🐱','🐶','🐸','🐧','🦊','🐺','🦁','🐯'].includes(e) },
-      { label: '🚗 Véhicules', test: e => ['🚗','🚕','🚌','🏎️','🚑','🚒','🚜','🛵'].includes(e) },
-    ];
-    const cat = categories[Math.floor(Math.random() * categories.length)];
-    const allEmojis2 = ['🍎','🍊','🍋','🍇','🍓','🍉','🥝','🍑',
-      '🐱','🐶','🐸','🐧','🦊','🐺','🦁','🐯',
-      '🚗','🚕','🚌','🏎️','🚑','🚒','🚜','🛵',
-      '⭐','💎','🔑','📱','📚','🎸','🎩','🧲'];
-
-    let score = 0, errors = 0;
-    const needed = Math.max(4, Math.round(5 * state.speed));
-    const maxErrors = 2;
-    let currentEmoji = '';
-
-    const catLabel = makeDiv('', {
-      position: 'absolute', top: '16px', left: '50%', transform: 'translateX(-50%)',
-      fontFamily: "'Fredoka One',cursive", fontSize: '18px',
-      color: '#ffe000', textShadow: '0 0 12px rgba(255,224,0,0.6)', pointerEvents: 'none'
-    });
-    catLabel.textContent = `Catégorie : ${cat.label}`;
-    uiLayer.appendChild(catLabel);
-
-    const scoreEl = makeDiv('', {
-      position: 'absolute', top: '46px', left: '50%', transform: 'translateX(-50%)',
-      fontFamily: "'Fredoka One',cursive", fontSize: '16px',
-      color: 'rgba(255,255,255,0.4)', pointerEvents: 'none'
-    });
-    scoreEl.textContent = `0/${needed}  ❌ ${errors}/${maxErrors}`;
-    uiLayer.appendChild(scoreEl);
-
-    const emojiEl = makeDiv('', {
-      position: 'absolute', left: '50%', top: '45%',
-      transform: 'translate(-50%,-50%)',
-      fontSize: '80px', lineHeight: '1', pointerEvents: 'none',
-      transition: 'opacity 0.1s, transform 0.1s'
-    });
-    gameArea.appendChild(emojiEl);
-
-    const btnYes = makeDiv('click-btn', {
-      width: '130px', height: '70px',
-      background: 'linear-gradient(135deg,#33dd66,#00f5d4)',
-      left: '60px', bottom: '60px', top: 'auto', transform: 'none', fontSize: '18px'
-    });
-    btnYes.textContent = '✅ OUI';
-    btnYes.style.pointerEvents = 'all';
-
-    const btnNo = makeDiv('click-btn', {
-      width: '130px', height: '70px',
-      background: 'linear-gradient(135deg,#ff3cac,#ff6b35)',
-      right: '60px', left: 'auto', bottom: '60px', top: 'auto', transform: 'none', fontSize: '18px'
-    });
-    btnNo.textContent = '🗑️ NON';
-    btnNo.style.pointerEvents = 'all';
-
-    uiLayer.appendChild(btnYes); uiLayer.appendChild(btnNo);
-
-    function nextItem() {
-      if (done || !state.active) return;
-      currentEmoji = allEmojis2[Math.floor(Math.random() * allEmojis2.length)];
-      emojiEl.textContent = currentEmoji;
-      emojiEl.style.opacity = '1'; emojiEl.style.transform = 'translate(-50%,-50%) scale(1)';
-    }
-
-    function answer(yes) {
-      if (done || !state.active) return;
-      const correct = cat.test(currentEmoji);
-      emojiEl.style.opacity = '0';
-      emojiEl.style.transform = `translate(${yes ? '-150%' : '50%'},-50%) scale(0.5)`;
-      if ((yes && correct) || (!yes && !correct)) {
-        score++;
-        if (score >= needed) { done = true; setTimeout(() => endMiniGame(true), 200); return; }
-      } else {
-        errors++;
-        if (errors > maxErrors) { done = true; setTimeout(() => endMiniGame(false), 200); return; }
-      }
-      scoreEl.textContent = `${score}/${needed}  ❌ ${errors}/${maxErrors}`;
-      setTimeout(nextItem, 200);
-    }
-
-    btnYes.addEventListener('click', () => answer(true));
-    btnNo.addEventListener('click', () => answer(false));
-    document.addEventListener('keydown', function kd(e) {
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') answer(true);
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') answer(false);
-    });
-
-    const hint = makeDiv('', {
-      position: 'absolute', bottom: '24px', left: '50%', transform: 'translateX(-50%)',
-      fontSize: '11px', color: 'rgba(255,255,255,0.25)', pointerEvents: 'none', whiteSpace: 'nowrap'
-    });
-    hint.textContent = '← appartient / ← →  ou boutons';
-    uiLayer.appendChild(hint);
-
-    nextItem();
-    return { cleanup() {} };
-  }
-});
-
-// ── MG_98. DUEL DE PRIX ──────────────────────────────────
-// Lequel des deux objets coûte le plus cher en vrai ?
-MINIGAMES.push({
-  instruction: 'LE PLUS CHER ?',
-  color: '#ffe000',
-  duration: 4,
-  init() {
-    let done = false;
-    const items2 = [
-      { emoji: '☕', name: 'Café', price: 3 },
-      { emoji: '🚗', name: 'Voiture', price: 15000 },
-      { emoji: '🍕', name: 'Pizza', price: 12 },
-      { emoji: '✈️', name: 'Avion', price: 8000000 },
-      { emoji: '🏠', name: 'Maison', price: 250000 },
-      { emoji: '📱', name: 'Téléphone', price: 1000 },
-      { emoji: '🎸', name: 'Guitare', price: 500 },
-      { emoji: '💎', name: 'Diamant', price: 50000 },
-      { emoji: '🥐', name: 'Croissant', price: 1.5 },
-      { emoji: '🚀', name: 'Fusée', price: 62000000 },
-      { emoji: '🎮', name: 'Console', price: 500 },
-      { emoji: '⌚', name: 'Montre luxe', price: 10000 },
-      { emoji: '🍦', name: 'Glace', price: 3 },
-      { emoji: '🏋️', name: 'Salle sport', price: 50 },
-      { emoji: '📚', name: 'Livre', price: 20 },
-    ];
-    let a, b;
-    do {
-      a = items2[Math.floor(Math.random() * items2.length)];
-      b = items2[Math.floor(Math.random() * items2.length)];
-    } while (a === b || a.price === b.price);
-    const correct = a.price > b.price ? 'A' : 'B';
-
-    [[a,'A','left:60px'],[b,'B','right:60px;left:auto']].forEach(([item,side,pos])=>{
-      const btn = makeDiv('', {
-        position: 'absolute', width: '170px', height: '180px',
-        top: '50%', transform: 'translateY(-55%)',
-        background: 'rgba(255,255,255,0.05)',
-        border: '2px solid rgba(255,224,0,0.2)',
-        borderRadius: '16px', cursor: 'pointer', pointerEvents: 'all',
-        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-        gap: '8px', transition: 'background 0.1s, transform 0.1s'
-      });
-      btn.style.cssText += pos;
-      const icon = makeDiv('', { fontSize: '64px', lineHeight: '1', pointerEvents: 'none' });
-      icon.textContent = item.emoji;
-      const label = makeDiv('', {
-        fontFamily: "'Fredoka One',cursive", fontSize: '16px',
-        color: 'white', pointerEvents: 'none', textAlign: 'center'
-      });
-      label.textContent = item.name;
-      btn.appendChild(icon); btn.appendChild(label);
-      btn.addEventListener('mouseenter', () => btn.style.transform = 'translateY(-58%) scale(1.04)');
-      btn.addEventListener('mouseleave', () => btn.style.transform = 'translateY(-55%) scale(1)');
-      btn.addEventListener('click', () => {
-        if (done || !state.active) return;
-        done = true; endMiniGame(side === correct);
-      });
-      uiLayer.appendChild(btn);
-    });
-
-    const vs = makeDiv('', {
-      position: 'absolute', left: '50%', top: '50%',
-      transform: 'translate(-50%,-55%)',
-      fontFamily: "'Fredoka One',cursive", fontSize: '28px',
-      color: 'rgba(255,255,255,0.4)', pointerEvents: 'none'
-    });
-    vs.textContent = 'VS';
-    uiLayer.appendChild(vs);
-
-    const hint = makeDiv('', {
-      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
-      fontSize: '12px', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none', whiteSpace: 'nowrap'
-    });
-    hint.textContent = 'Clique l\'objet le plus cher';
-    uiLayer.appendChild(hint);
-
-    return { cleanup() {} };
-  }
-});
-
 // ── MG_99. TYPAGE RAPIDE ─────────────────────────────────
 // Taper une suite de lettres qui défilent avant expiration
 MINIGAMES.push({
@@ -8618,72 +8517,86 @@ MINIGAMES.push({
 });
 
 // ── MG_101. PHOTO FLOUE ──────────────────────────────────
-// Un emoji est progressivement révélé, deviner le plus vite possible
 MINIGAMES.push({
   instruction: 'QU\'EST-CE QUE C\'EST ?',
   color: '#a259ff',
   duration: 5,
   init() {
     let done = false;
+
     const items3 = [
-      {emoji:'🍕',choices:['🍕','🌮','🥪','🥗']},
-      {emoji:'🚁',choices:['🚁','✈️','🚀','🛸']},
-      {emoji:'🎺',choices:['🎺','🎸','🥁','🎻']},
-      {emoji:'🦋',choices:['🦋','🐝','🦗','🪲']},
-      {emoji:'🏰',choices:['🏰','⛪','🕌','🏯']},
-      {emoji:'🎃',choices:['🎃','🎄','🎆','🪔']},
+      { file:'img/ballon_helium.png',      choices:['img/ballon_helium.png',    'img/ballon_vert.png',        'img/cible_mouvante.png',  'img/diamant.png']        },
+      { file:'img/ampoule_allumee.png',    choices:['img/ampoule_allumee.png',  'img/eclair_timingbarre.png', 'img/diamant.png',         'img/ballon_vert.png']    },
+      { file:'img/arcavecfleche.png',      choices:['img/arcavecfleche.png',    'img/cible_mouvante.png',     'img/eclair_timingbarre.png','img/pingouin.png']      },
+      { file:'img/cible_mouvante.png',     choices:['img/cible_mouvante.png',   'img/arcavecfleche.png',      'img/ballon_helium.png',   'img/pomme_verte.png']    },
+      { file:'img/diamant.png',            choices:['img/diamant.png',          'img/ampoule_allumee.png',    'img/carotte.png',         'img/cible_mouvante.png'] },
+      { file:'img/carotte.png',            choices:['img/carotte.png',          'img/pomme_verte.png',        'img/tortue.png',          'img/cheval.png']         },
+      { file:'img/cheval.png',             choices:['img/cheval.png',           'img/tortue.png',             'img/pingouin.png',        'img/souris.png']         },
+      { file:'img/pomme_verte.png',        choices:['img/pomme_verte.png',      'img/carotte.png',            'img/ballon_vert.png',     'img/ampoule_allumee.png']},
+      { file:'img/tortue.png',             choices:['img/tortue.png',           'img/cheval.png',             'img/souris.png',          'img/pingouin.png']       },
+      { file:'img/voleur.png',             choices:['img/voleur.png',           'img/pingouin.png',           'img/souris.png',          'img/cheval.png']         },
+      { file:'img/souris.png',             choices:['img/souris.png',           'img/tortue.png',             'img/voleur.png',          'img/pingouin.png']       },
+      { file:'img/pingouin.png',           choices:['img/pingouin.png',         'img/souris.png',             'img/cheval.png',          'img/voleur.png']         },
+      { file:'img/eclair_timingbarre.png', choices:['img/eclair_timingbarre.png','img/ampoule_allumee.png',   'img/diamant.png',         'img/arcavecfleche.png']  },
+      { file:'img/ballon_vert.png',        choices:['img/ballon_vert.png',      'img/ballon_helium.png',      'img/carotte.png',         'img/pomme_verte.png']    },
     ];
+
     const item = items3[Math.floor(Math.random() * items3.length)];
     const choices3 = [...item.choices].sort(() => Math.random() - 0.5);
 
-    const BLUR_START = 20, BLUR_END = 0;
+    // Flou : démarre à 20px, finit à 6px (jamais totalement net)
+    const BLUR_START = 20;
+const BLUR_END = 18;
     let blur = BLUR_START;
-    const blurTarget = makeDiv('', {
-      position: 'absolute', left: '50%', top: '35%',
-      transform: 'translate(-50%,-50%)',
-      fontSize: '100px', lineHeight: '1', pointerEvents: 'none',
-      filter: `blur(${blur}px)`, transition: 'filter 0.1s'
-    });
-    blurTarget.textContent = item.emoji;
+
+    const blurTarget = document.createElement('img');
+    blurTarget.src = item.file;
+    blurTarget.style.cssText = `position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);width:140px;height:auto;image-rendering:pixelated;pointer-events:none;filter:blur(${blur}px);transition:filter 0.1s;`;
     gameArea.appendChild(blurTarget);
 
-    // Déblur progressif
+    // Déblur progressif mais jamais totalement net
     let startTime = performance.now();
     const duration2 = 3500 / state.speed;
     let raf;
     function loop(ts) {
       if (!state.active || done) return;
       const t = Math.min(1, (ts - startTime) / duration2);
-      blur = BLUR_START * (1 - t);
+      blur = BLUR_START - (BLUR_START - BLUR_END) * t;
       blurTarget.style.filter = `blur(${blur}px)`;
       raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
 
-    const btns3 = choices3.map((c, i) => {
+    // Boutons avec images
+    choices3.forEach((c, i) => {
       const col = i % 2, row = Math.floor(i / 2);
       const btn = makeDiv('', {
         position: 'absolute',
-        width: '110px', height: '80px',
-        left: px(130 + col * 150), top: px(210 + row * 100),
+        width: '110px', height: '90px',
+        left: px(130 + col * 160), top: px(220 + row * 105),
         background: 'rgba(255,255,255,0.06)',
         border: '2px solid rgba(255,255,255,0.1)',
         borderRadius: '12px',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: '44px', cursor: 'pointer', pointerEvents: 'all',
+        cursor: 'pointer', pointerEvents: 'all',
         transition: 'background 0.1s, transform 0.1s'
       });
-      btn.textContent = c;
+
+      const img = document.createElement('img');
+      img.src = c;
+      img.style.cssText = 'width:64px;height:auto;image-rendering:pixelated;pointer-events:none;';
+      btn.appendChild(img);
+
       btn.addEventListener('mouseenter', () => btn.style.transform = 'scale(1.08)');
       btn.addEventListener('mouseleave', () => btn.style.transform = 'scale(1)');
       btn.addEventListener('click', () => {
         if (done || !state.active) return;
         cancelAnimationFrame(raf);
         blurTarget.style.filter = 'blur(0px)';
-        done = true; endMiniGame(c === item.emoji);
+        done = true;
+        endMiniGame(c === item.file);
       });
       uiLayer.appendChild(btn);
-      return btn;
     });
 
     const hint = makeDiv('', {
@@ -8899,7 +8812,7 @@ MINIGAMES.push({
     let grounded = true;
 
     let waterY = -GAME_H * 0.3;
-    const WATER_SPEED = 80 * state.speed;
+    const WATER_SPEED = 70 * state.speed;
 
     let cameraY = 0;
 
@@ -9378,7 +9291,6 @@ MINIGAMES.push({
 });
 
 // ── MG_108. RÉSONANCE ────────────────────────────────────
-// Cliquer au moment où deux ondes sont en phase
 MINIGAMES.push({
   instruction: 'SYNCHRONISE !',
   color: '#ff3cac',
@@ -9397,6 +9309,7 @@ MINIGAMES.push({
 
     const CY1 = GAME_H * 0.33, CY2 = GAME_H * 0.6;
     const AMP = 55, PTS = 60;
+    const DOT_SIZE = 28;
 
     function wavePath(cy, freq, phase) {
       const pts = Array.from({ length: PTS }, (_, i) => {
@@ -9409,10 +9322,26 @@ MINIGAMES.push({
 
     const wave1El = makeSVGEl('path', { fill: 'none', stroke: '#ff3cac', 'stroke-width': '3', 'stroke-linecap': 'round' });
     const wave2El = makeSVGEl('path', { fill: 'none', stroke: '#00f5d4', 'stroke-width': '3', 'stroke-linecap': 'round' });
-    const dot1 = makeSVGEl('circle', { r: 10, fill: '#ff3cac', filter: 'drop-shadow(0 0 8px #ff3cac)' });
-    const dot2 = makeSVGEl('circle', { r: 10, fill: '#00f5d4', filter: 'drop-shadow(0 0 8px #00f5d4)' });
+    svg.appendChild(wave1El);
+    svg.appendChild(wave2El);
 
-    svg.appendChild(wave1El); svg.appendChild(wave2El); svg.appendChild(dot1); svg.appendChild(dot2);
+    // bullet_pink pour l'onde rose
+    const dot1 = document.createElementNS('http://www.w3.org/2000/svg','image');
+    dot1.setAttribute('href',   'img/bullet_pink.png');
+    dot1.setAttribute('width',  DOT_SIZE);
+    dot1.setAttribute('height', DOT_SIZE);
+    dot1.style.imageRendering = 'pixelated';
+    dot1.style.filter = 'drop-shadow(0 0 8px #ff3cac)';
+    svg.appendChild(dot1);
+
+    // bullet_cyan pour l'onde cyan
+    const dot2 = document.createElementNS('http://www.w3.org/2000/svg','image');
+    dot2.setAttribute('href',   'img/bullet_cyan.png');
+    dot2.setAttribute('width',  DOT_SIZE);
+    dot2.setAttribute('height', DOT_SIZE);
+    dot2.style.imageRendering = 'pixelated';
+    dot2.style.filter = 'drop-shadow(0 0 8px #00f5d4)';
+    svg.appendChild(dot2);
 
     const matchEl = makeDiv('', {
       position: 'absolute', top: '24px', left: '50%', transform: 'translateX(-50%)',
@@ -9449,13 +9378,21 @@ MINIGAMES.push({
       const dotX = W / 2;
       const y1 = CY1 + AMP * Math.sin(phase1);
       const y2 = CY2 + AMP * Math.sin(phase2);
-      dot1.setAttribute('cx', dotX); dot1.setAttribute('cy', y1);
-      dot2.setAttribute('cx', dotX); dot2.setAttribute('cy', y2);
+
+      // Centrer les images sur le point de la courbe
+      dot1.setAttribute('x', dotX - DOT_SIZE / 2);
+      dot1.setAttribute('y', y1  - DOT_SIZE / 2);
+      dot2.setAttribute('x', dotX - DOT_SIZE / 2);
+      dot2.setAttribute('y', y2  - DOT_SIZE / 2);
 
       const synchro = 1 - Math.abs(Math.sin(phase1) - Math.sin(phase2)) / 2;
       const pct = Math.round(synchro * 100);
       matchEl.textContent = `Synchro : ${pct}%`;
       matchEl.style.color = pct > 80 ? '#00f5d4' : pct > 50 ? '#ffe000' : 'rgba(255,255,255,0.3)';
+
+      // Glow plus fort quand synchro élevée
+      dot1.style.filter = `drop-shadow(0 0 ${6 + synchro * 12}px #ff3cac)`;
+      dot2.style.filter = `drop-shadow(0 0 ${6 + synchro * 12}px #00f5d4)`;
 
       raf = requestAnimationFrame(loop);
     }
@@ -9478,7 +9415,6 @@ MINIGAMES.push({
     return { cleanup() { cancelAnimationFrame(raf); } };
   }
 });
-
 // ── MG_110. MONTRE L'HEURE ───────────────────────────────
 MINIGAMES.push({
   instruction: 'QUELLE HEURE EST-IL ?',
@@ -9549,14 +9485,13 @@ MINIGAMES.push({
 });
 
 // ── MG_111. EMPILE ───────────────────────────────────────
-// Empiler des blocs en cliquant au bon moment pour les aligner
 MINIGAMES.push({
   instruction: 'EMPILE LES BLOCS !',
   color: '#ffe000',
   duration: 8,
   init() {
     let done = false;
-    const BLOCK_H = 28, BLOCK_BASE_W = 120;
+    const BLOCK_H = 44, BLOCK_BASE_W = 92;
     const blocks = [{ x: W/2, w: BLOCK_BASE_W, y: GAME_H - 40 }];
     let currentW = BLOCK_BASE_W;
     let spawnSide = Math.random() < 0.5 ? -1 : 1;
@@ -9565,75 +9500,115 @@ MINIGAMES.push({
     let speed = 300 + state.speed * 40;
     let needed3 = Math.min(5 + Math.round(state.speed), 7);
     let stacked = 0;
+    let clipIdCounter = 0;
 
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('width',W); svg.setAttribute('height',GAME_H);
     svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    const blockEls = [];
-    blocks.forEach(b => {
-      const el = makeSVGEl('rect',{x:b.x-b.w/2,y:b.y-BLOCK_H,width:b.w,height:BLOCK_H,fill:'rgba(255,224,0,0.5)',rx:6,stroke:'rgba(255,224,0,0.8)','stroke-width':'1'});
-      svg.appendChild(el); blockEls.push(el);
-    });
+    // defs pour les clipPaths
+    const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+    svg.appendChild(defs);
 
-    const movingEl = makeSVGEl('rect',{x:currentX,y:GAME_H-40-BLOCK_H*(stacked+2),width:currentW,height:BLOCK_H,fill:'rgba(255,107,53,0.7)',rx:6,stroke:'rgba(255,107,53,0.9)','stroke-width':'1'});
-    svg.appendChild(movingEl);
+    // Crée un groupe image+clip pour une brique
+    // x/y = coin supérieur gauche de la zone visible, w = largeur visible
+    function makeBrick(x, y, w, moving) {
+      const id = 'bclip_' + (clipIdCounter++);
+
+      const clip = document.createElementNS('http://www.w3.org/2000/svg','clipPath');
+      clip.setAttribute('id', id);
+      const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      rect.setAttribute('x', x);
+      rect.setAttribute('y', y);
+      rect.setAttribute('width',  w);
+      rect.setAttribute('height', BLOCK_H);
+      clip.appendChild(rect);
+      defs.appendChild(clip);
+
+      const img = document.createElementNS('http://www.w3.org/2000/svg','image');
+      img.setAttribute('href',   'img/brique.png');
+      img.setAttribute('width',  BLOCK_BASE_W); // toujours taille naturelle
+      img.setAttribute('height', BLOCK_H);
+      img.setAttribute('x', x);                 // aligné à gauche de la zone
+      img.setAttribute('y', y);
+      img.setAttribute('clip-path', `url(#${id})`);
+      img.style.imageRendering = 'pixelated';
+      img.style.filter = moving
+        ? 'drop-shadow(0 0 8px rgba(255,107,53,0.9))'
+        : 'drop-shadow(0 0 6px rgba(255,224,0,0.5))';
+
+      return { img, clip, rect };
+    }
+
+    // Brique de base
+    const base = makeBrick(W/2 - BLOCK_BASE_W/2, GAME_H - 40 - BLOCK_H, BLOCK_BASE_W, false);
+    svg.appendChild(base.img);
+    const blockEls = [base];
+
+    // Brique mobile
+    const moving = makeBrick(currentX, GAME_H - 40 - BLOCK_H * 3, currentW, true);
+    svg.appendChild(moving.img);
+
+    // Met à jour position + clip de la brique mobile
+    function updateMoving() {
+      moving.img.setAttribute('x', currentX);
+      moving.img.setAttribute('y', parseFloat(moving.img.getAttribute('y')));
+      moving.rect.setAttribute('x', currentX);
+      moving.rect.setAttribute('width', currentW);
+      moving.img.setAttribute('width', BLOCK_BASE_W);
+    }
 
     const scoreEl = makeDiv('',{
-      position:'absolute',top:'18px',left:'50%',transform:'translateX(-50%)',
-      fontFamily:"'Fredoka One',cursive",fontSize:'20px',
-      color:'#ffe000',pointerEvents:'none'
+      position:'absolute', top:'18px', left:'50%', transform:'translateX(-50%)',
+      fontFamily:"'Fredoka One',cursive", fontSize:'20px',
+      color:'#ffe000', pointerEvents:'none'
     });
-    scoreEl.textContent=`0/${needed3}`;
+    scoreEl.textContent = `0/${needed3}`;
     uiLayer.appendChild(scoreEl);
 
-    const hint=makeDiv('',{position:'absolute',bottom:'16px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='ESPACE ou CLIC pour poser le bloc';
+    const hint = makeDiv('',{
+      position:'absolute', bottom:'16px', left:'50%', transform:'translateX(-50%)',
+      fontSize:'12px', color:'rgba(255,255,255,0.3)', pointerEvents:'none', whiteSpace:'nowrap'
+    });
+    hint.textContent = 'ESPACE ou CLIC pour poser le bloc';
     uiLayer.appendChild(hint);
 
     function drop() {
       if (done || !state.active) return;
       const lastBlock = blocks[blocks.length - 1];
-      const overlap_left = Math.max(currentX, lastBlock.x - lastBlock.w/2);
+
+      const overlap_left  = Math.max(currentX, lastBlock.x - lastBlock.w/2);
       const overlap_right = Math.min(currentX + currentW, lastBlock.x + lastBlock.w/2);
       const newW = overlap_right - overlap_left;
 
       if (newW <= 0) { done = true; endMiniGame(false); return; }
 
-      const newX = (overlap_left + overlap_right) / 2;
+      const newX = overlap_left; // coin gauche de la zone visible
       const newY = lastBlock.y - BLOCK_H;
-      blocks.push({ x: newX, w: newW, y: newY });
+      blocks.push({ x: newX + newW/2, w: newW, y: newY });
 
-      const el2 = makeSVGEl('rect',{
-        x:newX-newW/2, y:newY-BLOCK_H, width:newW, height:BLOCK_H,
-        fill:`rgba(255,${Math.max(0,224-stacked*20)},0,0.6)`, rx:6,
-        stroke:`rgba(255,224,0,0.8)`,'stroke-width':'1'
-      });
-      svg.appendChild(el2); blockEls.push(el2);
+      const b = makeBrick(newX, newY - BLOCK_H, newW, false);
+      svg.insertBefore(b.img, moving.img);
+      blockEls.push(b);
 
       stacked++;
-      scoreEl.textContent=`${stacked}/${needed3}`;
-
+      scoreEl.textContent = `${stacked}/${needed3}`;
       if (stacked >= needed3) { done = true; endMiniGame(true); return; }
 
       currentW = Math.max(40, newW - 2);
-
-      spawnSide *= -1; // alterne gauche / droite
-
-      if (spawnSide === -1) {
-        currentX = 20;
-        currentDir = 1;
-      } else {
-        currentX = W - 20 - currentW;
-        currentDir = -1;
-      }
-
+      spawnSide *= -1;
+      if (spawnSide === -1) { currentX = 20;               currentDir =  1; }
+      else                  { currentX = W - 20 - currentW; currentDir = -1; }
       speed += 50;
 
-      // Reposition moving block
-      movingEl.setAttribute('width', currentW);
-      movingEl.setAttribute('y', newY - BLOCK_H * 2);
+      // Repositionner la brique mobile
+      const newMovingY = newY - BLOCK_H * 2;
+      moving.img.setAttribute('y', newMovingY);
+      moving.rect.setAttribute('y', newMovingY);
+      moving.rect.setAttribute('width', currentW);
+      moving.img.setAttribute('x', currentX);
+      moving.rect.setAttribute('x', currentX);
     }
 
     gameArea.addEventListener('click', drop);
@@ -9648,19 +9623,25 @@ MINIGAMES.push({
       const topBlock = blocks[blocks.length - 1];
       currentX += currentDir * speed * dt;
       if (currentX + currentW > W - 20) { currentX = W - 20 - currentW; currentDir = -1; }
-      if (currentX < 20) { currentX = 20; currentDir = 1; }
-      movingEl.setAttribute('x', currentX);
-      movingEl.setAttribute('y', topBlock.y - BLOCK_H * 2);
+      if (currentX < 20)                { currentX = 20;                 currentDir =  1; }
+
+      moving.img.setAttribute('x', currentX);
+      moving.rect.setAttribute('x', currentX);
+      moving.img.setAttribute('y', topBlock.y - BLOCK_H * 2);
+      moving.rect.setAttribute('y', topBlock.y - BLOCK_H * 2);
+
       raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
 
-    return { cleanup() { cancelAnimationFrame(raf); gameArea.removeEventListener('click', drop); } };
+    return { cleanup() {
+      cancelAnimationFrame(raf);
+      gameArea.removeEventListener('click', drop);
+    }};
   }
 });
 
 // ── MG_112. BALANCE COSMIQUE ─────────────────────────────
-// Équilibrer deux plateaux en cliquant sur les bonnes cases
 MINIGAMES.push({
   instruction: 'ÉQUILIBRE LA BALANCE !',
   color: '#ffe000',
@@ -9676,99 +9657,172 @@ MINIGAMES.push({
     svg.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;';
     gameArea.appendChild(svg);
 
-    const PIVOT_X = W/2, PIVOT_Y = 120;
+    const PIVOT_X = W/2, PIVOT_Y = 180;
     const BEAM_LEN = 180;
+    const BAL_W = 128, BAL_H = 124;
+    const PIERRE_W = 32, PIERRE_H = 32;
 
-    const beamEl = makeSVGEl('line',{x1:PIVOT_X-BEAM_LEN,y1:PIVOT_Y,x2:PIVOT_X+BEAM_LEN,y2:PIVOT_Y,stroke:'rgba(255,224,0,0.6)','stroke-width':'6','stroke-linecap':'round'});
-    const pivotEl = makeSVGEl('polygon',{points:`${PIVOT_X-8},${PIVOT_Y+2} ${PIVOT_X+8},${PIVOT_Y+2} ${PIVOT_X},${PIVOT_Y+30}`,fill:'rgba(255,255,255,0.3)'});
-    const stemEl = makeSVGEl('line',{x1:PIVOT_X,y1:PIVOT_Y+30,x2:PIVOT_X,y2:GAME_H-60,stroke:'rgba(255,255,255,0.15)','stroke-width':'3'});
-    svg.appendChild(stemEl); svg.appendChild(beamEl); svg.appendChild(pivotEl);
+    // Tige centrale
+    const stemEl = makeSVGEl('line',{
+      x1:PIVOT_X, y1:PIVOT_Y + BAL_H * 0.5,
+      x2:PIVOT_X, y2:GAME_H - 60,
+      stroke:'rgba(255,255,255,0.15)', 'stroke-width':'3'
+    });
+    svg.appendChild(stemEl);
 
-    const leftTxt = makeSVGEl('text',{x:PIVOT_X-BEAM_LEN,y:PIVOT_Y-14,'text-anchor':'middle',fill:'white','font-size':'14','font-family':'Fredoka One,cursive'});
-    const rightTxt = makeSVGEl('text',{x:PIVOT_X+BEAM_LEN,y:PIVOT_Y-14,'text-anchor':'middle',fill:'white','font-size':'14','font-family':'Fredoka One,cursive'});
-    svg.appendChild(leftTxt); svg.appendChild(rightTxt);
+    // balance.png comme barre centrale
+    const beamEl = document.createElementNS('http://www.w3.org/2000/svg','image');
+    beamEl.setAttribute('href',   'img/balance.png');
+    beamEl.setAttribute('width',  BAL_W);
+    beamEl.setAttribute('height', BAL_H);
+    beamEl.setAttribute('x', PIVOT_X - BAL_W / 2);
+    beamEl.setAttribute('y', PIVOT_Y - BAL_H / 2);
+    beamEl.style.imageRendering = 'pixelated';
+    beamEl.style.filter = 'drop-shadow(0 0 8px rgba(255,224,0,0.5))';
+    svg.appendChild(beamEl);
+
+    // Pierres sur les plateaux
+    const leftPierres  = [];
+    const rightPierres = [];
+
+    function clearPierres(arr) {
+      arr.forEach(el => el.remove());
+      arr.length = 0;
+    }
+
+    function buildPierres(arr, count, plateX, plateY) {
+      for (let i = 0; i < count; i++) {
+        const img = document.createElementNS('http://www.w3.org/2000/svg','image');
+        img.setAttribute('href',   'img/pierre.png');
+        img.setAttribute('width',  PIERRE_W);
+        img.setAttribute('height', PIERRE_H);
+        img.style.imageRendering = 'pixelated';
+        img.style.filter = 'drop-shadow(0 0 4px rgba(255,255,255,0.3))';
+        const offsetX = (i - (count - 1) / 2) * (PIERRE_W + 4);
+        img.setAttribute('x', plateX + offsetX - PIERRE_W / 2);
+        img.setAttribute('y', plateY - PIERRE_H - 4);
+        svg.appendChild(img);
+        arr.push(img);
+      }
+    }
 
     function updateBalance() {
       const diff = leftWeight - rightWeight;
       const angle = Math.max(-25, Math.min(25, diff * 5));
       const rad = angle * Math.PI / 180;
-      const lx = PIVOT_X - BEAM_LEN * Math.cos(rad), ly = PIVOT_Y - BEAM_LEN * Math.sin(rad);
-      const rx = PIVOT_X + BEAM_LEN * Math.cos(rad), ry = PIVOT_Y + BEAM_LEN * Math.sin(rad);
-      beamEl.setAttribute('x1',lx); beamEl.setAttribute('y1',ly);
-      beamEl.setAttribute('x2',rx); beamEl.setAttribute('y2',ry);
-      leftTxt.setAttribute('x',lx); leftTxt.setAttribute('y',ly-14);
-      rightTxt.setAttribute('x',rx); rightTxt.setAttribute('y',ry-14);
-      leftTxt.textContent = '⚖️'.repeat(leftWeight);
-      rightTxt.textContent = '⚖️'.repeat(rightWeight);
+
+      const lx = PIVOT_X - BEAM_LEN * Math.cos(rad);
+      const ly = PIVOT_Y - BEAM_LEN * Math.sin(rad);
+      const rx = PIVOT_X + BEAM_LEN * Math.cos(rad);
+      const ry = PIVOT_Y + BEAM_LEN * Math.sin(rad);
+
+      // Rotation de la balance autour du pivot
+      beamEl.setAttribute('transform',
+        `rotate(${angle}, ${PIVOT_X}, ${PIVOT_Y})`
+      );
+
+      // Pierres aux extrémités
+      clearPierres(leftPierres);
+      clearPierres(rightPierres);
+      buildPierres(leftPierres,  leftWeight,  lx, ly);
+      buildPierres(rightPierres, rightWeight, rx, ry);
     }
     updateBalance();
 
-    // Boutons +/- pour chaque côté
+    // ── Boutons +/- avec images ───────────────────────────
     [['Gauche', false], ['Droite', true]].forEach(([side, isRight]) => {
       const bx = isRight ? W - 130 : 20;
 
-      const addBtn = makeDiv('',{
-        position:'absolute', width:'50px', height:'44px',
-        left:px(bx), top:'200px',
-        background:'rgba(0,245,212,0.15)', border:'2px solid rgba(0,245,212,0.4)',
-        borderRadius:'8px', display:'flex', alignItems:'center', justifyContent:'center',
-        fontFamily:"'Fredoka One',cursive", fontSize:'22px', color:'#00f5d4',
-        cursor:'pointer', pointerEvents:'all'
+      const addBtn = makeDiv('', {
+        position: 'absolute', width: '50px', height: '50px',
+        left: px(bx), top: '310px',
+        cursor: 'pointer', pointerEvents: 'all',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'none', border: 'none'
       });
-      addBtn.textContent = '+';
-      const remBtn = makeDiv('',{
-        position:'absolute', width:'50px', height:'44px',
-        left:px(bx + 60), top:'200px',
-        background:'rgba(255,60,172,0.15)', border:'2px solid rgba(255,60,172,0.4)',
-        borderRadius:'8px', display:'flex', alignItems:'center', justifyContent:'center',
-        fontFamily:"'Fredoka One',cursive", fontSize:'22px', color:'#ff3cac',
-        cursor:'pointer', pointerEvents:'all'
-      });
-      remBtn.textContent = '−';
-      uiLayer.appendChild(addBtn); uiLayer.appendChild(remBtn);
+      const addImg = document.createElement('img');
+      addImg.src = 'img/plus.png';
+      addImg.style.cssText = 'width:50px;height:50px;image-rendering:pixelated;display:block;pointer-events:none;transition:filter 0.1s;';
+      addBtn.appendChild(addImg);
 
-      addBtn.addEventListener('click',()=>{
-        if(done||!state.active) return;
-        if(isRight) rightWeight=Math.min(8,rightWeight+1); else leftWeight=Math.min(8,leftWeight+1);
+      const remBtn = makeDiv('', {
+        position: 'absolute', width: '50px', height: '50px',
+        left: px(bx + 64), top: '310px',
+        cursor: 'pointer', pointerEvents: 'all',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'none', border: 'none'
+      });
+      const remImg = document.createElement('img');
+      remImg.src = 'img/moins.png';
+      remImg.style.cssText = 'width:50px;height:50px;image-rendering:pixelated;display:block;pointer-events:none;transition:filter 0.1s;';
+      remBtn.appendChild(remImg);
+
+      addBtn.addEventListener('mouseenter', () => addImg.style.filter = 'brightness(1.4) drop-shadow(0 0 8px rgba(0,245,212,0.8))');
+      addBtn.addEventListener('mouseleave', () => addImg.style.filter = '');
+      remBtn.addEventListener('mouseenter', () => remImg.style.filter = 'brightness(1.4) drop-shadow(0 0 8px rgba(255,60,172,0.8))');
+      remBtn.addEventListener('mouseleave', () => remImg.style.filter = '');
+
+      uiLayer.appendChild(addBtn);
+      uiLayer.appendChild(remBtn);
+
+      addBtn.addEventListener('click', () => {
+        if (done || !state.active) return;
+        if (isRight) rightWeight = Math.min(8, rightWeight + 1);
+        else         leftWeight  = Math.min(8, leftWeight  + 1);
+        addImg.style.transform = 'scale(0.88)';
+        setTimeout(() => addImg.style.transform = 'scale(1)', 80);
         updateBalance();
       });
 
-      remBtn.addEventListener('click',()=>{
-        if(done||!state.active) return;
-        if(isRight) rightWeight=Math.max(1,rightWeight-1); else leftWeight=Math.max(1,leftWeight-1);
+      remBtn.addEventListener('click', () => {
+        if (done || !state.active) return;
+        if (isRight) rightWeight = Math.max(1, rightWeight - 1);
+        else         leftWeight  = Math.max(1, leftWeight  - 1);
+        remImg.style.transform = 'scale(0.88)';
+        setTimeout(() => remImg.style.transform = 'scale(1)', 80);
         updateBalance();
       });
     });
 
-    const sideLabels = [['Gauche', 20],['Droite', W-170]].map(([txt,x])=>{
-      const el=makeDiv('',{position:'absolute',left:px(x),top:'170px',width:'120px',fontFamily:"'Fredoka One',cursive",fontSize:'13px',color:'rgba(255,255,255,0.3)',textAlign:'center',pointerEvents:'none'});
-      el.textContent=txt;
+    // Labels
+    [['Gauche', 20], ['Droite', W - 170]].forEach(([txt, x]) => {
+      const el = makeDiv('', {
+        position: 'absolute', left: px(x), top: '285px', width: '120px',
+        fontFamily: "'Fredoka One',cursive", fontSize: '13px',
+        color: 'rgba(255,255,255,0.3)', textAlign: 'center', pointerEvents: 'none'
+      });
+      el.textContent = txt;
       uiLayer.appendChild(el);
-      return el;
     });
 
-    const checkBtn = makeDiv('timing-press-btn',{
-      width:'160px',height:'60px',
-      background:'linear-gradient(135deg,#ffe000,#ff6b35)',
-      left:'50%',bottom:'40px',top:'auto',transform:'translateX(-50%)',
-      fontSize:'18px',borderRadius:'12px',
-      fontFamily:"'Fredoka One',cursive",color:'white',
-      pointerEvents:'all',cursor:'pointer',border:'none',
-      display:'flex',alignItems:'center',justifyContent:'center',
-      boxShadow:'0 4px 0 rgba(0,0,0,0.3)'
+    const checkBtn = makeDiv('timing-press-btn', {
+      width: '160px', height: '60px',
+      background: 'linear-gradient(135deg,#ffe000,#ff6b35)',
+      left: '50%', bottom: '40px', top: 'auto', transform: 'translateX(-50%)',
+      fontSize: '18px', borderRadius: '12px',
+      fontFamily: "'Fredoka One',cursive", color: 'white',
+      pointerEvents: 'all', cursor: 'pointer', border: 'none',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      boxShadow: '0 4px 0 rgba(0,0,0,0.3)'
     });
-    checkBtn.textContent='⚖️ Vérifier !';
+    checkBtn.textContent = 'Vérifier !';
     uiLayer.appendChild(checkBtn);
-    checkBtn.addEventListener('click',()=>{
-      if(done||!state.active) return;
-      done=true; endMiniGame(leftWeight===rightWeight);
+    checkBtn.addEventListener('click', () => {
+      if (done || !state.active) return;
+      done = true; endMiniGame(leftWeight === rightWeight);
     });
 
-    const hint=makeDiv('',{position:'absolute',bottom:'16px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='+/− sur chaque côté jusqu\'à l\'équilibre';
+    const hint = makeDiv('', {
+      position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)',
+      fontSize: '12px', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none', whiteSpace: 'nowrap'
+    });
+    hint.textContent = '+/− sur chaque côté jusqu\'à l\'équilibre';
     uiLayer.appendChild(hint);
 
-    return{cleanup(){}};
+    return { cleanup() {
+      clearPierres(leftPierres);
+      clearPierres(rightPierres);
+    }};
   }
 });
 
@@ -10039,15 +10093,18 @@ btn.appendChild(arrowImg);
 const BOSS_GAME = {
   instruction: '⚡ BATS LE BOSS !',
   color: '#ff3cac',
-  duration: 12,
+  duration: 18,
   init() {
     playTrack('boss');
     let done = false, hits = 0;
     const HP = 5;
     const pSize = 48;
     let ppx = W / 2, ppy = GAME_H - 50;
-    const projs = [];
+    const projs = [];      // projectiles du boss
+    const bullets = [];    // balles du joueur
     let bx = W / 2, by = 90, bt = 0;
+    let lastBullet = 0;
+    const bulletCooldown = 300; // ms entre chaque tir
 
     // Background
     const bgEl = makeDiv('', {
@@ -10057,14 +10114,14 @@ const BOSS_GAME = {
     });
     gameArea.appendChild(bgEl);
 
-    // Boss — DIV neutre, PAS de classe boss-body
+    // Boss
     const bossEl = document.createElement('div');
     bossEl.style.cssText = `
       position:absolute;
       width:120px; height:90px;
       background:none; box-shadow:none; border:none;
       border-radius:0; outline:none; padding:0; margin:0;
-      pointer-events:all; cursor:crosshair;
+      pointer-events:none;
     `;
     const bossImg = document.createElement('img');
     bossImg.src = 'img/boss.png';
@@ -10080,7 +10137,7 @@ const BOSS_GAME = {
     hpTrack.appendChild(hpFill);
     gameArea.appendChild(hpTrack);
 
-    // Joueur — DIV neutre
+    // Joueur
     const playerEl = document.createElement('div');
     playerEl.style.cssText = `
       position:absolute;
@@ -10099,7 +10156,7 @@ const BOSS_GAME = {
       fontFamily:"'Fredoka One',cursive", fontSize:'13px',
       color:'rgba(255,255,255,0.4)', pointerEvents:'none', whiteSpace:'nowrap'
     });
-    hint.textContent = 'Clique le boss 5× • A/D pour bouger';
+    hint.textContent = 'Q/D pour bouger • ESPACE pour tirer';
     uiLayer.appendChild(hint);
 
     const hpLabel = makeDiv('', {
@@ -10110,31 +10167,35 @@ const BOSS_GAME = {
     hpLabel.textContent = `❤️ ${HP}/${HP}`;
     uiLayer.appendChild(hpLabel);
 
-    let lastShot = 0;
     const shootInterval = 800 / state.speed;
+    let lastShot = 0;
 
-    bossEl.addEventListener('click', () => {
+    function shoot(ts) {
       if (done || !state.active) return;
-      hits++;
-      hpFill.style.width = ((HP - hits) / HP * 100) + '%';
-      hpLabel.textContent = `❤️ ${HP - hits}/${HP}`;
-      bossImg.style.filter = 'brightness(3) drop-shadow(0 0 16px rgba(255,60,172,0.8))';
-      setTimeout(() => { if (bossImg) bossImg.style.filter = 'drop-shadow(0 0 16px rgba(255,60,172,0.8))'; }, 100);
-      if (hits >= HP) { done = true; endMiniGame(true); }
-    });
+      if (ts - lastBullet < bulletCooldown) return;
+      lastBullet = ts;
 
-    function onMouseMove(e) {
-      if (!state.active || done) return;
-      const rect = gameArea.getBoundingClientRect();
-      ppx = Math.max(pSize/2, Math.min(W - pSize/2, e.clientX - rect.left));
+      const b = document.createElement('img');
+      b.src = 'img/bullet_violet.png';
+      b.style.cssText = `position:absolute;width:16px;height:16px;image-rendering:pixelated;pointer-events:none;left:${px(ppx - 8)};top:${px(ppy - pSize/2)};`;
+      gameArea.appendChild(b);
+      bullets.push({ el: b, x: ppx, y: ppy - pSize/2 });
     }
-    gameArea.addEventListener('mousemove', onMouseMove);
 
     let raf;
     function loop(ts) {
       if (!state.active || done) return;
       bt = ts / 1000;
 
+      // Déplacement joueur
+      if (keys['ArrowLeft'] || keys['KeyA'])  ppx = Math.max(pSize/2, ppx - 280 * 0.016);
+      if (keys['ArrowRight'] || keys['KeyD']) ppx = Math.min(W - pSize/2, ppx + 280 * 0.016);
+      if (keys['Space']) shoot(ts);
+
+      playerEl.style.left = px(ppx - pSize/2);
+      playerEl.style.top  = px(ppy - pSize/2);
+
+      // Déplacement boss
       bx = W/2 + Math.sin(bt * 1.4) * 180;
       by = 70 + Math.sin(bt * 2.5) * 20;
       bossEl.style.left = px(bx - 60);
@@ -10142,30 +10203,41 @@ const BOSS_GAME = {
       hpTrack.style.left = px(bx - 60);
       hpTrack.style.top  = px(by + 50);
 
-      if (keys['ArrowLeft'] || keys['KeyA'])  ppx = Math.max(pSize/2, ppx - 220 * 0.016);
-      if (keys['ArrowRight'] || keys['KeyD']) ppx = Math.min(W - pSize/2, ppx + 220 * 0.016);
-      playerEl.style.left = px(ppx - pSize/2);
-      playerEl.style.top  = px(ppy - pSize/2);
+      // Balles du joueur (montent)
+      const bulletSpeed = 400;
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.y -= bulletSpeed * 0.016;
+        b.el.style.top = px(b.y);
 
+        // Hors écran
+        if (b.y < -20) { b.el.remove(); bullets.splice(i, 1); continue; }
+
+        // Collision avec le boss
+        if (
+          b.x > bx - 60 && b.x < bx + 60 &&
+          b.y > by - 45 && b.y < by + 45
+        ) {
+          b.el.remove(); bullets.splice(i, 1);
+          hits++;
+          hpFill.style.width = ((HP - hits) / HP * 100) + '%';
+          hpLabel.textContent = `❤️ ${HP - hits}/${HP}`;
+          bossImg.style.filter = 'brightness(3) drop-shadow(0 0 16px rgba(255,60,172,0.8))';
+          setTimeout(() => { if (bossImg) bossImg.style.filter = 'drop-shadow(0 0 16px rgba(255,60,172,0.8))'; }, 100);
+          if (hits >= HP) { done = true; endMiniGame(true); return; }
+          continue;
+        }
+      }
+
+      // Projectiles du boss (descendent)
       if (ts - lastShot > shootInterval) {
         lastShot = ts;
         const n = Math.min(1 + Math.floor(state.speed), 3);
         for (let i = 0; i < n; i++) {
           const ox = (i - (n-1)/2) * 40 + Math.random() * 20 - 10;
-
-          // Projectile — DIV neutre, PAS de classe boss-proj
-          const proj = document.createElement('div');
-          proj.style.cssText = `
-            position:absolute;
-            width:24px; height:24px;
-            background:none; box-shadow:none; border:none;
-            border-radius:0; outline:none; padding:0;
-            left:${px(bx + ox)}; top:${px(by + 46)};
-          `;
-          const bulletImg = document.createElement('img');
-          bulletImg.src = 'img/bullet.png';
-          bulletImg.style.cssText = 'width:24px;height:24px;image-rendering:pixelated;display:block;pointer-events:none;';
-          proj.appendChild(bulletImg);
+          const proj = document.createElement('img');
+          proj.src = 'img/bullet.png';
+          proj.style.cssText = `position:absolute;width:24px;height:24px;image-rendering:pixelated;pointer-events:none;left:${px(bx + ox - 12)};top:${px(by + 46)};`;
           gameArea.appendChild(proj);
           projs.push({ el: proj, x: bx + ox, y: by + 46 });
         }
@@ -10189,8 +10261,8 @@ const BOSS_GAME = {
     return {
       cleanup() {
         cancelAnimationFrame(raf);
-        gameArea.removeEventListener('mousemove', onMouseMove);
         projs.forEach(p => { if (p.el && p.el.parentNode) p.el.remove(); });
+        bullets.forEach(b => { if (b.el && b.el.parentNode) b.el.remove(); });
       }
     };
   }
