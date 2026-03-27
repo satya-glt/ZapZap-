@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZAPZAP!</title>
+<title>OVERCLOCKED</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Boogaloo&family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap');
 
@@ -424,6 +424,35 @@
 
   /* Enemy gauntlet */
   .gaunt-player, .gaunt-enemy { position: absolute; border-radius: 50%; pointer-events: none; }
+
+/* ── ÉCRAN CRÉDITS (STAR WARS + CLICKER) ── */
+  #screen-credits { display: none; position: absolute; inset: 0; background: radial-gradient(ellipse at center, #1a1a3a 0%, #0a0a1a 100%); z-index: 600; overflow: hidden; flex-direction: column; }
+  .sw-perspective { perspective: 400px; width: 100%; height: 100%; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; }
+  .sw-crawl { position: absolute; bottom: -20%; transform-origin: 50% 100%; font-family: 'Fredoka One', cursive; font-size: 32px; color: var(--accent3); text-shadow: 0 0 12px rgba(255,224,0,0.6); text-align: center; line-height: 1.8; }
+  @keyframes starWarsCrawl { 0% { transform: rotateX(25deg) translateY(100px); opacity: 1; } 100% { transform: rotateX(25deg) translateY(-1200px); opacity: 0; } }
+
+  /* Le conteneur du bouton au milieu */
+  #credits-clicker-container {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    display: none; /* Caché au début */
+    z-index: 620;
+    text-align: center;
+  }
+  #credits-button-img {
+    width: 140px;
+    height: auto;
+    cursor: pointer;
+    image-rendering: pixelated;
+    transition: transform 0.05s;
+  }
+  #credits-button-img:active { transform: scale(0.92); }
+
+@keyframes starWarsCrawl {
+  0% { transform: rotateX(25deg) translateY(100px); opacity: 1; }
+  100% { transform: rotateX(25deg) translateY(-1000px); opacity: 0; }
+}
 </style>
 </head>
 <body>
@@ -471,26 +500,40 @@
     <div id="pregame-controls"></div>
     <div id="pregame-countdown"></div>
   </div>
+  
+  
+  <div class="screen" id="screen-credits" style="padding: 0;">
+    <button class="btn" onclick="closeCredits()" style="position: absolute; top: 16px; left: 16px; z-index: 610; background:rgba(255,255,255,0.07);box-shadow:none;border:1px solid rgba(255,255,255,0.15);font-size:14px;padding:8px 24px;color:rgba(255,255,255,0.6);">← Retour</button>
+    
+    <div id="credits-clicker-container">
+      <div style="font-family:'Fredoka One',cursive; color:var(--accent2); margin-bottom:10px; font-size:18px; text-shadow:0 0 10px rgba(0,245,212,0.5);">CLIQUE POUR DES POINTS !</div>
+      <img id="credits-button-img" src="img/bouton_pas_presse.png" onclick="handleCreditsClick()">
+    </div>
 
-  <!-- Title screen -->
+    <div class="sw-perspective">
+      <div class="sw-crawl" id="sw-crawl-text">
+        UN JEU CRÉÉ PAR<br><br>
+        Ethan<br>
+        Satya<br>
+        Maxime<br>
+        Clement<br><br>
+        & La souris de Kilyan 🐭
+      </div>
+    </div>
+  </div>
+
   <div class="screen" id="screen-title">
-    <div class="screen-title-text">ZAPZAP!</div>
+    <div class="screen-title-text">OVERCLOCKED</div>
     <div class="screen-sub">Des mini-jeux de 4 secondes.<br>Réagis vite. Réfléchis plus vite.</div>
     <button class="btn" onclick="showUsernameScreen()">JOUER !</button>
-    <button class="btn" id="btn-leaderboard-title" onclick="showLobbyLeaderboard()" style="
-  background:linear-gradient(135deg,#1a1a3a,#2a2a5a);
-  border:2px solid rgba(255,224,0,0.3);
-  font-size:16px; padding:10px 32px;
-  box-shadow:0 4px 16px rgba(0,0,0,0.4);
-  margin-top:-8px; color:#ffe000;
-"><img src="img/trophee.png" style="width:20px;height:20px;image-rendering:pixelated;vertical-align:middle;margin-right:6px; vertical-align:middle;margin-right:6px;margin-top:-5px;"> CLASSEMENT</button>
+    <button class="btn" id="btn-leaderboard-title" onclick="showLobbyLeaderboard()" style="background:linear-gradient(135deg,#1a1a3a,#2a2a5a);border:2px solid rgba(255,224,0,0.3);font-size:16px; padding:10px 32px;box-shadow:0 4px 16px rgba(0,0,0,0.4);margin-top:-8px; color:#ffe000;"><img src="img/trophee.png" style="width:20px;height:20px;image-rendering:pixelated;vertical-align:middle;margin-right:6px;margin-top:-5px;"> CLASSEMENT</button>
+    
+    <button class="btn" onclick="showCredits()" style="background:linear-gradient(135deg,#1a1a3a,#2a2a5a);border:2px solid rgba(0,245,212,0.3);font-size:14px; padding:8px 24px;box-shadow:0 4px 16px rgba(0,0,0,0.4);margin-top:-8px; color:#00f5d4;">CRÉDITS</button>
+
     <div class="screen-sub" style="font-size:12px; margin-top:-8px">
       Clic souris • Clavier WASD / Flèches • Espace
     </div>
-    <button id="btn-mute" onclick="toggleMute()" style="
-  background:none; border:none; cursor:pointer;
-  margin-top:-6px; padding:0; transition:all 0.2s;
-"><img id="mute-title-img" src="img/soundon.png" style="width:72px;height:72px;image-rendering:pixelated;"></button>
+    <button id="btn-mute" onclick="toggleMute()" style="background:none; border:none; cursor:pointer;margin-top:-6px; padding:0; transition:all 0.2s;"><img id="mute-title-img" src="img/soundon.png" style="width:72px;height:72px;image-rendering:pixelated;"></button>
   </div>
 
   <!-- Get ready screen -->
@@ -508,6 +551,7 @@
       oninput="this.style.borderColor='rgba(0,245,212,0.7)'"
     />
     <button class="btn" onclick="confirmUsername()">C'EST PARTI !</button>
+    <button class="btn" onclick="backToTitle()" style="background:rgba(255,255,255,0.07);box-shadow:none;border:1px solid rgba(255,255,255,0.15);font-size:16px;padding:10px 32px;color:rgba(255,255,255,0.6);">← Retour</button>
   </div>
 
   <!-- Game over screen -->
@@ -1325,6 +1369,11 @@ function confirmUsername() {
   currentUsername = name.substring(0, 16);
   document.getElementById('screen-username').style.display = 'none';
   startGame();
+}
+function backToTitle() {
+  document.getElementById('screen-username').style.display = 'none';
+  document.getElementById('screen-title').style.display    = 'flex';
+  document.getElementById('username-input').value = '';
 }
 
 document.addEventListener('keydown', e => {
@@ -10267,6 +10316,61 @@ const BOSS_GAME = {
     };
   }
 };
+// ═══════════════════════════════════════════════════════════
+// CRÉDITS STAR WARS & SECRET CLICKER
+// ═══════════════════════════════════════════════════════════
+let creditsTimer;
+
+function showCredits() {
+  document.getElementById('screen-title').style.display = 'none';
+  document.getElementById('screen-credits').style.display = 'flex';
+  
+  // Reset du bouton caché
+  const clickerZone = document.getElementById('credits-clicker-container');
+  clickerZone.style.display = 'none';
+  
+  // Lancement de l'anim
+  const crawlText = document.getElementById('sw-crawl-text');
+  crawlText.style.animation = 'none';
+  void crawlText.offsetWidth; 
+  crawlText.style.animation = 'starWarsCrawl 12s linear forwards';
+
+  // Apparition du bouton 5s après la fin du texte (12s anim + 5s = 17s)
+  clearTimeout(creditsTimer);
+  creditsTimer = setTimeout(() => {
+    clickerZone.style.display = 'block';
+  }, 17000);
+}
+
+function handleCreditsClick() {
+  const img = document.getElementById('credits-button-img');
+  
+  // Effet visuel du bouton pressé
+  img.src = 'img/bouton_presse.png';
+  
+  // Ajout du point au score (qui alimente le classement)
+  state.score += 1;
+  
+  // Mise à jour de l'affichage du score en haut (HUD)
+  if (typeof updateHUD === "function") {
+    updateHUD(); 
+  } else {
+    // Si updateHUD n'existe pas, on met à jour manuellement le texte
+    const scoreDisp = document.getElementById('score-display');
+    if(scoreDisp) scoreDisp.innerText = state.score + " pts";
+  }
+
+  // Relâche le bouton après 100ms
+  setTimeout(() => {
+    img.src = 'img/bouton_pas_presse.png';
+  }, 100);
+}
+
+function closeCredits() {
+  clearTimeout(creditsTimer);
+  document.getElementById('screen-credits').style.display = 'none';
+  document.getElementById('screen-title').style.display = 'flex';
+}
 </script>
 </body>
 </html>
