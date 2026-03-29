@@ -760,7 +760,7 @@ color: #fff;
   <button class="btn" onclick="showCredits()" style="background:linear-gradient(135deg,#1a1a3a,#2a2a5a);border:2px solid rgba(0,245,212,0.3);font-size:16px;padding:10px 24px;box-shadow:0 4px 16px rgba(0,0,0,0.4);color:#00f5d4;">CRÉDITS</button>
 </div>
     <div class="screen-sub" style="font-size:12px; margin-top:-8px">
-      Contrôles possibles : Clic souris • Clavier WASD / Flèches • Espace
+      Contrôles possibles : Clic souris • Clavier ZQSD / Flèches • Espace
     </div>
     <button id="btn-mute" onclick="toggleMute()" style="background:none; border:none; cursor:pointer;margin-top:-6px; padding:0; transition:all 0.2s;"><img id="mute-title-img" src="img/soundon.png" style="width:72px;height:72px;image-rendering:pixelated;"></button>
   </div>
@@ -889,7 +889,7 @@ document.getElementById('screen-title').insertAdjacentHTML('beforeend', `
     font-size:16px; padding:10px 32px;
     box-shadow: 0 4px 16px rgba(0,0,0,0.4);
     margin-top:-8px;
-  ">🧪 MODE TEST</button>
+  ">MODE LIBRE</button>
 `);
 
 // ── Injecter l'écran du sélecteur ─────────────────────────
@@ -906,7 +906,7 @@ document.getElementById('wrapper').insertAdjacentHTML('beforeend', `
     <div style="font-family:'Fredoka One',cursive; font-size:22px;
       background:linear-gradient(135deg,#ff3cac,#a259ff);
       -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
-      🧪 MODE TEST
+      MODE LIBRE
     </div>
     <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
       <span style="font-size:13px; color:rgba(255,255,255,0.4);">Difficulté :</span>
@@ -1083,31 +1083,31 @@ const GAME_META = [
   { icon:'⚖️',  name:'Équilibre',             ctrl:'Souris' },
   { icon:'🦔',  name:'Tape la Taupe',         ctrl:'Clic' },
   { icon:'✏️',  name:'Suis le Chemin',        ctrl:'Clic + Souris' },
-  { icon:'🧱',  name:'Casse-Briques',         ctrl:'Souris / A-D' },
+  { icon:'🧱',  name:'Casse-Briques',         ctrl:'Souris / Q-D' },
   { icon:'🎨',  name:'Trie les Couleurs',     ctrl:'Drag & Drop' },
-  { icon:'🕳️', name:'Esquive Verticale',     ctrl:'Souris / A-D' },
+  { icon:'🕳️', name:'Esquive Verticale',     ctrl:'Souris / Q-D' },
   { icon:'🔷',  name:'Bonne Forme',           ctrl:'Clic' },
   { icon:'🔢',  name:'Compte à Rebours',      ctrl:'Clic' },
   { icon:'📊',  name:'Rapide ou Lent',        ctrl:'Clic / Espace' },
-  { icon:'🪞',  name:'Miroir',               ctrl:'Souris / WASD' },
+  { icon:'🪞',  name:'Miroir',               ctrl:'Souris / ZQSD' },
   { icon:'🎹',  name:'Piano',                ctrl:'Clic / A-Z-E-R' },
   { icon:'🎈',  name:'Inflation',            ctrl:'Clic + Espace' },
   { icon:'🔢',  name:"Clique dans l'ordre",  ctrl:'Clic' },
-  { icon:'🌀',  name:'Labyrinthe Clavier',   ctrl:'WASD / Flèches' },
+  { icon:'🌀',  name:'Labyrinthe Clavier',   ctrl:'ZQSD / Flèches' },
   { icon:'🔥',  name:'Chaud Froid',          ctrl:'Souris' },
   { icon:'✂️',  name:'Coupe le Bon Fil',     ctrl:'Clic' },
-  { icon:'🌀',  name:'Gyroscope',            ctrl:'Souris / WASD' },
+  { icon:'🌀',  name:'Gyroscope',            ctrl:'Souris / ZQSD' },
   { icon:'⚡',  name:"Attrape l'Éclair",     ctrl:'Clic' },
   { icon:'🔗',  name:'Connecte les Points',  ctrl:'Drag' },
   { icon:'💡',  name:'Éteins les Lumières',  ctrl:'Clic' },
-  { icon:'🐍',  name:'Snake Micro',          ctrl:'WASD / Flèches' },
+  { icon:'🐍',  name:'Snake Micro',          ctrl:'Flèches / ZQSD' },
   { icon:'🪞',  name:'Dessin Miroir',        ctrl:'Clic' },
   { icon:'🎯',  name:'Whack-a-Color',        ctrl:'Clic' },
-  { icon:'⬅️',  name:'Réflexe Direction',    ctrl:'Flèches / WASD' },
+  { icon:'⬅️',  name:'Réflexe Direction',    ctrl:'Flèches / ZQSD' },
   { icon:'🧽',  name:'Éponge',              ctrl:'Clic' },
   { icon:'2️⃣',  name:'Double Clic Exact',   ctrl:'Clic ×2' },
   { icon:'📐',  name:'Trajectoire',          ctrl:'Clic' },
-  { icon:'🏓',  name:'Pong Solo',            ctrl:'Souris / A-D' },
+  { icon:'🏓',  name:'Pong Solo',            ctrl:'Souris / Q-D' },
   { icon:'🏃',  name:'Saute !',             ctrl:'Espace / Clic' },
   { icon:'🕵️', name:"Trouve l'Imposteur",  ctrl:'Clic' },
   { icon:'🔤',  name:'Mots Mêlés',          ctrl:'Clic' },
@@ -1116,7 +1116,7 @@ const GAME_META = [
   { icon:'➕',  name:'Addition Rapide',      ctrl:'Clic' },
   { icon:'🧲',  name:'Magnétisme',          ctrl:'Souris' },
   { icon:'🧩',  name:'Puzzle Glissant',     ctrl:'Drag' },
-  { icon:'💨',  name:'Survie Maximum',      ctrl:'Souris / WASD' },
+  { icon:'💨',  name:'Survie Maximum',      ctrl:'Souris / ZQSD' },
   { icon:'🔢',  name:'Pair ou Impair',      ctrl:'Clic' },
   { icon:'🏅',  name:'Saut en Longueur',    ctrl:'Espace / Clic' },
   { icon:'🥷',  name:'Attrape le Voleur',   ctrl:'Clic' },
@@ -1126,7 +1126,7 @@ const GAME_META = [
   { icon:'🔍',  name:'Photo Floue',         ctrl:'Clic' },
   { icon:'🔄',  name:'Contrôles Inversés',        ctrl:'Espace / Clic' },
   { icon:'🧙',  name:'Sorcier',            ctrl:'Clic' },
-  { icon:'🌊',  name:'Marée Haute',         ctrl:'WASD + Espace' },
+  { icon:'🌊',  name:'Marée Haute',         ctrl:'ZQSD + Espace' },
   { icon:'👨‍🍳',  name:'Cuisto Dingo',            ctrl:'Clic' },
   { icon:'👻',  name:'Chasse aux Fantômes', ctrl:'Clic' },
   { icon:'🔣',  name:'Équation',            ctrl:'Clic' },
@@ -1136,7 +1136,7 @@ const GAME_META = [
   { icon:'⚖️',  name:'Balance Cosmique',    ctrl:'Clic' },
   { icon:'🎤',  name:'Karaoké Silencieux',  ctrl:'Clic' },
   { icon:'🤖',  name:'Robot',              ctrl:'Clic' },
-  { icon:'💀',  name:'BOSS',               ctrl:'Clic + A/D', isBoss:true },
+  { icon:'💀',  name:'BOSS',               ctrl:'Clic + Q/D', isBoss:true },
 ];
 
 // ── État du mode manuel ───────────────────────────────────
@@ -1621,153 +1621,153 @@ const PREGAME_EXPLANATIONS = [
 
   // ── REMPLIR DESSOUS ─────────────────────────────────────
   // Index 0 — CLIQUE VITE
-  { desc: 'Clique le plus rapidement possible sur le bouton central !', controls: ['souris'] },
+  { desc: 'Clique le plus rapidement possible sur le bouton central !', controls: ['Souris'] },
   // Index 1 — ATTRAPE
-  { desc: 'Attrape la cible mouvante !', controls: ['souris'] },
+  { desc: 'Attrape la cible mouvante !', controls: ['Souris'] },
   // Index 2 — ÉTEINS LES FLAMMES
-  { desc: 'Éteins les flammes en cliquant sur elles !', controls: ['souris'] },
+  { desc: 'Éteins les flammes en cliquant sur elles !', controls: ['Souris'] },
   // Index 3 — TIMING BAR
-  { desc: 'Clique au moment précis indiqué !', controls: ['souris', 'barre d\'espace'] },
+  { desc: 'Clique au moment précis indiqué !', controls: ['Souris', 'Barre d\'espace'] },
   // Index 4 — FEU ROUGE / VERT
-  { desc: 'Appuie dès que le feu devient vert !', controls: ['barre d\'espace'] },
+  { desc: 'Appuie dès que le feu devient vert !', controls: ['Barre d\'espace'] },
   // Index 5 — DODGE
-  { desc: 'Esquive les obstacles en utilisant les touches de direction !', controls: ['flèches directionnelles'] },
+  { desc: 'Esquive les obstacles en utilisant les touches de direction !', controls: ['Flèches directionnelles'] },
   // Index 6 — BONNE COULEUR
-  { desc: 'Clique sur la couleur indiquée', controls: ['souris'] },
+  { desc: 'Clique sur la couleur indiquée !', controls: ['Souris'] },
   // Index 7 — PLUS GRAND NOMBRE
-  { desc: 'Trouve le plus grand nombre !', controls: ['souris'] },
+  { desc: 'Clique sur le plus grand nombre !', controls: ['Souris'] },
   // Index 8 — MÉMOIRE FLASH
-  { desc: 'Clique sur la cible après qu\'elle ait disparue !', controls: ['souris'] },
+  { desc: 'Clique sur la cible après qu\'elle ait disparue !', controls: ['Souris'] },
   // Index 9 — NE PAS CLIQUER
   { desc: 'N\'appuie sur aucun bouton !', controls: ['X'] },
   // Index 10 — STOPPE AU CENTRE
-  { desc: 'Arrête-toi au centre !', controls: ['barre d\'espace'] },
+  { desc: 'Arrête-toi au centre !', controls: ['Barre d\'espace'] },
   // Index 11 — SCROLL
-  { desc: 'Scroll pour faire augmenter la jauge !', controls: ['molette de la souris'] }, 
+  { desc: 'Scroll pour faire augmenter la jauge !', controls: ['Molette de la souris'] }, 
   // Index 12 — BONNETEAU
-  { desc: 'Sois attentif et clique sur le bon gobelet !', controls: ['souris'] },
+  { desc: 'Sois attentif et clique sur le bon gobelet !', controls: ['Souris'] },
   // Index 13 — SECOUE
   { desc: '', controls: [] },
   // Index 14 — MAINTIEN ZONE
-  { desc: 'Reste dans la zone indiquée dans la jauge !', controls: ['barre d\'espace'] },
+  { desc: 'Reste dans la zone indiquée dans la jauge !', controls: ['Barre d\'espace'] },
   // Index 15 — ARC & CIBLE
-  { desc: 'Tire sur la cible !', controls: ['barre d\'espace'] },
+  { desc: 'Tire sur le milieu la cible !', controls: ['Barre d\'espace'] },
   // Index 16 — ATTRAPE LA CHUTE
   { desc: '', controls: [] },
   // Index 17 — SIMON DIT
-  { desc: 'Répète la séquence en cliquant sur les boutons !', controls: ['souris'] },
+  { desc: 'Répète la séquence en cliquant sur les créateurs du jeu !', controls: ['Souris'] },
   // Index 18 — ÉQUILIBRE
-  { desc: 'Équilibre la boule sur la plateforme !', controls: ['souris'] },
+  { desc: 'Équilibre la balle sur la plateforme !', controls: ['Souris'] },
   // Index 19 — TAPE LA TAUPE
-  { desc: 'Tape la taupe quand elle apparaît !', controls: ['souris'] },
+  { desc: 'Tape la taupe quand elle apparaît !', controls: ['Souris'] },
   // Index 20 — SUIS LE CHEMIN
-  { desc: 'Dessine le chemin sans toucher les bords !', controls: ['souris'] },
+  { desc: 'Dessine le chemin sans toucher les bords !', controls: ['Souris'] },
   // Index 21 — CASSE-BRIQUES
-  { desc: 'Normalement vous connaissez déjà ce jeu...', controls: ['souris'] },
+  { desc: 'Normalement vous connaissez déjà ce jeu...', controls: ['Souris'] },
   // Index 22 — TRIE LES COULEURS
-  { desc: 'Range les ballons dans les cases de couleur !', controls: ['souris'] },
+  { desc: 'Range les ballons dans les cases de couleur !', controls: ['Souris'] },
   // Index 23 — ESQUIVE VERTICALE
-  { desc: 'Faufile toi dans les trous !', controls: ['souris'] },
+  { desc: 'Faufile toi dans les trous !', controls: ['Souris'] },
   // Index 24 — BONNE FORME
-  { desc: 'Clique sur la bonne forme !', controls: ['souris'] },
+  { desc: 'Clique sur la bonne forme !', controls: ['Souris'] },
   // Index 25 — COMPTE À REBOURS
-  { desc: 'Appuie sur tous les chiffres dans l\'ordre décroissant !', controls: ['souris'] },
+  { desc: 'Appuie sur tous les chiffres dans l\'ordre décroissant !', controls: ['Souris'] },
   // Index 26 — RAPIDE OU LENT
-  { desc: 'Arrête toi au centre !', controls: ['barre d\'espace'] },
+  { desc: 'Arrête toi au centre !', controls: ['Barre d\'espace'] },
   // Index 27 — MIROIR
   { desc: '', controls: [] },
   // Index 28 — PIANO
   { desc: 'Répète la séquence en cliquant sur les touches !', controls: ['AZER'] },
   // Index 29 — INFLATION
-  { desc: 'Gonfle le ballon sans le faire éclater !', controls: ['souris'] },
+  { desc: 'Gonfle le ballon sans le faire éclater, puis appuie sur stop !', controls: ['Souris'] },
   // Index 30 — CLIQUE DANS L'ORDRE
-  { desc: 'Clique sur les chiffres dans l\'ordre croissant !', controls: ['souris'] },
+  { desc: 'Clique sur les chiffres dans l\'ordre croissant !', controls: ['Souris'] },
   // Index 32 — LABYRINTHE CLAVIER
-  { desc: 'Mène la souris jusqu\'au fromage !', controls: ["flèches directionnelles"] },
+  { desc: 'Mène la souris jusqu\'au fromage !', controls: ["Flèches directionnelles, ZQSD"] },
   // Index 33 — CHAUD FROID
   { desc: 'Plus la loupe devient rouge plus tu chauffes de l\'objet caché !', controls: [] },
   // Index 34 — COUPE LE BON FIL
-  { desc: 'Coupe le bon fil !', controls: ['souris'] },
+  { desc: 'Coupe le bon fil !', controls: ['Souris'] },
   // Index 35 — GYROSCOPE
-  { desc: 'Reste dans la zone !', controls: ['souris'] },
+  { desc: 'Reste dans la zone !', controls: ['Souris'] },
   // Index 36 — ATTRAPE L'ÉCLAIR
-  { desc: 'Attrape l\'éclair !', controls: ['souris'] },
+  { desc: 'Attrape l\'éclair !', controls: ['Souris'] },
   // Index 37 — RELIE LES PAIRES
-  { desc: 'Relie les paires !', controls: ['souris'] },
+  { desc: 'Relie les paires !', controls: ['Souris'] },
   // Index 39 — ÉTEINS LES LUMIÈRES
-  { desc: 'Éteins les lumières !', controls: ['souris'] },
+  { desc: 'Éteins les lumières !', controls: ['Souris'] },
   // Index 40 — SNAKE MICRO
-  { desc: 'Joue au Snake !', controls: ['flèches directionnelles'] },
+  { desc: 'Joue au Snake !', controls: ['Flèches directionnelles, ZQSD'] },
   // Index 42 — DESSIN MIROIR
-  { desc: 'Dessine le motif dans le miroir !', controls: ['souris'] },
+  { desc: 'Dessine le motif dans le miroir !', controls: ['Souris'] },
   // Index 43 — WHACK-A-COLOR
-  { desc: 'Tape la couleur correcte !', controls: ['souris'] },
+  { desc: 'Tape la couleur correcte !', controls: ['Souris'] },
   // Index 44 — RÉFLEXE DIRECTION
-  { desc: 'Réponds rapidement à la direction !', controls: ['flèches directionnelles'] },
+  { desc: 'Réponds rapidement à la direction !', controls: ['Flèches directionnelles, ZQSD'] },
   // Index 45 — ÉPONGE
-  { desc: 'Clique sur l\'éponge le plus possible !', controls: ['souris'] },
+  { desc: 'Clique sur l\'éponge le plus possible !', controls: ['Souris'] },
   // Index 46 — DOUBLE CLIC EXACT
-  { desc: 'Double clique exactement !', controls: ['souris'] },
+  { desc: 'Double clique exactement !', controls: ['Souris'] },
   // Index 47 — TRAJECTOIRE
   { desc: 'Suivez la trajectoire !', controls: ['souris'] },
   // Index 48 — PONG SOLO
-  { desc: 'Joue au Pong !', controls: ['souris'] },
+  { desc: 'Joue au Pong !', controls: ['Souris'] },
   // Index 50 — SAUTE
-  { desc: 'Saute !', controls: ['barre d\'espace'] },
+  { desc: 'Saute !', controls: ['Barre d\'espace'] },
   // Index 51 — TROUVE L'IMPOSTEUR
-  { desc: 'Trouve l\'imposteur !', controls: ['souris'] },
+  { desc: 'Trouve l\'imposteur !', controls: ['Souris'] },
   // Index 53 — MOTS MÊLÉS
-  { desc: 'Trouve le mot caché !', controls: ['souris'] },
+  { desc: 'Trouve le mot caché !', controls: ['Souris'] },
   // Index 54 — ROTATION
-  { desc: 'Tourne la clé dans le bon sens !', controls: ['souris'] },
+  { desc: 'Tourne la clé dans le bon sens !', controls: ['Souris'] },
   // Index 55 — ANTI-GRAVITÉ
-  { desc: 'Saute en évitant les obstacles !', controls: ['barre d\'espace'] },
+  { desc: 'Saute en évitant les obstacles !', controls: ['Barre d\'espace'] },
   // Index 56 — ADDITION RAPIDE
-  { desc: 'Trouve le résultat de l\'addition !', controls: ['souris'] },
+  { desc: 'Trouve le résultat de l\'addition !', controls: ['Souris'] },
   // Index 57 — MAGNÉTISME
-  { desc: 'Attire les billes avec l\'aimant !', controls: ['souris'] },
+  { desc: 'Attire les billes avec l\'aimant !', controls: ['Souris'] },
   // Index 58 — PUZZLE GLISSANT
   { desc: 'Remet dans le bon ordre !', controls: [] },
   // Index 59 — SURVIE MAXIMUM
-  { desc: 'Surive en évitant les petits coquins qui veulent ta peau !', controls: ['souris'] },
+  { desc: 'Surive en évitant les petits coquins qui veulent ta peau !', controls: ['Souris'] },
   // Index 60 — PAIR OU IMPAIR
-  { desc: 'Indique si le nombre est pair ou impair !', controls: ['souris'] },
+  { desc: 'Indique si le nombre est pair ou impair !', controls: ['Souris'] },
   // Index 61 — SAUT EN LONGUEUR
   { desc: 'Saute correctement !', controls: [] },
   // Index 62 — ATTRAPE LE VOLEUR
-  { desc: 'Mets la main sur ce satané voleur de malheur !', controls: ['souris'] },
+  { desc: 'Mets la main sur ce satané voleur de malheur !', controls: ['Souris'] },
   // Index 63 — LE PLUS RAPIDE
-  { desc: 'Clique sur le plus rapide des deux !', controls: ['souris'] },
+  { desc: 'Clique sur le plus rapide des deux !', controls: ['Souris'] },
   // Index 65 — JONGLAGE
-  { desc: 'Jongle avec les balles !', controls: ['souris'] },
+  { desc: 'Jongle avec les balles !', controls: ['Souris'] },
   // Index 68 — TYPAGE RAPIDE
-  { desc: 'Tape les caractères aussi rapidement que possible !', controls: ['clavier'] },
+  { desc: 'Tape les caractères aussi rapidement que possible !', controls: ['Clavier'] },
   // Index 70 — PHOTO FLOUE
-  { desc: 'Trouve l\'objet flouté !', controls: ['souris'] },
+  { desc: 'Trouve l\'objet flouté !', controls: ['Souris'] },
   // Index 71 — CONTROLES INVERSES
-  { desc: 'Atteins la cible avec les contrôles inversés !', controls: ["flèches directionnelles"] },
+  { desc: 'Atteins la cible avec les contrôles inversés !', controls: ["Flèches directionnelles, ZQSD"] },
   // Index 72 — SORCIER
-  { desc: 'Retiens et répète la séquence !', controls: ['souris-'] },
+  { desc: 'Retiens et répète la séquence !', controls: ['Souris'] },
   // Index 73 — MARÉE HAUTE
   { desc: 'Ne coule pas !', controls: [] },
   // Index 74 — CUISTO DINGO
-  { desc: 'Attrape les ingrédients en faisant attention aux ordures !', controls: ["souris"] },
+  { desc: 'Attrape les ingrédients en faisant attention aux ordures !', controls: ["Souris"] },
   // Index 75 — CHASSE AUX FANTÔMES
-  { desc: 'Chasse les fantômes !', controls: ["souris"] },
+  { desc: 'Chasse les fantômes !', controls: ["Souris"] },
   // Index 76 — ÉQUATION
-  { desc: 'Résous l\'équation !', controls: ["clavier"] },
+  { desc: 'Résous l\'équation !', controls: ["Clavier"] },
   // Index 77 — RÉSONANCE
-  { desc: 'Appuie quand les deux balles sont synchronisées', controls: ['souris'] },
+  { desc: 'Appuie quand les deux balles sont synchronisées', controls: ['Souris'] },
   // Index 79 — MONTRE L'HEURE
-  { desc: 'Indique l\'heure sur l\'horloge!', controls: ['souris'] },
+  { desc: 'Indique l\'heure sur l\'horloge!', controls: ['Souris'] },
   // Index 80 — EMPILE
-  { desc: 'Empile les blocs !', controls: ['barre d\'espace'] },
+  { desc: 'Empile les blocs !', controls: ['Barre d\'espace'] },
   // Index 81 — BALANCE COSMIQUE
-  { desc: 'Équilibre la balance !', controls: ['souris'] },
+  { desc: 'Équilibre la balance !', controls: ['Souris'] },
   // Index 82 — KARAOKÉ SILENCIEUX
-  { desc: 'Répète la séquence !', controls: ['souris'] },
+  { desc: 'Répète la séquence !', controls: ['Souris'] },
   // Index 83 — ROBOT
-  { desc: 'Programme le robot pour qu\'il atteigne sa cible !', controls: ['souris'] },
+  { desc: 'Programme le robot pour qu\'il atteigne sa cible !', controls: ['Souris'] },
   // BOSS — ⚡ BATS LE BOSS
   // (utilisé pour le BOSS_GAME)
   { desc: '', controls: [] },
@@ -1803,7 +1803,7 @@ async function showPregameScreen(game, gameIndex) {
   });
 
   // Durée d'affichage : 2s minimum, réduit avec la vitesse
-  const totalMs = 2200;
+  const totalMs = 3200;
   const tickMs  = 100;
   let elapsed   = 0;
 
@@ -1910,7 +1910,7 @@ function showResult(win) {
 
   if (win) {
     const img = document.createElement('img');
-    img.src = 'img/good-thumb-up-15811851.webp';
+    img.src = 'img/win.png';
     img.alt = 'Victory';
     img.style.width = '220px';
     img.style.height = 'auto';
@@ -1919,7 +1919,7 @@ function showResult(win) {
     resultEl.appendChild(img);
   } else {
     const img = document.createElement('img');
-    img.src = 'img/8853806.png';
+    img.src = 'img/loose.png';
     img.alt = 'Defeat';
     img.style.width = '220px';
     img.style.height = 'auto';
@@ -1945,6 +1945,9 @@ function clearGame() {
   if (currentGame && currentGame.cleanup) currentGame.cleanup();
   currentGame = null;
   keys = {};
+  
+  // Reset forcé de l'état souris
+  document.dispatchEvent(new MouseEvent('mouseup'));
 }
 
 // ── Rendu des scores en chiffres pixel ───────────────────
@@ -3824,7 +3827,7 @@ MINIGAMES.push({
   init() {
     let done = false;
     let score = 0;
-    const needed = Math.max(2, Math.round(3 * state.speed));
+    const needed = 3
     const items = [];
     let spawnInterval = Math.max(500, 900 / state.speed);
     let lastSpawn = 0;
@@ -3875,7 +3878,7 @@ img.style.cssText = `width:auto;height:${imgSize}px;max-width:${imgSize}px;image
 el.appendChild(img);
         el.dataset.bad = isBomb ? '1' : '0';
         uiLayer.appendChild(el);
-        items.push({ el, x, y: -60, vy: 120 + Math.random() * 80 * state.speed });
+        items.push({ el, x, y: -60, vy: 60 + Math.random() * 40 * state.speed });
       }
 
       // Move & check
@@ -4689,7 +4692,7 @@ MINIGAMES.push({
       fontSize:'12px', color:'rgba(255,255,255,0.3)',
       pointerEvents:'none', whiteSpace:'nowrap'
     });
-    hint.textContent = 'WASD / Flèches ou Souris pour bouger';
+    hint.textContent = 'ZQSD / Flèches ou Souris pour bouger';
     uiLayer.appendChild(hint);
 
     function onMouseMove(e) {
@@ -5091,7 +5094,7 @@ MINIGAMES.push({
     progTrack.appendChild(progFill); uiLayer.appendChild(progTrack);
 
     const hint=makeDiv('',{position:'absolute',bottom:'18px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='WASD / Souris — les deux bougent en miroir';
+    hint.textContent='ZQSD / Souris — les deux bougent en miroir';
     uiLayer.appendChild(hint);
 
     function onMouseMove(e){
@@ -5533,7 +5536,7 @@ goalImg.setAttribute('height', CELL-2);
     updatePlayer();
 
     const hint=makeDiv('',{position:'absolute',bottom:'14px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='WASD / Flèches pour naviguer';
+    hint.textContent='ZQSD / Flèches pour naviguer';
     uiLayer.appendChild(hint);
 
     let lastMove=0;
@@ -5761,7 +5764,7 @@ MINIGAMES.push({
     progTrack.appendChild(progFill);uiLayer.appendChild(progTrack);
 
     const hint=makeDiv('',{position:'absolute',bottom:'18px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='WASD / Souris pour centrer la balle';
+    hint.textContent='ZQSD / Souris pour centrer la balle';
     uiLayer.appendChild(hint);
 
     let perturbT=0;
@@ -6124,7 +6127,7 @@ MINIGAMES.push({
 
     const hint=makeDiv('',{position:'absolute',bottom:'16px',left:'50%',transform:'translateX(-50%)',
       fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='Flèches ou WASD';
+    hint.textContent='Flèches ou ZQSD';
     uiLayer.appendChild(hint);
 
     // Pool d'éléments SVG pour le serpent
@@ -6800,7 +6803,7 @@ MINIGAMES.push({
       fontSize: '12px', color: 'rgba(255,255,255,0.3)',
       pointerEvents: 'none', whiteSpace: 'nowrap'
     });
-    hint.textContent = 'Flèches ou WASD';
+    hint.textContent = 'Flèches ou ZQSD';
     uiLayer.appendChild(hint);
 
     function showNext() {
@@ -8089,7 +8092,7 @@ MINIGAMES.push({
     }
 
     const hint=makeDiv('',{position:'absolute',bottom:'16px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='Souris ou WASD pour esquiver';
+    hint.textContent='Souris ou ZQSD pour esquiver';
     uiLayer.appendChild(hint);
 
     function onMouseMove(e){
@@ -9108,13 +9111,13 @@ MINIGAMES.push({
       color: 'rgba(100,160,255,0.7)', pointerEvents: 'none', whiteSpace: 'nowrap',
       transition: 'opacity 0.5s'
     });
-    waterLabel.textContent = '💧 Grimpe ! La marée monte !';
+    waterLabel.textContent = 'Grimpe ! La marée monte !';
     uiLayer.appendChild(waterLabel);
 
     function startWater() {
       if (waterStarted) return;
       waterStarted = true;
-      waterLabel.textContent = '🌊 Vite !';
+      waterLabel.textContent = 'Vite !';
       waterLabel.style.color = '#ff6b35';
       setTimeout(() => { if(waterLabel.parentNode) waterLabel.style.opacity = '0'; }, 1500);
       stopTimer();
