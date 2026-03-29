@@ -5,6 +5,175 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OVERCLOCKED</title>
 <style>
+
+  /* On masque l'application du jeu par défaut */
+#app {
+  display: none;
+}
+
+/* Style de base pour l'overlay de démarrage */
+#intro-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.5s ease;
+}
+  /* Fond étoilé */
+#intro-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 8%  12%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 22% 38%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 43%  7%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 58% 22%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 74% 11%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 87% 33%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 4%  58%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 33% 71%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 54% 53%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 79% 63%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 18% 87%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 91% 79%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(2px 2px at 14% 48%, rgba(255,200,50,0.6)  0%, transparent 100%),
+    radial-gradient(2px 2px at 68% 44%, rgba(100,200,255,0.5) 0%, transparent 100%);
+  pointer-events: none;
+  animation: starTwinkle 3s ease-in-out infinite alternate;
+}
+
+
+/* Halo violet au sol */
+/* Halo violet au sol permanent */
+body::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 120%; height: 45%;
+  background: radial-gradient(ellipse at 50% 100%,
+    rgba(162,89,255,0.25) 0%,
+    rgba(255,60,172,0.12) 40%,
+    transparent 70%);
+  pointer-events: none;
+  z-index: 1; /* Juste au dessus des étoiles */
+}
+
+@keyframes starTwinkle {
+  from { opacity: 0.6; }
+  to   { opacity: 1; }
+}
+
+/* Borne dans l'intro — GRANDE */
+#intro-arcade-wrap {
+  position: relative;
+  width: min(780px, 95vw);
+  animation: arcadeFloat 3.5s ease-in-out infinite;
+  filter:
+    drop-shadow(0 30px 80px rgba(255,60,172,0.4))
+    drop-shadow(0  0px 40px rgba(162,89,255,0.3));
+}
+
+@keyframes arcadeFloat {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+
+#intro-arcade-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* Bouton START superposé sur l'écran de la borne intro */
+#intro-screen-area {
+  position: absolute;
+  top:    23.5%;
+  left:   19%;
+  width:  62%;
+  height: 33%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Style pour le bouton Lobby compact */
+  .btn.lobby-btn {
+    background: linear-gradient(135deg, var(--accent4), #5a1bcc);
+    box-shadow: 
+      0 0 15px rgba(162,89,255,0.4),
+      0 4px 0 #3a108c;
+  }
+  
+  .btn.lobby-btn:hover {
+    box-shadow: 
+      0 0 25px rgba(162,89,255,0.7),
+      0 4px 0 #3a108c;
+  }
+
+  .btn.lobby-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #3a108c;
+  }
+
+#start-pill {
+  background: linear-gradient(135deg, #ff3cac, #a259ff);
+  border: none;
+  border-radius: 100px;
+  padding: 10px 28px;
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(15px, 2.8vw, 20px);
+  color: white;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow:
+    0 0 18px rgba(255,60,172,0.8),
+    0 0 40px rgba(255,60,172,0.3),
+    0 3px 0 rgba(0,0,0,0.5);
+  animation: startPulse 1.4s ease-in-out infinite;
+  transition: transform 0.1s;
+  white-space: nowrap;
+}
+
+@keyframes startPulse {
+  0%,100% { box-shadow: 0 0 14px rgba(255,60,172,0.7), 0 0 30px rgba(255,60,172,0.2), 0 3px 0 rgba(0,0,0,0.5); }
+  50%      { box-shadow: 0 0 30px rgba(255,60,172,1),   0 0 60px rgba(255,60,172,0.5), 0 3px 0 rgba(0,0,0,0.5); }
+}
+
+#start-pill:hover  { transform: scale(1.07); }
+#start-pill:active { transform: scale(0.94) translateY(2px); }
+
+#insert-coin {
+  font-family: 'Fredoka One', cursive;
+  text-align: center; /* Pour que les deux lignes soient bien centrées */
+  margin-top: 15px;
+  font-size: 15px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  animation: blink 2.1s step-end infinite;
+}
+
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* Disparition de l'overlay */
+#intro-overlay.fade-out {
+  animation: introFadeOut 0.5s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes introFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
   @import url('https://fonts.googleapis.com/css2?family=Boogaloo&family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap');
 
   :root {
@@ -21,7 +190,7 @@
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
 
   body {
-    background: var(--bg);
+    background: #000;
     font-family: 'Nunito', sans-serif;
     color: var(--text);
     display: flex;
@@ -32,13 +201,29 @@
   }
 
   /* ── SCANLINE OVERLAY ── */
+/* ── FOND ÉTOILÉ GLOBAL ── */
   body::before {
     content: '';
     position: fixed;
     inset: 0;
-    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+    background-image:
+      radial-gradient(1px 1px at 8%  12%, rgba(255,255,255,0.9) 0%, transparent 100%),
+      radial-gradient(1px 1px at 22% 38%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 43%  7%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 58% 22%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 74% 11%, rgba(255,255,255,0.9) 0%, transparent 100%),
+      radial-gradient(1px 1px at 87% 33%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 4%  58%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 33% 71%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 54% 53%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 79% 63%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 18% 87%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 91% 79%, rgba(255,255,255,0.9) 0%, transparent 100%),
+      radial-gradient(2px 2px at 14% 48%, rgba(255,200,50,0.6)  0%, transparent 100%),
+      radial-gradient(2px 2px at 68% 44%, rgba(100,200,255,0.5) 0%, transparent 100%);
     pointer-events: none;
-    z-index: 9999;
+    animation: starTwinkle 3s ease-in-out infinite alternate;
+    z-index: 0; /* Passe en fond */
   }
 
   /* ── MAIN WRAPPER ── */
@@ -425,37 +610,69 @@
   /* Enemy gauntlet */
   .gaunt-player, .gaunt-enemy { position: absolute; border-radius: 50%; pointer-events: none; }
 
-/* ── ÉCRAN CRÉDITS (STAR WARS + CLICKER) ── */
-  #screen-credits { display: none; position: absolute; inset: 0; background: radial-gradient(ellipse at center, #1a1a3a 0%, #0a0a1a 100%); z-index: 600; overflow: hidden; flex-direction: column; }
-  .sw-perspective { perspective: 400px; width: 100%; height: 100%; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; }
-  .sw-crawl { position: absolute; bottom: -20%; transform-origin: 50% 100%; font-family: 'Fredoka One', cursive; font-size: 32px; color: var(--accent3); text-shadow: 0 0 12px rgba(255,224,0,0.6); text-align: center; line-height: 1.8; }
-  @keyframes starWarsCrawl { 0% { transform: rotateX(25deg) translateY(100px); opacity: 1; } 100% { transform: rotateX(25deg) translateY(-1200px); opacity: 0; } }
-
-  /* Le conteneur du bouton au milieu */
-  #credits-clicker-container {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    display: none; /* Caché au début */
-    z-index: 620;
-    text-align: center;
-  }
-  #credits-button-img {
-    width: 140px;
-    height: auto;
-    cursor: pointer;
-    image-rendering: pixelated;
-    transition: transform 0.05s;
-  }
-  #credits-button-img:active { transform: scale(0.92); }
-
-@keyframes starWarsCrawl {
-  0% { transform: rotateX(25deg) translateY(100px); opacity: 1; }
-  100% { transform: rotateX(25deg) translateY(-1000px); opacity: 0; }
+/* ── ÉCRAN CRÉDITS DESIGN PRO ── */
+#screen-credits {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, #1a1a3a 0%, #050510 100%);
+  z-index: 600;
+  color: white;
+  padding: 60px 40px;
+  flex-direction: column;
+  align-items: center;
 }
+
+.credits-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* Deux colonnes égales */
+  gap: 60px 100px;
+  max-width: 900px;
+  width: 100%;
+  margin-top: 40px;
+}
+
+.credit-section {
+  text-align: center; /* Centré à l'intérieur de chaque bloc pour la symétrie */
+}
+
+/* Style spécial pour le Chef de Projet (en haut, prend toute la largeur) */
+.credit-header {
+color: #fff;
+  grid-column: 1 / span 2; 
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.credit-label {
+  color: var(--accent2);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 14px;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  opacity: 0.8;
+}
+
+.credit-names {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+
 </style>
 </head>
 <body>
+<div id="intro-overlay">
+  <div id="intro-arcade-wrap">
+    <img id="intro-arcade-img" src="img/arcade.png" alt="Arcade">
+    <div id="intro-screen-area">
+      <span id="insert-coin">press enter <br>to insert coins</span>
+    </div>
+  </div>
+</div>
 
 <div id="wrapper">
 
@@ -502,36 +719,48 @@
   </div>
   
   
-  <div class="screen" id="screen-credits" style="padding: 0;">
-    <button class="btn" onclick="closeCredits()" style="position: absolute; top: 16px; left: 16px; z-index: 610; background:rgba(255,255,255,0.07);box-shadow:none;border:1px solid rgba(255,255,255,0.15);font-size:14px;padding:8px 24px;color:rgba(255,255,255,0.6);">← Retour</button>
-    
-    <div id="credits-clicker-container">
-      <div style="font-family:'Fredoka One',cursive; color:var(--accent2); margin-bottom:10px; font-size:18px; text-shadow:0 0 10px rgba(0,245,212,0.5);">CLIQUE POUR DES POINTS !</div>
-      <img id="credits-button-img" src="img/bouton_pas_presse.png" onclick="handleCreditsClick()">
+ <div class="screen" id="screen-credits">
+  <button class="btn" onclick="closeCredits()" style="position: absolute; top: 20px; left: 20px; z-index: 610; background:rgba(255,255,255,0.1); font-size:12px; padding:8px 16px; border:1px solid rgba(255,255,255,0.2);">← RETOUR</button>
+
+  <div class="credits-container">
+    <div class="credit-header">
+      <div class="credit-label">Chef de projet</div>
+      <div class="credit-names" style="font-size: 28px;">GUILLOTEAU Satya</div>
     </div>
 
-    <div class="sw-perspective">
-      <div class="sw-crawl" id="sw-crawl-text">
-        UN JEU CRÉÉ PAR<br><br>
-        Ethan<br>
-        Satya<br>
-        Maxime<br>
-        Clement<br><br>
-        & La souris de Kilyan 🐭
-      </div>
+    <div class="credit-section">
+      <div class="credit-label">Développement</div>
+      <div class="credit-names">GUILLOTEAU Satya<br>LORENZI Ethan<br>MARCHIVIE Maxime<br>SANSIG Clément</div>
+    </div>
+
+    <div class="credit-section">
+      <div class="credit-label">UI / UX Design</div>
+      <div class="credit-names">LORENZI Ethan<br>SANSIG Clément</div>
+    </div>
+
+    <div class="credit-section">
+      <div class="credit-label">Debugging</div>
+      <div class="credit-names">GUILLOTEAU Satya<br>LORENZI Ethan</div>
+    </div>
+
+    <div class="credit-section">
+      <div class="credit-label">Sound Design & Communication</div>
+      <div class="credit-names">MARCHIVIE Maxime</div>
     </div>
   </div>
 
+</div>
+
   <div class="screen" id="screen-title">
     <div class="screen-title-text">OVERCLOCKED</div>
-    <div class="screen-sub">Des mini-jeux de 4 secondes.<br>Réagis vite. Réfléchis plus vite.</div>
+    <div class="screen-sub">Des mini-jeux rapides.<br>Réagis vite. Réfléchis plus vite.</div>
     <button class="btn" onclick="showUsernameScreen()">JOUER !</button>
-    <button class="btn" id="btn-leaderboard-title" onclick="showLobbyLeaderboard()" style="background:linear-gradient(135deg,#1a1a3a,#2a2a5a);border:2px solid rgba(255,224,0,0.3);font-size:16px; padding:10px 32px;box-shadow:0 4px 16px rgba(0,0,0,0.4);margin-top:-8px; color:#ffe000;"><img src="img/trophee.png" style="width:20px;height:20px;image-rendering:pixelated;vertical-align:middle;margin-right:6px;margin-top:-5px;"> CLASSEMENT</button>
-    
-    <button class="btn" onclick="showCredits()" style="background:linear-gradient(135deg,#1a1a3a,#2a2a5a);border:2px solid rgba(0,245,212,0.3);font-size:14px; padding:8px 24px;box-shadow:0 4px 16px rgba(0,0,0,0.4);margin-top:-8px; color:#00f5d4;">CRÉDITS</button>
-
+<div style="display:flex; gap:12px; margin-top:-8px;">
+  <button class="btn" id="btn-leaderboard-title" onclick="showLobbyLeaderboard()" style="background:linear-gradient(135deg,#1a1a3a,#2a2a5a);border:2px solid rgba(255,224,0,0.3);font-size:16px;padding:10px 24px;box-shadow:0 4px 16px rgba(0,0,0,0.4);color:#ffe000;"><img src="img/trophee.png" style="width:20px;height:20px;image-rendering:pixelated;vertical-align:middle;margin-right:6px;margin-top:-5px;"> CLASSEMENT</button>
+  <button class="btn" onclick="showCredits()" style="background:linear-gradient(135deg,#1a1a3a,#2a2a5a);border:2px solid rgba(0,245,212,0.3);font-size:16px;padding:10px 24px;box-shadow:0 4px 16px rgba(0,0,0,0.4);color:#00f5d4;">CRÉDITS</button>
+</div>
     <div class="screen-sub" style="font-size:12px; margin-top:-8px">
-      Clic souris • Clavier WASD / Flèches • Espace
+      Contrôles possibles : Clic souris • Clavier WASD / Flèches • Espace
     </div>
     <button id="btn-mute" onclick="toggleMute()" style="background:none; border:none; cursor:pointer;margin-top:-6px; padding:0; transition:all 0.2s;"><img id="mute-title-img" src="img/soundon.png" style="width:72px;height:72px;image-rendering:pixelated;"></button>
   </div>
@@ -546,7 +775,7 @@
   <div class="screen" id="screen-username" style="background:radial-gradient(ellipse at center,#1a1a3a 0%,#0a0a1a 100%);display:none;z-index:600;">
     <div style="font-family:'Fredoka One',cursive;font-size:36px;background:linear-gradient(135deg,#ff3cac,#ffe000,#00f5d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;">TON PSEUDO</div>
     <div class="screen-sub">Entre ton nom pour enregistrer ton score !</div>
-    <input id="username-input" type="text" maxlength="16" placeholder="ex: WarioFan42"
+    <input id="username-input" type="text" maxlength="16" placeholder="ex: Sup2VinciL0ver"
       style="font-family:'Fredoka One',cursive;font-size:24px;padding:12px 24px;border-radius:100px;border:2px solid rgba(255,60,172,0.5);background:rgba(255,255,255,0.07);color:white;outline:none;text-align:center;width:280px;transition:border-color 0.2s;"
       oninput="this.style.borderColor='rgba(0,245,212,0.7)'"
     />
@@ -555,7 +784,7 @@
   </div>
 
   <!-- Game over screen -->
-  <div class="screen" id="screen-gameover">
+<div class="screen" id="screen-gameover">
     <div class="go-title">GAME OVER</div>
     <div class="go-score" id="go-score">0 pts</div>
     <div class="screen-sub" id="go-stats"></div>
@@ -563,7 +792,14 @@
       <div style="font-family:'Fredoka One',cursive;font-size:14px;color:rgba(255,255,255,0.4);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;"><img src="img/trophee.png" style="width:18px;height:18px;image-rendering:pixelated;vertical-align:middle;margin-right:4px; vertical-align:middle;margin-right:6px;margin-top:-5px;"> Classement</div>
       <div id="leaderboard-list"><div style="color:rgba(255,255,255,0.3);font-size:13px;">Chargement...</div></div>
     </div>
-    <button class="btn" onclick="startGame()">REJOUER !</button>
+    
+    <div style="display: flex; gap: 10px; width: 100%; max-width: 320px; margin-top: 15px;">
+      
+      <button class="btn" style="flex: 1; margin: 0; font-size: 13px; padding: 10px 5px; white-space: nowrap;" onclick="startGame()">REJOUER !</button>
+      
+      <button class="btn lobby-btn" style="flex: 1; margin: 0; font-size: 13px; padding: 10px 5px; white-space: nowrap;" onclick="goToLobby()">LOBBY</button>
+      
+    </div>
   </div>
 
 </div>
@@ -857,7 +1093,6 @@ const GAME_META = [
   { icon:'🎹',  name:'Piano',                ctrl:'Clic / A-Z-E-R' },
   { icon:'🎈',  name:'Inflation',            ctrl:'Clic + Espace' },
   { icon:'🔢',  name:"Clique dans l'ordre",  ctrl:'Clic' },
-  { icon:'💧',  name:'Pompe à Eau',          ctrl:'Clic / Espace' },
   { icon:'🌀',  name:'Labyrinthe Clavier',   ctrl:'WASD / Flèches' },
   { icon:'🔥',  name:'Chaud Froid',          ctrl:'Souris' },
   { icon:'✂️',  name:'Coupe le Bon Fil',     ctrl:'Clic' },
@@ -1243,7 +1478,7 @@ async function renderLobbyLeaderboard() {
         <span style="font-size:${isTop3?'18':'14'}px;min-width:30px;">${rank}</span>
         <span style="font-family:'Fredoka One',cursive;font-size:${isTop3?'16':'14'}px;color:rgba(255,255,255,0.9);flex:1;margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.username}</span>
         <div style="text-align:right;flex-shrink:0;">
-          <div class="lb-score-val" data-score="${s.score}" style="font-family:'Fredoka One',cursive;font-size:${isTop3?'16':'14'}px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.4);">0 pts</div>
+          <div class="lb-score-val" data-score="${s.score}" style="font-family:'Fredoka One',cursive;font-size:${isTop3?'13':'11'}px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.4);">0 pts</div>
           <div style="font-size:10px;color:rgba(255,255,255,0.25);">${s.games_played} jeux • x${(s.speed_max||1).toFixed(1)}</div>
         </div>
       </div>`;
@@ -1277,7 +1512,6 @@ async function renderLeaderboard(highlightName) {
   if (!container) return;
   container.innerHTML = '<div style="color:rgba(255,255,255,0.3);font-size:13px;">Chargement...</div>';
 
-  // Charger le top 10 + le score du joueur si hors top 10
   let scores, playerRow = null;
   try {
     scores = await loadLeaderboard();
@@ -1285,10 +1519,6 @@ async function renderLeaderboard(highlightName) {
 
   if (highlightName) {
     try {
-      const allAbove = await sbFetch(
-        `scores?select=username,score,games_played,speed_max&score=gt.${scores[scores.length-1]?.score ?? -1}&order=score.desc`
-      );
-      // Chercher le rang exact du joueur
       const allScores = await sbFetch('scores?select=username,score&order=score.desc');
       const playerIdx = allScores ? allScores.findIndex(s => s.username.toLowerCase() === highlightName.toLowerCase()) : -1;
       const isInTop10 = scores.some(s => s.username.toLowerCase() === highlightName.toLowerCase());
@@ -1304,10 +1534,11 @@ async function renderLeaderboard(highlightName) {
   }
 
   const medals = [
-  '<img src="img/medaille_1.png" style="width:22px;height:auto;image-rendering:pixelated;vertical-align:middle;">',
-  '<img src="img/medaille_2.png" style="width:22px;height:auto;image-rendering:pixelated;vertical-align:middle;">',
-  '<img src="img/medaille_3.png" style="width:22px;height:auto;image-rendering:pixelated;vertical-align:middle;">'
-];
+    '<img src="img/medaille_1.png" style="width:22px;height:auto;image-rendering:pixelated;vertical-align:middle;">',
+    '<img src="img/medaille_2.png" style="width:22px;height:auto;image-rendering:pixelated;vertical-align:middle;">',
+    '<img src="img/medaille_3.png" style="width:22px;height:auto;image-rendering:pixelated;vertical-align:middle;">'
+  ];
+
   let html = scores.map((s, i) => {
     const isMe = s.username.toLowerCase() === (highlightName || '').toLowerCase();
     const rank = i < 3 ? medals[i] : `#${i+1}`;
@@ -1318,28 +1549,27 @@ async function renderLeaderboard(highlightName) {
       border:1px solid ${isMe ? 'rgba(0,245,212,0.3)' : 'transparent'};
     ">
       <span style="font-size:13px;min-width:28px;">${rank}</span>
-      <span style="font-family:'Fredoka One',cursive;font-size:14px;color:${isMe ? '#00f5d4' : 'rgba(255,255,255,0.85)'};flex:1;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.username}</span>
+      <span style="font-family:'Fredoka One',cursive;font-size:14px;color:rgba(255,255,255,0.9);flex:1;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.username}</span>
       <span class="lb-score-val" data-score="${s.score}" style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">0 pts</span>
     </div>`;
   }).join('');
 
-  // Joueur hors top 10
   if (playerRow) {
-    html += `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">`;
-    html += `<div style="
-      display:flex;align-items:center;justify-content:space-between;
-      padding:4px 8px;border-radius:8px;
-      background:rgba(0,245,212,0.08);
-      border:1px solid rgba(0,245,212,0.25);
-    ">
-      <span style="font-size:13px;min-width:28px;">#${playerRow.rank}</span>
-      <span style="font-family:'Fredoka One',cursive;font-size:14px;color:#00f5d4;flex:1;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">👤 ${playerRow.username}</span>
-      <span class="lb-score-val" data-score="${playerRow.score}" style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">0 pts</span>
-    </div></div>`;
+    html += `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
+      <div style="
+        display:flex;align-items:center;justify-content:space-between;
+        padding:4px 8px;border-radius:8px;
+        background:rgba(0,245,212,0.08);
+        border:1px solid rgba(0,245,212,0.25);
+      ">
+        <span style="font-size:13px;min-width:28px;">#${playerRow.rank}</span>
+        <span style="font-family:'Fredoka One',cursive;font-size:14px;color:#00f5d4;flex:1;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">👤 ${playerRow.username}</span>
+        <span class="lb-score-val" data-score="${playerRow.score}" style="font-family:'Fredoka One',cursive;font-size:14px;color:#ffe000;text-shadow:0 0 8px rgba(255,224,0,0.5);">0 pts</span>
+      </div>
+    </div>`;
   }
 
   container.innerHTML = html;
-  // Animer les scores du classement
   setTimeout(() => {
     container.querySelectorAll('.lb-score-val').forEach((el, i) => {
       const target = parseInt(el.dataset.score);
@@ -1452,8 +1682,6 @@ const PREGAME_EXPLANATIONS = [
   { desc: 'Gonfle le ballon sans le faire éclater !', controls: ['souris'] },
   // Index 30 — CLIQUE DANS L'ORDRE
   { desc: 'Clique sur les chiffres dans l\'ordre croissant !', controls: ['souris'] },
-  // Index 31 — POMPE À EAU
-  { desc: 'Pompe l\'eau dans le réservoir en restant dans la zone !', controls: ['barre d\'espace'] },
   // Index 32 — LABYRINTHE CLAVIER
   { desc: 'Mène la souris jusqu\'au fromage !', controls: ["flèches directionnelles"] },
   // Index 33 — CHAUD FROID
@@ -1499,13 +1727,13 @@ const PREGAME_EXPLANATIONS = [
   // Index 57 — MAGNÉTISME
   { desc: 'Attire les billes avec l\'aimant !', controls: ['souris'] },
   // Index 58 — PUZZLE GLISSANT
-  { desc: 'BUG', controls: [] },
+  { desc: 'Remet dans le bon ordre !', controls: [] },
   // Index 59 — SURVIE MAXIMUM
   { desc: 'Surive en évitant les petits coquins qui veulent ta peau !', controls: ['souris'] },
   // Index 60 — PAIR OU IMPAIR
   { desc: 'Indique si le nombre est pair ou impair !', controls: ['souris'] },
   // Index 61 — SAUT EN LONGUEUR
-  { desc: 'BUG', controls: [] },
+  { desc: 'Saute correctement !', controls: [] },
   // Index 62 — ATTRAPE LE VOLEUR
   { desc: 'Mets la main sur ce satané voleur de malheur !', controls: ['souris'] },
   // Index 63 — LE PLUS RAPIDE
@@ -1521,7 +1749,7 @@ const PREGAME_EXPLANATIONS = [
   // Index 72 — SORCIER
   { desc: 'Retiens et répète la séquence !', controls: ['souris-'] },
   // Index 73 — MARÉE HAUTE
-  { desc: 'BUG', controls: [] },
+  { desc: 'Ne coule pas !', controls: [] },
   // Index 74 — CUISTO DINGO
   { desc: 'Attrape les ingrédients en faisant attention aux ordures !', controls: ["souris"] },
   // Index 75 — CHASSE AUX FANTÔMES
@@ -1655,7 +1883,13 @@ function stopTimer() {
 // ── Instruction banner ────────────────────────────────────
 function showInstruction(text, color='#ff3cac') {
   instrEl.textContent = text;
-  instrEl.style.background = `linear-gradient(135deg, ${color}, #a259ff)`;
+  
+  // MODIFICATION ICI : Fond noir à 50% de transparence
+  instrEl.style.background = 'rgba(0, 0, 0, 0.5)';
+  
+  // MODIFICATION ICI : On ajoute une jolie bordure avec la couleur du jeu
+  instrEl.style.border = `2px solid ${color}`;
+  
   instrEl.style.transition = 'none';
   instrEl.style.opacity = '1';
   instrEl.style.transform = 'translateX(-50%) scale(1.3)';
@@ -1664,7 +1898,6 @@ function showInstruction(text, color='#ff3cac') {
     instrEl.style.transform = 'translateX(-50%) scale(1)';
   }, 20);
 }
-
 function hideInstruction() {
   instrEl.style.transition = 'opacity 0.15s';
   instrEl.style.opacity = '0';
@@ -1732,8 +1965,8 @@ function renderPixelScoreLarge(value) {
 function renderPixelScoreSmall(value) {
   const digits = String(Math.max(0, value)).split('');
   return digits.map(d =>
-    `<img src="img/${d}_yellow.png" style="height:23px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-right:2px;">`
- ).join('') + `<img src="img/pts_yellow.png" style="height:25px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-left:3px;margin-top:4px;">`;
+    `<img src="img/${d}_yellow.png" style="height:17px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-right:2px;">`
+ ).join('') + `<img src="img/pts_yellow.png" style="height:21px;width:auto;image-rendering:pixelated;vertical-align:middle;margin-left:3px;margin-top:4px;">`;
 }
 
 function animateCounter(element, fromVal, toVal, duration=600, suffix='', pixelMode=false, pixelSize='normal') {
@@ -5141,7 +5374,7 @@ MINIGAMES.push({
       display:'flex',alignItems:'center',justifyContent:'center',
       boxShadow:'0 4px 0 rgba(0,0,0,0.3)'
     });
-    stopBtn.textContent='✋ STOP !';
+    stopBtn.textContent='STOP !';
     uiLayer.appendChild(stopBtn);
     stopBtn.addEventListener('click',()=>{
       if(done||!state.active) return;
@@ -5223,97 +5456,6 @@ MINIGAMES.push({
       });
     }
     return { cleanup() {} };
-  }
-});
-
-// ── 34. POMPE À EAU ───────────────────────────────────────
-// Appuyer en rythme sur ESPACE pour maintenir la pression
-MINIGAMES.push({
-  instruction: 'POMPE !',
-  color: '#3388ff',
-  duration: 5,
-  init() {
-    let done=false;
-    let pressure=0.5;
-    let timeOk=0;
-    const needed=2000;
-    const SAFE_MIN=0.35, SAFE_MAX=0.75;
-
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('width',W);svg.setAttribute('height',GAME_H);
-    svg.style.cssText='position:absolute;top:0;left:0;pointer-events:none;';
-    gameArea.appendChild(svg);
-
-    // Tuyau
-    const pipeEl=makeSVGEl('rect',{x:W/2-12,y:60,width:24,height:GAME_H-120,rx:8,fill:'rgba(50,136,255,0.15)',stroke:'rgba(50,136,255,0.3)','stroke-width':'2'});
-    // Eau
-    const waterEl=makeSVGEl('rect',{x:W/2-10,y:GAME_H-120,width:20,height:0,fill:'#3388ff',opacity:'0.8',rx:6});
-    // Zone verte
-    const zoneEl=makeSVGEl('rect',{
-      x:W/2-10,
-      y:60+(1-SAFE_MAX)*(GAME_H-180),
-      width:20,
-      height:(SAFE_MAX-SAFE_MIN)*(GAME_H-180),
-      fill:'rgba(0,255,136,0.15)',
-      stroke:'#00ff88','stroke-width':'1','stroke-dasharray':'4,4'
-    });
-    svg.appendChild(pipeEl);svg.appendChild(zoneEl);svg.appendChild(waterEl);
-
-    // Pompe (gros bouton)
-    const pumpBtn=makeDiv('click-btn',{
-      width:'150px',height:'80px',
-      background:'linear-gradient(135deg,#3388ff,#00f5d4)',
-      left:'50%',top:'75%',transform:'translate(-50%,-50%)',
-      fontSize:'20px'
-    });
-    pumpBtn.textContent='💧 POMPE';
-    pumpBtn.style.pointerEvents='all';
-    uiLayer.appendChild(pumpBtn);
-
-    // Barre de temps
-    const progTrack=makeDiv('',{position:'absolute',left:'W/2+30px',bottom:'60px',right:'60px',height:'8px',background:'rgba(255,255,255,0.06)',borderRadius:'100px'});
-    const progFill=makeDiv('',{height:'100%',width:'0%',background:'#00ff88',borderRadius:'100px'});
-    progTrack.appendChild(progFill);
-    uiLayer.appendChild(progTrack);
-
-    const hint=makeDiv('',{position:'absolute',bottom:'30px',left:'50%',transform:'translateX(-50%)',fontSize:'12px',color:'rgba(255,255,255,0.3)',pointerEvents:'none',whiteSpace:'nowrap'});
-    hint.textContent='Clique ou ESPACE en rythme pour maintenir la pression';
-    uiLayer.appendChild(hint);
-
-    function pump(){ pressure=Math.min(1, pressure+0.18); }
-    pumpBtn.addEventListener('click',pump);
-    document.addEventListener('keydown',function kd(e){
-      if(!state.active||done) return;
-      if(e.code==='Space') pump();
-    });
-
-    let lastTs,raf;
-    function loop(ts){
-      if(!state.active||done) return;
-      const dt=lastTs?(ts-lastTs)/1000:0.016; lastTs=ts;
-      pressure=Math.max(0, pressure-0.12*dt*state.speed);
-
-      const waterH=(pressure*(GAME_H-180));
-      const waterY=60+(GAME_H-180)-waterH;
-      waterEl.setAttribute('y',waterY);
-      waterEl.setAttribute('height',waterH);
-
-      const inZone=pressure>=SAFE_MIN&&pressure<=SAFE_MAX;
-      waterEl.setAttribute('fill',inZone?'#00ff88':'#3388ff');
-
-      if(inZone){
-        timeOk+=dt*1000;
-        progFill.style.background='#00ff88';
-      } else {
-        timeOk=Math.max(0,timeOk-dt*500);
-        progFill.style.background='#ff3cac';
-      }
-      progFill.style.width=Math.min(100,timeOk/needed*100)+'%';
-      if(timeOk>=needed){done=true;endMiniGame(true);return;}
-      raf=requestAnimationFrame(loop);
-    }
-    raf=requestAnimationFrame(loop);
-    return{cleanup(){cancelAnimationFrame(raf);}};
   }
 });
 
@@ -9071,13 +9213,14 @@ MINIGAMES.push({
 MINIGAMES.push({
   instruction: 'ATTRAPE LES INGRÉDIENTS !',
   color: '#ff6b35',
-  duration: 7,
+  // MODIFICATION 1 : Donne du temps supplémentaire si la vitesse dépasse x1.5
+  duration: state.speed > 1.5 ? Math.round(7 * (state.speed * 0.7)) : 7,
   init() {
     let done = false;
     const recipe = ['img/carotte.png', 'img/oignon.png', 'img/pomme.png'];
     const bad    = ['img/tetedemort.png', 'img/pierre.png'];
     let score = 0;
-    const needed = Math.max(3, Math.round(4 * state.speed));
+    const needed = 4
     let lives = 3;
     let basketX = W / 2;
     const BASKET_Y = GAME_H - 55;
@@ -9140,7 +9283,11 @@ MINIGAMES.push({
       if (keys['ArrowLeft']  || keys['KeyA']) basketX = Math.max(BASKET_W / 2, basketX - 300 * dt);
       if (keys['ArrowRight'] || keys['KeyD']) basketX = Math.min(W - BASKET_W / 2, basketX + 300 * dt);
 
-      if (ts - lastSpawn > Math.max(600, 900 / state.speed)) {
+      // MODIFICATION 2 : Les fruits tombent beaucoup plus vite en haute vitesse
+      // Au lieu de diviser par state.speed, on réduit l'intervalle d'apparition
+      const spawnInterval = Math.max(250, 600 - (state.speed * 120));
+      
+      if (ts - lastSpawn > spawnInterval) {
         lastSpawn = ts;
         const isGood = Math.random() < 0.6;
         const pool = isGood ? recipe : bad;
@@ -9203,7 +9350,7 @@ MINIGAMES.push({
   init() {
     let done = false;
     let score = 0;
-    const needed = Math.max(3, Math.round(4 * state.speed));
+    const needed = 4
     let active = [];
 
     const scoreEl = makeDiv('', {
@@ -9883,7 +10030,7 @@ MINIGAMES.push({
   duration: 999,
   init() {
     let done = false;
-    const notes = ['DO','RÉ','MI','FA','SOL','LA','SI'];
+    const notes = ['1','2','3','4','5','6','7'];
     const colors6 = ['#ff3cac','#ff6b35','#ffe000','#33dd66','#00f5d4','#3388ff','#a259ff'];
     const melodyLen = Math.min(3 + Math.round(state.speed), 6);
     const melody = Array.from({ length: melodyLen }, () => Math.floor(Math.random() * notes.length));
@@ -9896,13 +10043,14 @@ MINIGAMES.push({
       const btn = makeDiv('', {
         position: 'absolute', width: '56px', height: '56px',
         left: px(cx-28), top: px(cy-28),
-        background: `rgba(${parseInt(colors6[i].slice(1,3),16)},${parseInt(colors6[i].slice(3,5),16)},${parseInt(colors6[i].slice(5,7),16)},0.15)`,
-        border: `2px solid ${colors6[i]}44`,
+        background: 'none', border: 'none',
         borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontFamily: "'Fredoka One',cursive", fontSize: '13px', color: colors6[i],
-        cursor: 'pointer', pointerEvents: 'none', transition: 'background 0.1s, transform 0.1s, box-shadow 0.1s'
+        cursor: 'pointer', pointerEvents: 'none', transition: 'transform 0.1s, box-shadow 0.1s'
       });
-      btn.textContent = note;
+      const noteImg = document.createElement('img');
+      noteImg.src = `img/rond_${note}.png`;
+      noteImg.style.cssText = 'width:40px;height:40px;image-rendering:pixelated;display:block;pointer-events:none;';
+      btn.appendChild(noteImg);
       btn.dataset.noteIdx = i;
       uiLayer.appendChild(btn);
       return btn;
@@ -9921,18 +10069,16 @@ MINIGAMES.push({
       for (let i = 0; i < melody.length; i++) {
         if (!state.active) return;
         const ni = melody[i];
-        btns5[ni].style.background = colors6[ni];
-        btns5[ni].style.boxShadow = `0 0 20px ${colors6[ni]}`;
+        btns5[ni].querySelector('img').style.filter = `brightness(1.8) drop-shadow(0 0 12px ${colors6[ni]})`;
         btns5[ni].style.transform = 'scale(1.25)';
         await sleep(Math.max(300, 550/state.speed));
-        btns5[ni].style.background = `rgba(${parseInt(colors6[ni].slice(1,3),16)},${parseInt(colors6[ni].slice(3,5),16)},${parseInt(colors6[ni].slice(5,7),16)},0.15)`;
-        btns5[ni].style.boxShadow = 'none';
+        btns5[ni].querySelector('img').style.filter = 'none';
         btns5[ni].style.transform = 'scale(1)';
         await sleep(150);
       }
       phase2 = 'play';
       statusEl2.textContent = '🎤 À toi !';
-      btns5.forEach(b => { b.style.pointerEvents = 'all'; b.style.border = `2px solid ${colors6[b.dataset.noteIdx]}88`; b.style.cursor = 'pointer'; });
+      btns5.forEach(b => { b.style.pointerEvents = 'all'; b.style.cursor = 'pointer'; });
       stopTimer();
       startTimer(Math.max(3, 5/state.speed), () => { if (state.active && !done) endMiniGame(false); });
     }
@@ -9943,9 +10089,12 @@ MINIGAMES.push({
       btn.addEventListener('click', () => {
         if (done || !state.active || phase2 !== 'play') return;
         btn.style.transform = 'scale(1.2)';
-        setTimeout(() => btn.style.transform = 'scale(1)', 80);
+        btn.querySelector('img').style.filter = `brightness(1.5) drop-shadow(0 0 8px ${colors6[i]})`;
+        setTimeout(() => {
+          btn.style.transform = 'scale(1)';
+          btn.querySelector('img').style.filter = 'none';
+        }, 80);
         if (i === melody[idx3]) {
-          btn.style.background = colors6[i] + '66';
           idx3++;
           if (idx3 >= melodyLen) { done = true; endMiniGame(true); }
         } else { done = true; endMiniGame(false); }
@@ -10316,61 +10465,47 @@ const BOSS_GAME = {
     };
   }
 };
-// ═══════════════════════════════════════════════════════════
-// CRÉDITS STAR WARS & SECRET CLICKER
-// ═══════════════════════════════════════════════════════════
-let creditsTimer;
-
 function showCredits() {
   document.getElementById('screen-title').style.display = 'none';
   document.getElementById('screen-credits').style.display = 'flex';
-  
-  // Reset du bouton caché
-  const clickerZone = document.getElementById('credits-clicker-container');
-  clickerZone.style.display = 'none';
-  
-  // Lancement de l'anim
-  const crawlText = document.getElementById('sw-crawl-text');
-  crawlText.style.animation = 'none';
-  void crawlText.offsetWidth; 
-  crawlText.style.animation = 'starWarsCrawl 12s linear forwards';
-
-  // Apparition du bouton 5s après la fin du texte (12s anim + 5s = 17s)
-  clearTimeout(creditsTimer);
-  creditsTimer = setTimeout(() => {
-    clickerZone.style.display = 'block';
-  }, 17000);
-}
-
-function handleCreditsClick() {
-  const img = document.getElementById('credits-button-img');
-  
-  // Effet visuel du bouton pressé
-  img.src = 'img/bouton_presse.png';
-  
-  // Ajout du point au score (qui alimente le classement)
-  state.score += 1;
-  
-  // Mise à jour de l'affichage du score en haut (HUD)
-  if (typeof updateHUD === "function") {
-    updateHUD(); 
-  } else {
-    // Si updateHUD n'existe pas, on met à jour manuellement le texte
-    const scoreDisp = document.getElementById('score-display');
-    if(scoreDisp) scoreDisp.innerText = state.score + " pts";
-  }
-
-  // Relâche le bouton après 100ms
-  setTimeout(() => {
-    img.src = 'img/bouton_pas_presse.png';
-  }, 100);
 }
 
 function closeCredits() {
-  clearTimeout(creditsTimer);
   document.getElementById('screen-credits').style.display = 'none';
   document.getElementById('screen-title').style.display = 'flex';
 }
+function launchFromIntro() {
+  const intro = document.getElementById('intro-overlay');
+  const app = document.getElementById('app');
+  
+  if (intro) {
+    // 1. On lance l'animation de disparition de la borne
+    intro.classList.add('fade-out');
+    
+    // 2. Une fois l'animation terminée (0.5s), on masque complètement la borne et on affiche le jeu
+    setTimeout(() => {
+      intro.style.display = 'none';
+      if (app) {
+        app.style.display = 'flex'; // ou 'block' selon la structure de ton zapzap.html
+      }
+    }, 500);
+  }
+}
+function goToLobby() {
+  // 1. On cache l'écran de game over
+  document.getElementById('screen-gameover').style.display = 'none';
+  // 2. On affiche l'écran de titre (où se trouvent le classement, le mode test, etc.)
+  document.getElementById('screen-title').style.display = 'flex';
+}
+// Écouteur pour lancer le jeu avec la touche Entrée
+window.addEventListener('keydown', function(e) {
+  // On vérifie si on est bien sur l'écran d'accueil (l'overlay existe encore)
+  const intro = document.getElementById('intro-overlay');
+  
+  if (intro && (e.key === 'Enter' || e.keyCode === 13)) {
+    launchFromIntro();
+  }
+});
 </script>
 </body>
 </html>
